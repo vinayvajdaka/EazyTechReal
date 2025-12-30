@@ -85,13 +85,15 @@ export const updateStream = async (req, res) => {
     const { id } = req.params;
     const { name } = req.body;
 
+    console.log(`id : ${id}`)
+
     if (!name)
       return res.status(400).json({ 
     message: "Stream name is required" ,
     success:false
 });
 
-    const valid= await stream.findById(id)
+    const valid= await Stream.findById(id)
     console.log(`valid : ${valid}`)
 
     if(!valid){
@@ -99,7 +101,8 @@ export const updateStream = async (req, res) => {
      message: "Stream not found" ,
      success:false
     });
-
+ 
+    
     }
 
     const updated = await Stream.findByIdAndUpdate(

@@ -152,6 +152,61 @@ const getStreams = async () => {
   }
 };
 
+// UPDATE STREAM
+const updateStream = async (id, name) => {
+  try {
+    const res = await api.put(
+      `/streams/${id}`,
+      { name },
+      {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      }
+    );
+
+    if (!res.data.success) {
+      return { success: false, message: "Failed to update stream" };
+    }
+
+    return {
+      success: true,
+      message: "Stream updated successfully",
+    };
+  } catch (err) {
+    return {
+      success: false,
+      message: err.response?.data?.message || "Server error",
+    };
+  }
+};
+
+// DELETE STREAM
+const deleteStream = async (id) => {
+  try {
+    const res = await api.delete(`/streams/${id}`, {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    });
+
+    if (!res.data.success) {
+      return { success: false, message: "Failed to delete stream" };
+    }
+
+    return {
+      success: true,
+      message: "Stream deleted successfully",
+    };
+  } catch (err) {
+    return {
+      success: false,
+      message: err.response?.data?.message || "Server error",
+    };
+  }
+};
+
+
 
   return (
     <AppContext.Provider
@@ -162,7 +217,9 @@ const getStreams = async () => {
         login,
         logout,
         createStream,
-        getStreams
+        getStreams,
+        updateStream,
+        deleteStream
       }}
     >
       {children}
