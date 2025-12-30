@@ -294,6 +294,101 @@ const AppState = ({ children }) => {
     }
   };
 
+  
+  
+  
+  // CREATE SUBJECT
+const createSubject = async (payload) => {
+  try {
+    const res = await api.post("/subjects", payload, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+
+    if (!res.data.success) {
+      return { success: false, message: res.data.message };
+    }
+
+    return {
+      success: true,
+      message: "Subject created successfully",
+    };
+  } catch (err) {
+    return {
+      success: false,
+      message: err.response?.data?.message || "Server error",
+    };
+  }
+};
+
+// GET SUBJECTS
+const getSubjects = async () => {
+  try {  
+    const res = await api.get("/subjects", {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+
+    if (!res.data.success) {
+      return { success: false };
+    }
+
+    return {
+      success: true,
+      subjects: res.data.data,
+    };
+  } catch {
+    return { success: false };
+  }
+};
+
+// UPDATE SUBJECT
+const updateSubject = async (id, payload) => {
+  try {
+    const res = await api.put(`/subjects/${id}`, payload, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+
+    if (!res.data.success) {
+      return { success: false, message: res.data.message };
+    }
+
+    return {
+      success: true,
+      message: "Subject updated successfully",
+    };
+  } catch (err) {
+    return {
+      success: false,
+      message: err.response?.data?.message || "Server error",
+    };
+  }
+};
+
+// DELETE SUBJECT
+const deleteSubject = async (id) => {
+  try {
+    const res = await api.delete(`/subjects/${id}`, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+
+    if (!res.data.success) {
+      return { success: false, message: res.data.message };
+    }
+
+    return {
+      success: true,
+      message: "Subject deleted successfully",
+    };
+  } catch (err) {
+    return {
+      success: false,
+      message: err.response?.data?.message || "Server error",
+    };
+  }
+};
+
+
+
+
   return (
     <AppContext.Provider
       value={{
@@ -312,6 +407,12 @@ const AppState = ({ children }) => {
         getStandards,
         updateStandard,
         deleteStandard,
+
+        //Subjects
+        createSubject,
+        getSubjects,
+        updateSubject,
+        deleteSubject,
       }}
     >
       {children}

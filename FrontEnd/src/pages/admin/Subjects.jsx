@@ -1,0 +1,221 @@
+import { useEffect, useState, useContext } from "react";
+import { useNavigate } from "react-router-dom";
+import { toast } from "react-toastify";
+import AppContext from "../../context/Appcontext";
+import "../../Styles/admin/Streams.css";
+
+const Subjects = () => {
+  const navigate = useNavigate();
+
+  const {
+    getSubjects,
+    updateSubject,
+    deleteSubject,
+    getStandards,
+  } = useContext(AppContext);
+
+  const [subjects, setSubjects] = useState([]);
+  const [standards, setStandards] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  const [editingId, setEditingId] = useState(null);
+  const [editName, setEditName] = useState("");
+  const [editStandard, setEditStandard] = useState("");
+
+  useEffect(() => {
+    fetchAll();
+  }, []);
+
+  const fetchAll = async () => {
+    setLoading(true);
+
+    const subRes = await getSubjects();
+    const stdRes = await getStandards();
+
+    if (subRes.success) setSubjects(subRes.subjects);
+    else toast.error(subRes.message);
+
+    if (stdRes.success) setStandards(stdRes.standards);
+
+    setLoading(false);
+  };
+
+  const startEdit = (sub) => {
+    setEditingId(sub._id);
+    setEditName(sub.name);
+    setEditStandard(sub.standard_id?._id || "");
+  };
+
+  const handleUpdate = async (id) => {
+    if (!editName.trim()) {
+      toast.error("Subject name is required");
+      return;
+    }
+
+    if (!editStandard) {
+      toast.error("Standard is required");
+      return;
+    }
+
+    if (!window.confirm("Update this subject?")) return;
+
+    const payload = {
+      name: editName.trim(),
+      standard_id: editStandard,
+    };
+
+    const res = await updateSubject(id, payload);
+
+    if (res.success) {
+      toast.success(res.message);
+      setEditingId(null);
+      fetchAll();
+    } else {
+      toast.error(res.message);
+    }
+  };
+
+  const handleDelete = async (id) => {
+    if (!window.confirm("Delete this subject?")) return;
+
+    const res = await deleteSubject(id);
+
+    if (res.success) {
+      toast.success(res.message);
+      fetchAll();
+    } else {
+      toast.error(res.message);
+    }
+  };
+
+  return (
+    <div className="streams-page">
+      {/* HEADER */}
+      <div className="streams-header">
+        <div>
+          <h1>Subjects</h1>
+          <p>Manage subjects under standards</p>
+        </div>
+
+        <button
+          className="primary-btn"
+          onClick={() =>
+            navigate("/admin/academics/subjects/create")
+          }
+        >
+          + Create Subject
+        </button>
+      </div>
+
+      {/* TABLE */}
+      <div className="streams-table">
+        {loading ? (
+          <p className="loading-text">Loading subjects...</p>
+        ) : subjects.length === 0 ? (
+          <p className="no-data">No subjects found</p>
+        ) : (
+          <table>
+            <thead>
+              <tr>
+                <th>Subject</th>
+                <th>Standard</th>
+                <th>Stream</th>
+                <th style={{ width: 240 }}>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {subjects.map((sub) => (
+                <tr key={sub._id}>
+                  {/* SUBJECT */}
+                  <td>
+                    {editingId === sub._id ? (
+                      <input
+                        value={editName}
+                        onChange={(e) =>
+                          setEditName(e.target.value)
+                        }
+                      />
+                    ) : (
+                      sub.name
+                    )}
+                  </td>
+
+                  {/* STANDARD */}
+                  <td>
+                    {editingId === sub._id ? (
+                      <select
+                        value={editStandard}
+                        onChange={(e) =>
+                          setEditStandard(e.target.value)
+                        }
+                      >
+                        <option value="">Select Standard</option>
+                        {standards.map((s) => (
+                          <option key={s._id} value={s._id}>
+                            {s.name}
+                          </option>
+                        ))}
+                      </select>
+                    ) : (
+                      sub.standard_id?.name
+                    )}
+                  </td>
+
+                  {/* STREAM (READ ONLY) */}
+                  <td>
+                    {sub.standard_id?.stream_id?.name || "-"}
+                  </td>
+
+                  {/* ACTIONS */}
+                  <td className="actions">
+                    {editingId === sub._id ? (
+                      <>
+                        <button
+                          className="link-btn"
+                          onClick={() =>
+                            handleUpdate(sub._id)
+                          }
+                        >
+                          Save
+                        </button>
+                        <button
+                          className="danger-btn"
+                          onClick={() =>
+                            setEditingId(null)
+                          }
+                        >
+                          Cancel
+                        </button>
+                      </>
+                    ) : (
+                      <>
+                        <button
+                          className="link-btn"
+                          onClick={() =>
+                            startEdit(sub)
+                          }
+                        >
+                          Edit
+                        </button>
+                        <button
+                          className="danger-btn"
+                          onClick={() =>
+                            handleDelete(sub._id)
+                          }
+                        >
+                          Delete
+                        </button>
+                      </>
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+      </div>
+    </div>
+  );
+};
+
+export default Subjects;

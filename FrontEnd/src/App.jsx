@@ -22,6 +22,8 @@ import Academics from "./pages/admin/Academics";
 import Streams from "./pages/admin/Streams";
 import Standard from "./pages/admin/Standard"
 import CreateStandard from "./pages/admin/CreateStandard";
+import CreateSubject from "./pages/admin/CreateSubject";
+import Subjects from "./pages/admin/Subjects";
 
 const App = () => {
   const location = useLocation();
@@ -79,10 +81,30 @@ const App = () => {
             <Route path="/admin/academics/streams" element={<Streams />} />
 
             <Route path="/admin/academics/standards" element={<Standard />} />
-            <Route
+             <Route
   path="/admin/academics/standards/create"
   element={<CreateStandard />}
 />
+            <Route
+  path="/admin/academics/subjects/create"
+  element={<CreateSubject />}
+/>
+
+<Route
+  path="/admin/academics/subjects"
+  element={<Subjects />}
+/>
+
+
+            
+
+
+
+<Route
+  path="/admin/academics/subjects/create"
+  element={<CreateSubject />}
+/>
+
 
 
 
