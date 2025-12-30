@@ -88,6 +88,71 @@ const AppState = ({ children }) => {
     localStorage.removeItem("eazytech_token");
   };
 
+  //Create Stream
+  const createStream = async (name) => {
+  try {
+    const res = await api.post(
+      "/streams",
+      { name },
+      {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      }
+    );
+
+    if (!res.data.success) {
+      return {
+        success: false,
+        message: res.data.message || "Failed to create stream",
+      };
+    }
+
+    return {
+      success: true,
+      message: "Stream created successfully",
+      stream: res.data.stream,
+    };
+
+  } catch (err) {
+    return {
+      success: false,
+      message:
+        err.response?.data?.message || "Server error",
+    };
+  }
+};
+
+// FETCH STREAMS
+const getStreams = async () => {
+  try {
+    const res = await api.get("/streams", {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    });
+
+    if (!res.data.success) {
+      return {
+        success: false,
+        message: "Failed to fetch streams",
+      };
+    }
+
+    return {
+      success: true,
+      streams: res.data.data,
+    };
+  } catch (err) {
+    return {
+      success: false,
+      message:
+        err.response?.data?.message || "Server error",
+    };
+  }
+};
+
+
   return (
     <AppContext.Provider
       value={{
@@ -96,6 +161,8 @@ const AppState = ({ children }) => {
         isVerified,
         login,
         logout,
+        createStream,
+        getStreams
       }}
     >
       {children}

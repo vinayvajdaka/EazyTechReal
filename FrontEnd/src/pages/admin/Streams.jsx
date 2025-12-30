@@ -1,47 +1,56 @@
-import { useState } from "react";
+import { useState, useEffect, useContext } from "react";
 import { motion } from "framer-motion";
+import { toast } from "react-toastify";
+import AppContext from "../../context/Appcontext";
 import "../../Styles/admin/Streams.css";
 
-const demoStreams = [
-  { id: 1, name: "Science" },
-  { id: 2, name: "Commerce" },
-  { id: 3, name: "Arts" },
-];
-
 const Streams = () => {
-  const [streams, setStreams] = useState(demoStreams);
+  const { createStream, getStreams } = useContext(AppContext);
+
+  const [streams, setStreams] = useState([]);
   const [newStream, setNewStream] = useState("");
-  const [editingId, setEditingId] = useState(null);
-  const [editName, setEditName] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [pageLoading, setPageLoading] = useState(true);
 
-  const addStream = () => {
-    if (!newStream.trim()) return;
+  // 🔁 FETCH ON LOAD
+  useEffect(() => {
+    fetchStreams();
+  }, []);
 
-    setStreams([
-      ...streams,
-      { id: Date.now(), name: newStream.trim() },
-    ]);
-    setNewStream("");
+  const fetchStreams = async () => {
+    setPageLoading(true);
+    const res = await getStreams();
+
+    console.log(`response stream : ${res}`)
+
+    if (res.success) {
+      setStreams(res.streams);
+    } else {
+      toast.error(res.message);
+    }
+
+    setPageLoading(false);
   };
 
-  const startEdit = (stream) => {
-    setEditingId(stream.id);
-    setEditName(stream.name);
-  };
+  const handleCreate = async () => {
+    if (!newStream.trim()) {
+      toast.error("Stream name is required");
+      return;
+    }
 
-  const saveEdit = (id) => {
-    setStreams(
-      streams.map((s) =>
-        s.id === id ? { ...s, name: editName.trim() } : s
-      )
-    );
-    setEditingId(null);
-    setEditName("");
-  };
+    setLoading(true);
 
-  const deleteStream = (id) => {
-    if (!window.confirm("Delete this stream?")) return;
-    setStreams(streams.filter((s) => s.id !== id));
+    const res = await createStream(newStream.trim());
+
+    if (res.success) {
+      toast.success(res.message);
+      setNewStream("");
+      await fetchStreams(); // ✅ KEY FIX
+    } else {
+      toast.error(res.message);
+    }
+
+    setLoading(false);
   };
 
   return (
@@ -58,80 +67,43 @@ const Streams = () => {
             placeholder="New stream name"
             value={newStream}
             onChange={(e) => setNewStream(e.target.value)}
+            disabled={loading}
           />
+
           <motion.button
             whileHover={{ scale: 1.05 }}
             whileTap={{ scale: 0.95 }}
-            onClick={addStream}
+            onClick={handleCreate}
             className="primary-btn"
+            disabled={loading}
           >
-            + Add
+            {loading ? "Adding..." : "+ Add"}
           </motion.button>
         </div>
       </div>
 
       {/* TABLE */}
       <div className="streams-table">
-        <table>
-          <thead>
-            <tr>
-              <th>Stream Name</th>
-              <th style={{ width: "200px" }}>Actions</th>
-            </tr>
-          </thead>
-
-          <tbody>
-            {streams.length === 0 ? (
+        {pageLoading ? (
+          <p className="loading-text">Loading streams...</p>
+        ) : streams.length === 0 ? (
+          <p className="no-data">No streams found</p>
+        ) : (
+          <table>
+            <thead>
               <tr>
-                <td colSpan="2" className="no-data">
-                  No streams found
-                </td>
+                <th>Stream Name</th>
               </tr>
-            ) : (
-              streams.map((stream) => (
-                <tr key={stream.id}>
-                  <td>
-                    {editingId === stream.id ? (
-                      <input
-                        className="edit-input"
-                        value={editName}
-                        onChange={(e) => setEditName(e.target.value)}
-                      />
-                    ) : (
-                      stream.name
-                    )}
-                  </td>
-
-                  <td className="actions">
-                    {editingId === stream.id ? (
-                      <button
-                        className="link-btn"
-                        onClick={() => saveEdit(stream.id)}
-                      >
-                        Save
-                      </button>
-                    ) : (
-                      <>
-                        <button
-                          className="link-btn"
-                          onClick={() => startEdit(stream)}
-                        >
-                          Edit
-                        </button>
-                        <button
-                          className="danger-btn"
-                          onClick={() => deleteStream(stream.id)}
-                        >
-                          Delete
-                        </button>
-                      </>
-                    )}
-                  </td>
+            </thead>
+            <tbody>
+              {streams.map((s) => (
+                <tr key={s._id}>
+                  <td>{s.name}</td>
                 </tr>
-              ))
-            )}
-          </tbody>
-        </table>
+              ))}
+            </tbody>
+          </table>
+        )}
       </div>
     </div>
   );
