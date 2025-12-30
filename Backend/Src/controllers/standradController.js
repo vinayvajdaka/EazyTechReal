@@ -3,6 +3,7 @@ import Stream from "../models/stream.js";
 import Subject from "../models/subject.js";
 import User from "../models/user.js";
 import Batch from "../models/batch.js";
+import mongoose from "mongoose";
 
 // Create standard
 export const createStandard = async (req, res) => {
@@ -71,7 +72,6 @@ export const getStandardById = async (req, res) => {
 };
 
 // Update standard
-// Update standard
 export const updateStandard = async (req, res) => {
   try {
     const { id } = req.params;
@@ -79,19 +79,25 @@ export const updateStandard = async (req, res) => {
 
     const standard = await Standard.findById(id);
     if (!standard) {
-      return res.status(404).json({ success: false, message: "Standard not found" });
+      return res
+        .status(404)
+        .json({ success: false, message: "Standard not found" });
     }
 
-    let updateData = {};
+    const updateData = {};
+    const unsetData = {};
 
-    if (name) updateData.name = name;
+    // Update name
+    if (name) {
+      updateData.name = name.trim();
+    }
 
     // Case 1: Remove stream
     if (stream_id === "" || stream_id === null) {
-      updateData.$unset = { stream_id: "" };
+      unsetData.stream_id = "";
     }
 
-    // Case 2: Update stream (must be valid)
+    // Case 2: Update stream
     else if (stream_id) {
       stream_id = stream_id.trim();
 
@@ -104,13 +110,23 @@ export const updateStandard = async (req, res) => {
 
       const streamExists = await Stream.findById(stream_id);
       if (!streamExists) {
-        return res.status(400).json({ success: false, message: "Invalid stream_id" });
+        return res
+          .status(400)
+          .json({ success: false, message: "Invalid stream_id" });
       }
 
       updateData.stream_id = stream_id;
     }
 
-    const updated = await Standard.findByIdAndUpdate(id, updateData, { new: true });
+    const finalUpdate = {};
+    if (Object.keys(updateData).length) finalUpdate.$set = updateData;
+    if (Object.keys(unsetData).length) finalUpdate.$unset = unsetData;
+
+    const updated = await Standard.findByIdAndUpdate(
+      id,
+      finalUpdate,
+      { new: true }
+    );
 
     res.json({
       success: true,
@@ -119,9 +135,13 @@ export const updateStandard = async (req, res) => {
     });
 
   } catch (error) {
-    res.status(500).json({ success: false, error: error.message });
+    res.status(500).json({
+      success: false,
+      message: error.message,
+    });
   }
 };
+
 
 
 // ---------------------- DELETE STANDARD ----------------------

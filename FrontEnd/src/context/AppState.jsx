@@ -11,8 +11,6 @@ const AppState = ({ children }) => {
   useEffect(() => {
     const storedToken = localStorage.getItem("eazytech_token");
 
-    
-
     if (storedToken) {
       verifyAdmin(storedToken);
     }
@@ -21,14 +19,11 @@ const AppState = ({ children }) => {
   // 🔐 Verify admin token
   const verifyAdmin = async (storedToken) => {
     try {
-    
       const res = await api.get("/auth/admin/verify", {
         headers: {
           Authorization: `Bearer ${storedToken}`,
         },
       });
-
-     
 
       if (!res.data.success) {
         logout();
@@ -75,8 +70,7 @@ const AppState = ({ children }) => {
       setLoading(false);
       return {
         success: false,
-        message:
-          err.response?.data?.message || "Server error",
+        message: err.response?.data?.message || "Server error",
       };
     }
   };
@@ -90,168 +84,234 @@ const AppState = ({ children }) => {
 
   //Create Stream
   const createStream = async (name) => {
-  try {
-    const res = await api.post(
-      "/streams",
-      { name },
-      {
+    try {
+      const res = await api.post(
+        "/streams",
+        { name },
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+
+      if (!res.data.success) {
+        return {
+          success: false,
+          message: res.data.message || "Failed to create stream",
+        };
+      }
+
+      return {
+        success: true,
+        message: "Stream created successfully",
+        stream: res.data.stream,
+      };
+    } catch (err) {
+      return {
+        success: false,
+        message: err.response?.data?.message || "Server error",
+      };
+    }
+  };
+
+  // FETCH STREAMS
+  const getStreams = async () => {
+    try {
+      const res = await api.get("/streams", {
         headers: {
           Authorization: `Bearer ${token}`,
         },
+      });
+
+      if (!res.data.success) {
+        return {
+          success: false,
+          message: "Failed to fetch streams",
+        };
       }
-    );
 
-    if (!res.data.success) {
+      return {
+        success: true,
+        streams: res.data.data,
+      };
+    } catch (err) {
       return {
         success: false,
-        message: res.data.message || "Failed to create stream",
+        message: err.response?.data?.message || "Server error",
       };
     }
+  };
 
-    return {
-      success: true,
-      message: "Stream created successfully",
-      stream: res.data.stream,
-    };
+  // UPDATE STREAM
+  const updateStream = async (id, name) => {
+    try {
+      const res = await api.put(
+        `/streams/${id}`,
+        { name },
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
 
-  } catch (err) {
-    return {
-      success: false,
-      message:
-        err.response?.data?.message || "Server error",
-    };
-  }
-};
+      if (!res.data.success) {
+        return { success: false, message: "Failed to update stream" };
+      }
 
-// FETCH STREAMS
-const getStreams = async () => {
-  try {
-    const res = await api.get("/streams", {
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
-    });
-
-    if (!res.data.success) {
+      return {
+        success: true,
+        message: "Stream updated successfully",
+      };
+    } catch (err) {
       return {
         success: false,
-        message: "Failed to fetch streams",
+        message: err.response?.data?.message || "Server error",
       };
     }
+  };
 
-    return {
-      success: true,
-      streams: res.data.data,
-    };
-  } catch (err) {
-    return {
-      success: false,
-      message:
-        err.response?.data?.message || "Server error",
-    };
-  }
-};
-
-// UPDATE STREAM
-const updateStream = async (id, name) => {
-  try {
-    const res = await api.put(
-      `/streams/${id}`,
-      { name },
-      {
+  // DELETE STREAM
+  const deleteStream = async (id) => {
+    try {
+      const res = await api.delete(`/streams/${id}`, {
         headers: {
           Authorization: `Bearer ${token}`,
         },
+      });
+
+      if (!res.data.success) {
+        return { success: false, message: "Failed to delete stream" };
       }
-    );
 
-    if (!res.data.success) {
-      return { success: false, message: "Failed to update stream" };
-    }
-
-    return {
-      success: true,
-      message: "Stream updated successfully",
-    };
-  } catch (err) {
-    return {
-      success: false,
-      message: err.response?.data?.message || "Server error",
-    };
-  }
-};
-
-// DELETE STREAM
-const deleteStream = async (id) => {
-  try {
-    const res = await api.delete(`/streams/${id}`, {
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
-    });
-
-    if (!res.data.success) {
-      return { success: false, message: "Failed to delete stream" };
-    }
-
-    return {
-      success: true,
-      message: "Stream deleted successfully",
-    };
-  } catch (err) {
-    return {
-      success: false,
-      message: err.response?.data?.message || "Server error",
-    };
-  }
-};
-
-// CREATE STANDARD
-const createStandard = async (payload) => {
-  try {
-    const res = await api.post("/standrad", payload, {
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
-    });
-
-    if (!res.data.success) {
+      return {
+        success: true,
+        message: "Stream deleted successfully",
+      };
+    } catch (err) {
       return {
         success: false,
-        message: res.data.message || "Failed to create standard",
+        message: err.response?.data?.message || "Server error",
       };
     }
+  };
 
-    return {
-      success: true,
-      message: "Standard created successfully",
-    };
-  } catch (err) {
-    return {
-      success: false,
-      message: err.response?.data?.message || "Server error",
-    };
-  }
-};
+  // CREATE STANDARD
+  const createStandard = async (payload) => {
+    try {
+      const res = await api.post("/standrad", payload, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
 
+      if (!res.data.success) {
+        return {
+          success: false,
+          message: res.data.message || "Failed to create standard",
+        };
+      }
 
+      return {
+        success: true,
+        message: "Standard created successfully",
+      };
+    } catch (err) {
+      return {
+        success: false,
+        message: err.response?.data?.message || "Server error",
+      };
+    }
+  };
 
+  // GET STANDARDS
+  const getStandards = async () => {
+    try {
+      const res = await api.get("/standrad", {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+
+      if (!res.data.success) {
+        return { success: false, message: "Failed to fetch standards" };
+      }
+
+      return {
+        success: true,
+        standards: res.data.data,
+      };
+    } catch (err) {
+      return {
+        success: false,
+        message: err.response?.data?.message || "Server error",
+      };
+    }
+  };
+
+  // UPDATE STANDARD
+  const updateStandard = async (id, payload) => {
+    try {
+      const res = await api.put(`/standrad/${id}`, payload, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+
+      if (!res.data.success) {
+        return { success: false, message: res.data.message };
+      }
+
+      return {
+        success: true,
+        message: "Standard updated successfully",
+      };
+    } catch (err) {
+      return {
+        success: false,
+        message: err.response?.data?.message || "Server error",
+      };
+    }
+  };
+
+  // DELETE STANDARD
+  const deleteStandard = async (id) => {
+    try {
+      const res = await api.delete(`/standrad/${id}`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+
+      if (!res.data.success) {
+        return { success: false, message: res.data.message };
+      }
+
+      return {
+        success: true,
+        message: "Standard deleted successfully",
+      };
+    } catch (err) {
+      return {
+        success: false,
+        message: err.response?.data?.message || "Server error",
+      };
+    }
+  };
 
   return (
     <AppContext.Provider
       value={{
-     token,
-    loading,
-    isVerified,
-    login,
-    logout,
+        token,
+        loading,
+        isVerified,
+        login,
+        logout,
 
-    // Streams
-    createStream,
-    getStreams,
+        // Streams
+        createStream,
+        getStreams,
 
-    // Standards
-    createStandard,
+        // Standards
+        createStandard,
+        getStandards,
+        updateStandard,
+        deleteStandard,
       }}
     >
       {children}

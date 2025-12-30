@@ -1,10 +1,12 @@
 import { useState, useEffect, useContext } from "react";
 import { motion } from "framer-motion";
 import { toast } from "react-toastify";
+import { useNavigate } from "react-router-dom";
 import AppContext from "../../context/Appcontext";
-import "../../Styles/admin/CreateUser.css"; // 👈 your CSS
+import "../../Styles/admin/CreateUser.css";
 
 const CreateStandard = () => {
+  const navigate = useNavigate();
   const { createStandard, getStreams } = useContext(AppContext);
 
   const [name, setName] = useState("");
@@ -12,6 +14,7 @@ const CreateStandard = () => {
   const [streams, setStreams] = useState([]);
   const [loading, setLoading] = useState(false);
 
+  // 🔁 Load streams
   useEffect(() => {
     fetchStreams();
   }, []);
@@ -24,31 +27,30 @@ const CreateStandard = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    const stdName = name.trim();
-
-    if (!stdName) {
+    if (!name.trim()) {
       toast.error("Standard name is required");
       return;
     }
 
+    // Rule: 11th & 12th require stream
     if (
-      (stdName === "11th" || stdName === "12th") &&
+      (name === "11th" || name === "12th") &&
       !streamId
     ) {
       toast.error("Stream is required for 11th & 12th");
       return;
     }
 
-    const payload = { name: stdName };
+    setLoading(true);
+
+    const payload = { name: name.trim() };
     if (streamId) payload.stream_id = streamId;
 
-    setLoading(true);
     const res = await createStandard(payload);
 
     if (res.success) {
       toast.success(res.message);
-      setName("");
-      setStreamId("");
+      navigate("/admin/academics/standards");
     } else {
       toast.error(res.message);
     }
@@ -60,7 +62,7 @@ const CreateStandard = () => {
     <div className="create-user-page">
       <motion.div
         className="create-user-card"
-        initial={{ opacity: 0, y: 18 }}
+        initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
       >
         <div className="form-header">
@@ -73,19 +75,19 @@ const CreateStandard = () => {
             <h3>Standard Details</h3>
 
             <div className="form-grid">
-              {/* STANDARD NAME */}
               <input
-              required={true}
                 placeholder="Standard (e.g. 10th)"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
+                required
               />
 
-              {/* STREAM SELECT */}
               <div className="select-wrapper">
-                <select 
+                <select
                   value={streamId}
-                  onChange={(e) => setStreamId(e.target.value)}
+                  onChange={(e) =>
+                    setStreamId(e.target.value)
+                  }
                 >
                   <option value="">No Stream</option>
                   {streams.map((s) => (
@@ -99,15 +101,12 @@ const CreateStandard = () => {
           </div>
 
           <div className="form-actions">
-            <motion.button
-              type="submit"
+            <button
               className="submit-btn"
-              whileHover={{ scale: 1.03 }}
-              whileTap={{ scale: 0.96 }}
               disabled={loading}
             >
               {loading ? "Creating..." : "Create Standard"}
-            </motion.button>
+            </button>
           </div>
         </form>
       </motion.div>
