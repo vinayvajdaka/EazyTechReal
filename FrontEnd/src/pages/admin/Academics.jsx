@@ -4,6 +4,11 @@ import "../../Styles/admin/Academics.css";
 
 const academicModules = [
   {
+    title: "Streams",
+    desc: "Manage academic streams",
+    path: "/admin/academics/streams",
+  },
+  {
     title: "Standards",
     desc: "Manage classes and streams",
     path: "/admin/academics/standards",

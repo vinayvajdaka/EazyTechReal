@@ -19,6 +19,7 @@ import CreateAdmin from "./pages/admin/CreateAdmin";
 import CreateParent from "./pages/admin/CreateParent";
 import CreateTeacher from "./pages/admin/CreateTeacher";
 import Academics from "./pages/admin/Academics";
+import Streams from "./pages/admin/Streams";
 
 const App = () => {
   const location = useLocation();
@@ -73,6 +74,8 @@ const App = () => {
               element={<CreateTeacher />}
             />
             <Route path="/admin/academics" element={<Academics />} />
+            <Route path="/admin/academics/streams" element={<Streams />} />
+
 
           </Route>
 
