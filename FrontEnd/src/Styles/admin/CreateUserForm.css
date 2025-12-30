@@ -96,6 +96,20 @@ select {
   padding-right: 42px;
 }
 
+/* FIX DROPDOWN OPTION COLORS */
+select option {
+  background-color: #0f172a;   /* dark slate */
+  color: #ffffff;
+}
+
+/* Hover / selected option */
+select option:hover,
+select option:checked {
+  background-color: #2563eb;
+  color: #ffffff;
+}
+
+
 /* ACTIONS */
 .form-actions {
   display: flex;

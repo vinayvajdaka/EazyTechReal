@@ -206,20 +206,52 @@ const deleteStream = async (id) => {
   }
 };
 
+// CREATE STANDARD
+const createStandard = async (payload) => {
+  try {
+    const res = await api.post("/standrad", payload, {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    });
+
+    if (!res.data.success) {
+      return {
+        success: false,
+        message: res.data.message || "Failed to create standard",
+      };
+    }
+
+    return {
+      success: true,
+      message: "Standard created successfully",
+    };
+  } catch (err) {
+    return {
+      success: false,
+      message: err.response?.data?.message || "Server error",
+    };
+  }
+};
+
+
 
 
   return (
     <AppContext.Provider
       value={{
-        token,
-        loading,
-        isVerified,
-        login,
-        logout,
-        createStream,
-        getStreams,
-        updateStream,
-        deleteStream
+     token,
+    loading,
+    isVerified,
+    login,
+    logout,
+
+    // Streams
+    createStream,
+    getStreams,
+
+    // Standards
+    createStandard,
       }}
     >
       {children}
