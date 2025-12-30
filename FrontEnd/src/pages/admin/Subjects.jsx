@@ -1,4 +1,4 @@
-import { useEffect, useState, useContext } from "react";
+import { useEffect, useState, useContext, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 import AppContext from "../../context/Appcontext";
@@ -40,10 +40,25 @@ const Subjects = () => {
     setLoading(false);
   };
 
+  /* STANDARD → STREAM MAP */
+  const standardStreamMap = useMemo(() => {
+    const map = {};
+    standards.forEach((std) => {
+      map[std._id] = std.stream_id?.name || "-";
+    });
+    return map;
+  }, [standards]);
+
+  /* START EDIT (NORMALIZE standard_id) */
   const startEdit = (sub) => {
+    const standardId =
+      typeof sub.standard_id === "object"
+        ? sub.standard_id._id
+        : sub.standard_id;
+
     setEditingId(sub._id);
     setEditName(sub.name);
-    setEditStandard(sub.standard_id?._id || "");
+    setEditStandard(standardId);
   };
 
   const handleUpdate = async (id) => {
@@ -124,92 +139,106 @@ const Subjects = () => {
               </tr>
             </thead>
             <tbody>
-              {subjects.map((sub) => (
-                <tr key={sub._id}>
-                  {/* SUBJECT */}
-                  <td>
-                    {editingId === sub._id ? (
-                      <input
-                        value={editName}
-                        onChange={(e) =>
-                          setEditName(e.target.value)
-                        }
-                      />
-                    ) : (
-                      sub.name
-                    )}
-                  </td>
+              {subjects.map((sub) => {
+                const standardId =
+                  typeof sub.standard_id === "object"
+                    ? sub.standard_id._id
+                    : sub.standard_id;
 
-                  {/* STANDARD */}
-                  <td>
-                    {editingId === sub._id ? (
-                      <select
-                        value={editStandard}
-                        onChange={(e) =>
-                          setEditStandard(e.target.value)
-                        }
-                      >
-                        <option value="">Select Standard</option>
-                        {standards.map((s) => (
-                          <option key={s._id} value={s._id}>
-                            {s.name}
-                          </option>
-                        ))}
-                      </select>
-                    ) : (
-                      sub.standard_id?.name
-                    )}
-                  </td>
+                const currentStandardId =
+                  editingId === sub._id
+                    ? editStandard
+                    : standardId;
 
-                  {/* STREAM (READ ONLY) */}
-                  <td>
-                    {sub.standard_id?.stream_id?.name || "-"}
-                  </td>
+                return (
+                  <tr key={sub._id}>
+                    {/* SUBJECT */}
+                    <td>
+                      {editingId === sub._id ? (
+                        <input
+                          value={editName}
+                          onChange={(e) =>
+                            setEditName(e.target.value)
+                          }
+                        />
+                      ) : (
+                        sub.name
+                      )}
+                    </td>
 
-                  {/* ACTIONS */}
-                  <td className="actions">
-                    {editingId === sub._id ? (
-                      <>
-                        <button
-                          className="link-btn"
-                          onClick={() =>
-                            handleUpdate(sub._id)
+                    {/* STANDARD */}
+                    <td>
+                      {editingId === sub._id ? (
+                        <select
+                          value={editStandard}
+                          onChange={(e) =>
+                            setEditStandard(e.target.value)
                           }
                         >
-                          Save
-                        </button>
-                        <button
-                          className="danger-btn"
-                          onClick={() =>
-                            setEditingId(null)
-                          }
-                        >
-                          Cancel
-                        </button>
-                      </>
-                    ) : (
-                      <>
-                        <button
-                          className="link-btn"
-                          onClick={() =>
-                            startEdit(sub)
-                          }
-                        >
-                          Edit
-                        </button>
-                        <button
-                          className="danger-btn"
-                          onClick={() =>
-                            handleDelete(sub._id)
-                          }
-                        >
-                          Delete
-                        </button>
-                      </>
-                    )}
-                  </td>
-                </tr>
-              ))}
+                          <option value="">Select Standard</option>
+                          {standards.map((s) => (
+                            <option key={s._id} value={s._id}>
+                              {s.name}
+                            </option>
+                          ))}
+                        </select>
+                      ) : (
+                        standards.find(
+                          (s) => s._id === standardId
+                        )?.name || "-"
+                      )}
+                    </td>
+
+                    {/* STREAM (DERIVED) */}
+                    <td>
+                      {standardStreamMap[currentStandardId] || "-"}
+                    </td>
+
+                    {/* ACTIONS */}
+                    <td className="actions">
+                      {editingId === sub._id ? (
+                        <>
+                          <button
+                            className="link-btn"
+                            onClick={() =>
+                              handleUpdate(sub._id)
+                            }
+                          >
+                            Save
+                          </button>
+                          <button
+                            className="danger-btn"
+                            onClick={() =>
+                              setEditingId(null)
+                            }
+                          >
+                            Cancel
+                          </button>
+                        </>
+                      ) : (
+                        <>
+                          <button
+                            className="link-btn"
+                            onClick={() =>
+                              startEdit(sub)
+                            }
+                          >
+                            Edit
+                          </button>
+                          <button
+                            className="danger-btn"
+                            onClick={() =>
+                              handleDelete(sub._id)
+                            }
+                          >
+                            Delete
+                          </button>
+                        </>
+                      )}
+                    </td>
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
         )}
