@@ -1,0 +1,12 @@
+:root {
+  --bg-main: #0b0f1a;
+  --bg-secondary: #11162a;
+
+  --text-main: #e5e7eb;
+  --text-muted: #9ca3af;
+
+  --accent: #6366f1;
+  --accent-glow: rgba(99, 102, 241, 0.4);
+
+  --border: rgba(255, 255, 255, 0.08);
+}

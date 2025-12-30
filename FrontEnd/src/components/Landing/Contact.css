@@ -1,0 +1,118 @@
+/* ================= CONTACT ================= */
+
+.contact-section {
+  padding: 140px 20px;
+  position: relative;
+}
+
+.contact-container {
+  max-width: 1200px;
+  margin: auto;
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  gap: 80px;
+  align-items: center;
+}
+
+/* LEFT CONTENT */
+.contact-content h2 {
+  font-size: 46px;
+  font-weight: 700;
+  color: #ffffff;
+  margin-bottom: 20px;
+}
+
+.contact-content h2 span {
+  color: #7c7cff;
+}
+
+.contact-content p {
+  font-size: 16px;
+  color: #a1a1aa;
+  line-height: 1.7;
+  max-width: 420px;
+  margin-bottom: 30px;
+}
+
+.contact-info {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-size: 14px;
+  color: #a1a1aa;
+}
+
+/* FORM */
+.contact-form {
+  background: rgba(124,124,255,0.06);
+  border: 1px solid rgba(124,124,255,0.25);
+  border-radius: 20px;
+  padding: 32px;
+  backdrop-filter: blur(10px);
+
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.contact-form input,
+.contact-form textarea {
+  background: rgba(0,0,0,0.4);
+  border: 1px solid rgba(255,255,255,0.2);
+  border-radius: 12px;
+  padding: 14px;
+  color: #ffffff;
+  font-size: 14px;
+  outline: none;
+  transition: border 0.25s ease;
+}
+
+.contact-form input:focus,
+.contact-form textarea:focus {
+  border-color: #7c7cff;
+}
+
+.contact-form button {
+  margin-top: 10px;
+  background: rgba(124,124,255,0.2);
+  border: 1px solid rgba(124,124,255,0.5);
+  color: #ffffff;
+  padding: 14px;
+  border-radius: 999px;
+  font-size: 14px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.contact-form button:hover {
+  background: rgba(124,124,255,0.35);
+  border-color: #7c7cff;
+  transform: translateY(-2px);
+}
+
+/* ================= RESPONSIVE ================= */
+
+@media (max-width: 1024px) {
+  .contact-container {
+    grid-template-columns: 1fr;
+    gap: 60px;
+  }
+
+  .contact-content h2 {
+    font-size: 40px;
+  }
+}
+
+@media (max-width: 768px) {
+  .contact-section {
+    padding: 100px 20px;
+  }
+
+  .contact-content h2 {
+    font-size: 34px;
+  }
+
+  .contact-content p {
+    font-size: 15px;
+  }
+}

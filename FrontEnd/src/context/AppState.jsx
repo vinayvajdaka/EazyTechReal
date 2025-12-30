@@ -1,0 +1,106 @@
+import { useState, useEffect } from "react";
+import AppContext from "./Appcontext";
+import api from "../api/axios";
+
+const AppState = ({ children }) => {
+  const [token, setToken] = useState(null);
+  const [loading, setLoading] = useState(false);
+  const [isVerified, setIsVerified] = useState(false);
+
+  // 🔁 Restore & verify admin on refresh
+  useEffect(() => {
+    const storedToken = localStorage.getItem("eazytech_token");
+
+    
+
+    if (storedToken) {
+      verifyAdmin(storedToken);
+    }
+  }, []);
+
+  // 🔐 Verify admin token
+  const verifyAdmin = async (storedToken) => {
+    try {
+    
+      const res = await api.get("/auth/admin/verify", {
+        headers: {
+          Authorization: `Bearer ${storedToken}`,
+        },
+      });
+
+     
+
+      if (!res.data.success) {
+        logout();
+        return;
+      }
+
+      setToken(storedToken);
+      setIsVerified(true);
+    } catch (err) {
+      logout();
+    }
+  };
+
+  // 🔐 Admin login
+  const login = async (username, password) => {
+    setLoading(true);
+
+    try {
+      const res = await api.post("/auth/admin/login", {
+        username,
+        password,
+      });
+
+      const data = res.data;
+
+      if (!data.success) {
+        setLoading(false);
+        return {
+          success: false,
+          message: data.message || "Access denied",
+        };
+      }
+
+      localStorage.setItem("eazytech_token", data.token);
+      setToken(data.token);
+      setIsVerified(true);
+
+      setLoading(false);
+      return {
+        success: true,
+        message: data.message || "Login successful",
+      };
+    } catch (err) {
+      setLoading(false);
+      return {
+        success: false,
+        message:
+          err.response?.data?.message || "Server error",
+      };
+    }
+  };
+
+  // 🚪 Logout
+  const logout = () => {
+    setToken(null);
+    setIsVerified(false);
+    localStorage.removeItem("eazytech_token");
+  };
+
+  return (
+    <AppContext.Provider
+      value={{
+        token,
+        loading,
+        isVerified,
+        login,
+        logout,
+      }}
+    >
+      {children}
+    </AppContext.Provider>
+  );
+};
+
+export default AppState;

@@ -1,0 +1,210 @@
+/* ================= NAVBAR ================= */
+
+.navbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  z-index: 10000;
+
+  /* IMPORTANT */
+  transform: none !important;
+  filter: none !important;
+  background-color: black;
+}
+
+/* INNER */
+.nav-inner {
+  max-width: 1200px;
+  height: 72px;
+  margin: auto;
+  padding: 0 32px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+/* LOGO */
+.nav-logo img {
+  height: 32px;
+  cursor: pointer;
+}
+
+/* ================= DESKTOP LINKS ================= */
+
+.nav-links {
+  display: flex;
+  gap: 36px;
+}
+
+.nav-links a {
+  color: #9ca3af;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  position: relative;
+  padding: 4px 0;
+  text-decoration: none;
+  transition: color 0.3s ease;
+}
+
+/* Hover color (non-active only) */
+.nav-links a:hover {
+  color: #ffffff;
+}
+
+/* UNDERLINE (HOVER ONLY) */
+.nav-links a::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -10px;
+  width: 0%;
+  height: 2px;
+  background: linear-gradient(
+    to right,
+    transparent,
+    rgba(107,114,255,0.9),
+    transparent
+  );
+  transform: translateX(-50%);
+  transition: width 0.35s ease;
+}
+
+/* Show underline ONLY on hover (not active) */
+.nav-links a:hover::after {
+  width: 100%;
+}
+
+/* ACTIVE LINK */
+.nav-links a.active {
+  color: #ffffff;
+  font-weight: 600;
+}
+
+/* Disable underline + hover animation for active */
+.nav-links a.active::after {
+  width: 0 !important;
+}
+
+.nav-links a.active:hover::after {
+  width: 0 !important;
+}
+
+.nav-links a.active:hover {
+  color: #ffffff;
+}
+
+/* ================= ADMIN BUTTON ================= */
+
+.nav-admin {
+  text-decoration: none;
+  background: transparent;
+  border: 1px solid rgba(255,255,255,0.25);
+  color: #ffffff;
+  padding: 6px 18px;
+  border-radius: 999px;
+  font-size: 13px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.nav-admin:hover {
+  border-color: rgba(107,114,255,0.9);
+}
+
+/* ================= DIVIDER ================= */
+
+.nav-divider {
+  height: 1px;
+  background: linear-gradient(
+    to right,
+    transparent,
+    rgba(107,114,255,0.25),
+    rgba(107,114,255,0.6),
+    rgba(107,114,255,0.25),
+    transparent
+  );
+}
+
+/* ================= HAMBURGER ================= */
+
+.hamburger {
+  display: none;
+  flex-direction: column;
+  gap: 6px;
+  cursor: pointer;
+}
+
+.hamburger span {
+  width: 22px;
+  height: 2px;
+  background: #ffffff;
+}
+
+/* ================= MOBILE MENU ================= */
+
+.mobile-menu {
+  display: none;
+}
+
+/* ================= RESPONSIVE ================= */
+
+@media (max-width: 768px) {
+  .nav-links {
+    display: none;
+  }
+
+  .nav-admin {
+    display: none;
+  }
+
+  .hamburger {
+    display: flex;
+  }
+
+  .mobile-menu {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    padding: 20px 32px;
+    background: rgba(0, 0, 0, 0.85);
+    backdrop-filter: blur(14px);
+  }
+
+  .mobile-menu a {
+    color: #e5e7eb;
+    font-size: 15px;
+    cursor: pointer;
+    position: relative;
+    padding: 6px 0;
+    text-decoration: none;
+  }
+
+  .mobile-menu a::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: -6px;
+    width: 0%;
+    height: 2px;
+    background: linear-gradient(
+      to right,
+      transparent,
+      rgba(107,114,255,0.9),
+      transparent
+    );
+    transform: translateX(-50%);
+    transition: width 0.35s ease;
+  }
+
+  .mobile-menu a:hover::after {
+    width: 100%;
+  }
+}
+
+/* MOBILE ADMIN */
+.mobile-admin {
+  color: #ffffff;
+  font-weight: 500;
+}

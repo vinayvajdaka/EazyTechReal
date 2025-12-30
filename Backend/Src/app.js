@@ -1,0 +1,47 @@
+// Express app configuration
+import express from "express";
+import cors from "cors";
+import adminRoutes from "./routes/adminRoutes.js"
+
+import authRoutes from "./routes/authRoutes.js"
+import streamRoutes from"./routes/streamRoutes.js"
+import standardRoutes from "./routes/standardRoutes.js"
+import subjectRoutes  from "./routes/subjectRoutes.js"
+import batchRoutes from "./routes/batchRoutes.js"
+
+
+
+const app = express();
+
+
+app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
+
+ app.use(
+  cors({
+    origin: "http://localhost:5173", // frontend origin
+    methods: ["GET", "POST", "PUT", "DELETE"],
+    allowedHeaders: ["Content-Type", "Authorization"],
+    credentials: true,
+  })
+);
+
+ 
+app.use("/api/admin", adminRoutes); 
+
+app.use("/api/auth", authRoutes);
+
+app.use("/api/streams", streamRoutes);
+
+app.use("/api/standrad",standardRoutes)
+
+app.use("/api/subjects",subjectRoutes)
+
+app.use("/api/batch",batchRoutes)
+
+
+
+
+
+
+export default app;

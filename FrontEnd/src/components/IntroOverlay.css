@@ -1,0 +1,71 @@
+.intro-overlay {
+  position: fixed;
+  inset: 0;
+  background: radial-gradient(
+    circle at bottom,
+    rgba(99, 102, 241, 0.15),
+    #000 65%
+  );
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+  animation: introFadeOut 1s ease forwards;
+  animation-delay: 2s;
+}
+
+.intro-content {
+  text-align: center;
+  animation: introFadeIn 1.2s ease forwards;
+}
+
+.intro-logo {
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: 1px;
+  color: #ffffff;
+  margin-bottom: 14px;
+}
+
+.intro-line {
+  font-size: 14px;
+  letter-spacing: 1.5px;
+  color: #7c83ff; /* SAME BLUE AS HERO */
+  opacity: 0;
+  animation: lineIn 1s ease forwards;
+  animation-delay: 0.8s;
+}
+
+@keyframes introFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes lineIn {
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes introFadeOut {
+  to {
+    opacity: 0;
+    pointer-events: none;
+  }
+}
+
+/* Mobile */
+@media (max-width: 768px) {
+  .intro-logo {
+    font-size: 18px;
+  }
+  .intro-line {
+    font-size: 12px;
+  }
+}

@@ -1,0 +1,86 @@
+import { Routes, Route, useLocation } from "react-router-dom";
+import { useState } from "react";
+
+import PublicLayout from "./Layouts/PublicLayout";
+import AdminLayout from "./Layouts/AdminLayout";
+import IntroOverlay from "./components/IntoOverlay";
+
+import Home from "./pages/website/Home";
+import NotFound from "./pages/NotFound";
+
+import AdminLogin from "./pages/admin/AdminLogin";
+import AdminDashBoard from "./pages/admin/AdminDashBoard";
+import Users from "./pages/admin/Users";
+import { ToastContainer } from "react-toastify";
+import "react-toastify/dist/ReactToastify.css";
+import CreateUsers from "./pages/admin/CreateUsers";
+import CreateStudent from "./pages/admin/CreateStudent";
+import CreateAdmin from "./pages/admin/CreateAdmin";
+import CreateParent from "./pages/admin/CreateParent";
+import CreateTeacher from "./pages/admin/CreateTeacher";
+import Academics from "./pages/admin/Academics";
+
+const App = () => {
+  const location = useLocation();
+  const isHome = location.pathname === "/";
+
+  const [introDone, setIntroDone] = useState(false);
+
+  return (
+    <>
+      <ToastContainer
+        position="top-center"
+        autoClose={2500}
+        newestOnTop
+        closeOnClick
+        pauseOnHover
+        draggable
+        limit={2}
+        theme="dark"
+      />
+
+      {/* INTRO */}
+      {isHome && !introDone && (
+        <IntroOverlay onFinish={() => setIntroDone(true)} />
+      )}
+
+      {/* WEBSITE (RENDER ONLY AFTER INTRO) */}
+      {(!isHome || introDone) && (
+        <Routes>
+          <Route element={<PublicLayout />}>
+            <Route path="/" element={<Home />} />
+          </Route>
+
+          <Route path="/admin/login" element={<AdminLogin />} />
+
+          <Route element={<AdminLayout />}>
+            <Route path="/admin/dashboard" element={<AdminDashBoard />} />
+            <Route path="/admin/users" element={<Users />} />
+            <Route path="/admin/users/create" element={<CreateUsers />} />
+            <Route
+              path="/admin/users/create/student"
+              element={<CreateStudent />}
+            />
+
+            <Route path="/admin/users/create/admin" element={<CreateAdmin />} />
+            <Route
+              path="/admin/users/create/parent"
+              element={<CreateParent />}
+            />
+
+            <Route
+              path="/admin/users/create/teacher"
+              element={<CreateTeacher />}
+            />
+            <Route path="/admin/academics" element={<Academics />} />
+
+          </Route>
+
+          <Route path="*" element={<NotFound />} />
+        </Routes>
+      )}
+    </>
+  );
+};
+
+export default App;

@@ -1,0 +1,31 @@
+.admin-layout {
+  display: flex;
+  background: black;
+}
+
+.admin-main {
+  flex: 1;
+  padding: 24px;
+height: 100vh;
+background-color: black;
+}
+
+.menu-btn {
+  display: none;
+  font-size: 22px;
+  background: none;
+  color: #fff;
+  border: none;
+  cursor: pointer;
+}
+
+/* MOBILE */
+@media (max-width: 767px) {
+  .admin-main {
+    margin-left: 0;
+  }
+  .menu-btn {
+    display: block;
+    margin-bottom: 12px;
+  }
+}

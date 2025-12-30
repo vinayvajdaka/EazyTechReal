@@ -1,0 +1,276 @@
+import Batch from "../models/batch.js";
+import User from "../models/user.js";
+
+// CREATE BATCH
+export const createBatch = async (req, res) => {
+  try {
+    const { name, standard_id } = req.body;
+
+    if (!name || !standard_id) {
+      return res.status(400).json({
+        success: false,
+        message: "Name & standard_id required",
+      });
+    }
+
+    const batch = await Batch.create({ name, standard_id });
+
+    return res.status(201).json({
+      success: true,
+      message: "Batch created successfully",
+      batch,
+    });
+
+  } catch (err) {
+    if (err.code === 11000) {
+      return res.status(400).json({
+        success: false,
+        message: "Batch with this name already exists for this standard",
+      });
+    }
+
+    return res.status(500).json({
+      success: false,
+      message: err.message,
+    });
+  }
+};
+
+// GET ALL BATCHES (Admin + Teacher)
+export const getAllBatches = async (req, res) => {
+  try {
+    const batches = await Batch.find()
+      .populate("standard_id")
+      .sort({ createdAt: -1 });
+
+    return res.json({
+      success: true,
+      batches,
+    });
+
+  } catch (err) {
+    return res.status(500).json({
+      success: false,
+      message: err.message,
+    });
+  }
+};
+
+// GET ONE BATCH BY ID (body-based)
+export const getBatchById = async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    if (!id) {
+      return res.status(400).json({
+        success: false,
+        message: "Batch id is required",
+      });
+    }
+
+    const batch = await Batch.findById(id).populate("standard_id");
+
+    if (!batch) {
+      return res.status(404).json({
+        success: false,
+        message: "Batch not found",
+      });
+    }
+
+    return res.json({
+      success: true,
+      batch,
+    });
+
+  } catch (err) {
+    return res.status(500).json({
+      success: false,
+      message: err.message,
+    });
+  }
+};
+
+// UPDATE BATCH (name & standard only)
+export const updateBatch = async (req, res) => {
+  try {
+    const {id}=req.params
+    const { name, standard_id } = req.body;
+
+    if (!id) {
+      return res.status(400).json({
+        success: false,
+        message: "Batch id is required",
+      });
+    }
+
+    const updateData = { name, standard_id };
+
+    const batch = await Batch.findByIdAndUpdate(id, updateData, {
+      new: true,
+    });
+
+    if (!batch) {
+      return res.status(404).json({
+        success: false,
+        message: "Batch not found",
+      });
+    }
+
+    return res.json({
+      success: true,
+      message: "Batch updated successfully",
+      batch,
+    });
+
+  } catch (err) {
+    return res.status(500).json({
+      success: false,
+      message: err.message,
+    });
+  }
+};
+
+// DISABLE BATCH (auto unassign students)
+export const disableBatch = async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    if (!id) {
+      return res.status(400).json({
+        success: false,
+        message: "Batch id is required",
+      });
+    }
+
+    const batch = await Batch.findByIdAndUpdate(
+      id,
+      { is_active: false },
+      { new: true }
+    );
+
+    if (!batch) {
+      return res.status(404).json({
+        success: false,
+        message: "Batch not found",
+      });
+    }
+
+    // Unassign all students in this batch
+    await User.updateMany(
+      { batch_id: id, role: "student" },
+      { batch_id: null }
+    );
+
+    return res.json({
+      success: true,
+      message: "Batch disabled & students unassigned",
+      batch,
+    });
+
+  } catch (err) {
+    return res.status(500).json({
+      success: false,
+      message: err.message,
+    });
+  }
+};
+
+/// ASSIGN MULTIPLE STUDENTS TO A BATCH (with full validation)
+export const assignStudentsToBatch = async (req, res) => {
+  try {
+    const { batch_id } = req.params;  // <-- using your style
+    const { student_ids } = req.body;
+
+    // ---- BASIC VALIDATIONS ----
+    if (!student_ids || !Array.isArray(student_ids) || student_ids.length === 0) {
+      return res.status(400).json({
+        success: false,
+        message: "student_ids must be a non-empty array",
+      });
+    }
+
+    if (!batch_id) {
+      return res.status(400).json({
+        success: false,
+        message: "batch_id is required",
+      });
+    }
+
+    // ---- CHECK BATCH EXISTS AND ACTIVE ----
+    const batch = await Batch.findById(batch_id);
+    if (!batch) {
+      return res.status(404).json({
+        success: false,
+        message: "Batch not found",
+      });
+    }
+
+    if (!batch.is_active) {
+      return res.status(400).json({
+        success: false,
+        message: "Cannot assign students to an inactive batch",
+      });
+    }
+
+    // ---- GET ALL USERS PROVIDED ----
+    const users = await User.find({ _id: { $in: student_ids } });
+
+    let eligible = [];
+    let failed = [];
+
+    users.forEach((user) => {
+      if (!user) {
+        failed.push({ id: user._id, reason: "User not found" });
+        return;
+      }
+
+      if (user.role !== "student") {
+        failed.push({ id: user._id, reason: "User is not a student" });
+        return;
+      }
+
+      if (user.status !== "active") {
+        failed.push({ id: user._id, reason: "Student is not active" });
+        return;
+      }
+
+      if (user.batch_id) {
+        failed.push({ id: user._id, reason: "Student already assigned to another batch" });
+        return;
+      }
+
+      eligible.push(user._id);
+    });
+
+    // ---- IF NO ELIGIBLE STUDENTS ----
+    if (eligible.length === 0) {
+      return res.status(400).json({
+        success: false,
+        message: "No valid students found to assign",
+        failed,
+      });
+    }
+
+    // ---- ASSIGN ONLY ELIGIBLE STUDENTS ----
+    const result = await User.updateMany(
+      { _id: { $in: eligible } },
+      { batch_id }
+    );
+
+    return res.json({
+      success: true,
+      message: "Assign operation completed",
+      assignedCount: result.modifiedCount,
+      assignedStudents: eligible,
+      failed,  // contains reasons why some were skipped
+    });
+
+  } catch (err) {
+    return res.status(500).json({
+      success: false,
+      message: err.message,
+    });
+  }
+};
+
+

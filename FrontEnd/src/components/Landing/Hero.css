@@ -1,0 +1,179 @@
+/* ================= HERO ================= */
+
+
+.hero {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+
+  position: relative;
+  padding: 120px 20px 0;
+  overflow: hidden;
+}
+
+/* bottom glow */
+.hero::after {
+  content: "";
+  position: absolute;
+  bottom: -200px;
+  left: 50%;
+  width: 1200px;
+  height: 600px;
+  transform: translateX(-50%);
+
+  background: radial-gradient(
+    ellipse at center,
+    rgba(124, 124, 255, 0.25),
+    rgba(124, 124, 255, 0.08),
+    transparent 70%
+  );
+
+  filter: blur(40px);
+}
+
+/* CONTENT */
+.hero-content {
+  max-width: 880px;
+  position: relative;
+  z-index: 2;
+}
+
+/* HEADLINE */
+.hero-content h1 {
+  font-size: 72px;
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -1px;
+  margin-bottom: 24px;
+  color: #ffffff;
+}
+
+.hero-content h1 span {
+  color: #7c7cff;
+}
+
+/* TAGLINE */
+.hero-tagline {
+  font-size: 16px;
+  color: #a1a1aa;
+  max-width: 640px;
+  margin: 0 auto 52px;
+  line-height: 1.7;
+}
+
+/* ACTIONS */
+.hero-actions {
+  display: flex;
+  gap: 22px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+/* PRIMARY BUTTON */
+.hero-actions .btn-primary{
+  background: rgba(124, 124, 255, 0.15);
+  border: 1px solid rgba(124, 124, 255, 0.5);
+  color: #ffffff;
+
+  padding: 14px 36px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 500;
+
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.hero-actions .btn-primary:hover {
+  background: rgba(124, 124, 255, 0.25);
+  border-color: #7c7cff;
+}
+
+/* SECONDARY BUTTON */
+.hero-actions .btn-secondary {
+  background: transparent;
+  border: 1px solid rgba(255,255,255,0.25);
+  color: #a1a1aa;
+
+  padding: 14px 36px;
+  border-radius: 999px;
+  font-size: 14px;
+
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.hero-actions .btn-secondary:hover {
+  color: #ffffff;
+  border-color: #ffffff;
+}
+
+/* DIVIDER */
+.hero-divider {
+  width: 120px;
+  height: 1px;
+  margin: 80px auto 0;
+
+  background: linear-gradient(
+    to right,
+    transparent,
+    rgba(124,124,255,0.6),
+    transparent
+  );
+}
+
+/* ================= RESPONSIVE ================= */
+
+/* Tablets */
+@media (max-width: 1024px) {
+  .hero-content h1 {
+    font-size: 56px;
+  }
+}
+
+/* Mobile */
+@media (max-width: 768px) {
+  .hero-content h1 {
+    font-size: 42px;
+  }
+
+  .hero-tagline {
+    font-size: 15px;
+    margin-bottom: 40px;
+  }
+
+  .hero-actions {
+    gap: 16px;
+  }
+
+  .hero-actions button {
+    width: 100%;
+    max-width: 260px;
+  }
+}
+
+/* Small phones */
+@media (max-width: 480px) {
+  .hero-content h1 {
+    font-size: 34px;
+    line-height: 1.15;
+  }
+}
+
+
+.home-wrapper {
+  animation: homeIn 1s ease forwards;
+}
+
+@keyframes homeIn {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

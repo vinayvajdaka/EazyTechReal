@@ -1,0 +1,130 @@
+/* ================= FEATURES ================= */
+
+.features-section {
+  position: relative;
+  padding: 160px 20px 140px;
+  overflow: hidden;
+}
+
+/* Invisible AOS trigger spacer */
+.aos-trigger {
+  height: 120px; 
+  pointer-events: none;
+}
+
+
+
+/* smooth blend from hero */
+.features-section::before {
+  content: "";
+  position: absolute;
+  top: -260px;
+  left: 50%;
+  width: 1400px;
+  height: 700px;
+  transform: translateX(-50%);
+  background: radial-gradient(
+    ellipse at center,
+    rgba(124,124,255,0.18),
+    rgba(124,124,255,0.06),
+    transparent 70%
+  );
+  filter: blur(60px);
+  z-index: 0;
+}
+
+.features-container {
+  max-width: 1200px;
+  margin: auto;
+  position: relative;
+  z-index: 2;
+}
+
+/* header */
+.features-header {
+  text-align: center;
+  max-width: 680px;
+  margin: 0 auto 80px;
+}
+
+.features-header h2 {
+  font-size: 44px;
+  font-weight: 700;
+  color: #ffffff;
+  margin-bottom: 18px;
+}
+
+.features-header p {
+  font-size: 16px;
+  color: #a1a1aa;
+  line-height: 1.7;
+}
+
+/* grid */
+.features-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 28px;
+}
+
+/* cards */
+.feature-card {
+  background: rgba(255,255,255,0.02);
+  border: 1px solid rgba(255,255,255,0.06);
+  border-radius: 18px;
+  padding: 34px 28px;
+
+  transition: border-color 0.3s ease;
+}
+
+.feature-card:hover {
+  border-color: rgba(124,124,255,0.45);
+}
+
+.feature-card h3 {
+  font-size: 18px;
+  font-weight: 600;
+  color: #ffffff;
+  margin-bottom: 12px;
+}
+
+.feature-card p {
+  font-size: 14px;
+  color: #a1a1aa;
+  line-height: 1.6;
+}
+
+/* ================= RESPONSIVE ================= */
+
+@media (max-width: 1024px) {
+  .features-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .features-header h2 {
+    font-size: 36px;
+  }
+}
+
+@media (max-width: 768px) {
+  .features-section {
+    padding: 120px 16px 100px;
+  }
+
+  .features-grid {
+    grid-template-columns: 1fr;
+    gap: 22px;
+  }
+
+  .features-header {
+    margin-bottom: 60px;
+  }
+
+  .features-header h2 {
+    font-size: 30px;
+  }
+
+  .features-header p {
+    font-size: 15px;
+  }
+}
