@@ -182,7 +182,13 @@ const Users = () => {
             <tbody>
               {filteredUsers.map((u) => (
                 <tr key={u._id}>
-                  <td>
+                  {/* CLICKABLE USER */}
+                  <td
+                    className="clickable"
+                    onClick={() =>
+                      navigate(`/admin/users/${u._id}`)
+                    }
+                  >
                     {u.first_name} {u.last_name}
                   </td>
 
@@ -196,7 +202,7 @@ const Users = () => {
                     </span>
                   </td>
 
-                  {/* INFO COLUMN */}
+                  {/* INFO */}
                   <td>
                     {u.role === "student" &&
                       (standardMap[u.standard_id] || "-")}
@@ -212,14 +218,16 @@ const Users = () => {
 
                   {/* ACTIONS */}
                   <td className="actions">
-                    <button
-                      className="link-btn"
-                      onClick={() =>
-                        navigate(`/admin/users/update/${u._id}`)
-                      }
-                    >
-                      Edit
-                    </button>
+                    {u.status === "active" && (
+                      <button
+                        className="link-btn"
+                        onClick={() =>
+                          navigate(`/admin/users/update/${u._id}`)
+                        }
+                      >
+                        Edit
+                      </button>
+                    )}
 
                     {u.status === "active" ? (
                       <button
