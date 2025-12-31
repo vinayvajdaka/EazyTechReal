@@ -294,67 +294,172 @@ const AppState = ({ children }) => {
     }
   };
 
-  
-  
-  
   // CREATE SUBJECT
-const createSubject = async (payload) => {
-  try {
-    const res = await api.post("/subjects", payload, {
-      headers: { Authorization: `Bearer ${token}` },
-    });
+  const createSubject = async (payload) => {
+    try {
+      const res = await api.post("/subjects", payload, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
 
-    if (!res.data.success) {
-      return { success: false, message: res.data.message };
+      if (!res.data.success) {
+        return { success: false, message: res.data.message };
+      }
+
+      return {
+        success: true,
+        message: "Subject created successfully",
+      };
+    } catch (err) {
+      return {
+        success: false,
+        message: err.response?.data?.message || "Server error",
+      };
     }
+  };
 
-    return {
-      success: true,
-      message: "Subject created successfully",
-    };
-  } catch (err) {
-    return {
-      success: false,
-      message: err.response?.data?.message || "Server error",
-    };
-  }
-};
+  // GET SUBJECTS
+  const getSubjects = async () => {
+    try {
+      const res = await api.get("/subjects", {
+        headers: { Authorization: `Bearer ${token}` },
+      });
 
-// GET SUBJECTS
-const getSubjects = async () => {
-  try {  
-    const res = await api.get("/subjects", {
-      headers: { Authorization: `Bearer ${token}` },
-    });
+      if (!res.data.success) {
+        return { success: false };
+      }
 
-    if (!res.data.success) {
+      return {
+        success: true,
+        subjects: res.data.data,
+      };
+    } catch {
       return { success: false };
     }
+  };
 
-    return {
-      success: true,
-      subjects: res.data.data,
-    };
-  } catch {
-    return { success: false };
-  }
-};
+  // UPDATE SUBJECT
+  const updateSubject = async (id, payload) => {
+    try {
+      const res = await api.put(`/subjects/${id}`, payload, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
 
-// UPDATE SUBJECT
-const updateSubject = async (id, payload) => {
-  try {
-    const res = await api.put(`/subjects/${id}`, payload, {
-      headers: { Authorization: `Bearer ${token}` },
-    });
+      if (!res.data.success) {
+        return { success: false, message: res.data.message };
+      }
 
-    if (!res.data.success) {
-      return { success: false, message: res.data.message };
+      return {
+        success: true,
+        message: "Subject updated successfully",
+      };
+    } catch (err) {
+      return {
+        success: false,
+        message: err.response?.data?.message || "Server error",
+      };
     }
+  };
 
-    return {
-      success: true,
-      message: "Subject updated successfully",
-    };
+  // DELETE SUBJECT
+  const deleteSubject = async (id) => {
+    try {
+      const res = await api.delete(`/subjects/${id}`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+
+      if (!res.data.success) {
+        return { success: false, message: res.data.message };
+      }
+
+      return {
+        success: true,
+        message: "Subject deleted successfully",
+      };
+    } catch (err) {
+      return {
+        success: false,
+        message: err.response?.data?.message || "Server error",
+      };
+    }
+  };
+
+  // CREATE BATCH
+  const createBatch = async (payload) => {
+    try {
+      const res = await api.post("/batch", payload, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+
+      if (!res.data.success) {
+        return { success: false, message: res.data.message };
+      }
+
+      return {
+        success: true,
+        message: res.data.message,
+      };
+    } catch (err) {
+      return {
+        success: false,
+        message: err.response?.data?.message || "Server error",
+      };
+    }
+  };
+
+  // GET ALL BATCHES (ADMIN)
+  const getAllBatches = async () => {
+    try {
+      const res = await api.get("/batch/all", {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+
+      if (!res.data.success) {
+        return { success: false };
+      }
+
+      return {
+        success: true,
+        batches: res.data.batches,
+      };
+    } catch {
+      return { success: false };
+    }
+  };
+
+  // UPDATE BATCH
+  const updateBatch = async (id, payload) => {
+    try {
+      const res = await api.put(`/batch/update/${id}`, payload, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+
+      if (!res.data.success) {
+        return { success: false, message: res.data.message };
+      }
+
+      return {
+        success: true,
+        message: res.data.message,
+      };
+    } catch (err) {
+      return {
+        success: false,
+        message: err.response?.data?.message || "Server error",
+      };
+    }
+  };
+// TOGGLE BATCH STATUS (ACTIVATE / DEACTIVATE)
+const disableBatch = async (id, is_active) => {
+  console.log(`id : ${id} is_active : ${is_active}`)
+  try {
+    const res = await api.patch(
+      `/batch/${id}`,
+       {is_active} , 
+      {
+        headers: { Authorization: `Bearer ${token}` },
+      }
+    );
+    return res.data;
   } catch (err) {
     return {
       success: false,
@@ -362,31 +467,6 @@ const updateSubject = async (id, payload) => {
     };
   }
 };
-
-// DELETE SUBJECT
-const deleteSubject = async (id) => {
-  try {
-    const res = await api.delete(`/subjects/${id}`, {
-      headers: { Authorization: `Bearer ${token}` },
-    });
-
-    if (!res.data.success) {
-      return { success: false, message: res.data.message };
-    }
-
-    return {
-      success: true,
-      message: "Subject deleted successfully",
-    };
-  } catch (err) {
-    return {
-      success: false,
-      message: err.response?.data?.message || "Server error",
-    };
-  }
-};
-
-
 
 
   return (
@@ -413,6 +493,12 @@ const deleteSubject = async (id) => {
         getSubjects,
         updateSubject,
         deleteSubject,
+
+        //Batches
+        createBatch,
+        getAllBatches,
+        updateBatch,
+        disableBatch
       }}
     >
       {children}

@@ -24,6 +24,8 @@ import Standard from "./pages/admin/Standard"
 import CreateStandard from "./pages/admin/CreateStandard";
 import CreateSubject from "./pages/admin/CreateSubject";
 import Subjects from "./pages/admin/Subjects";
+import CreateBatch from "./pages/admin/CreateBatch";
+import Batches from "./pages/admin/Batches";
 
 const App = () => {
   const location = useLocation();
@@ -94,6 +96,17 @@ const App = () => {
   path="/admin/academics/subjects"
   element={<Subjects />}
 />
+
+<Route
+  path="/admin/academics/batches/create"
+  element={<CreateBatch />}
+/>
+
+<Route
+  path="/admin/academics/batches"
+  element={<Batches />}
+/>
+
 
 
             

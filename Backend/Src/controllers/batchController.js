@@ -93,28 +93,42 @@ export const getBatchById = async (req, res) => {
 // UPDATE BATCH (name & standard only)
 export const updateBatch = async (req, res) => {
   try {
-    const {id}=req.params
+    const { id } = req.params;
     const { name, standard_id } = req.body;
 
-    if (!id) {
+    if (!id || !name || !standard_id) {
       return res.status(400).json({
         success: false,
-        message: "Batch id is required",
+        message: "Batch id, name and standard_id are required",
       });
     }
 
-    const updateData = { name, standard_id };
-
-    const batch = await Batch.findByIdAndUpdate(id, updateData, {
-      new: true,
-    });
-
+    const batch = await Batch.findById(id);
     if (!batch) {
       return res.status(404).json({
         success: false,
         message: "Batch not found",
       });
     }
+
+    // 🔴 DUPLICATE CHECK
+    const exists = await Batch.findOne({
+      _id: { $ne: id },
+      name: name.trim(),
+      standard_id,
+    });
+
+    if (exists) {
+      return res.status(400).json({
+        success: false,
+        message: "Batch with this name already exists for this standard",
+      });
+    }
+
+    batch.name = name.trim();
+    batch.standard_id = standard_id;
+
+    await batch.save();
 
     return res.json({
       success: true,
@@ -130,21 +144,26 @@ export const updateBatch = async (req, res) => {
   }
 };
 
-// DISABLE BATCH (auto unassign students)
+
+//Disable Batch
+// TOGGLE BATCH STATUS (ACTIVATE / DEACTIVATE)
 export const disableBatch = async (req, res) => {
   try {
     const { id } = req.params;
+    const { is_active } = req.body; 
 
-    if (!id) {
+    console.log(`Reached : ${id}`)
+
+    if (typeof is_active !== "boolean") {
       return res.status(400).json({
         success: false,
-        message: "Batch id is required",
+        message: "is_active boolean is required",
       });
     }
 
     const batch = await Batch.findByIdAndUpdate(
       id,
-      { is_active: false },
+      { is_active },
       { new: true }
     );
 
@@ -155,15 +174,17 @@ export const disableBatch = async (req, res) => {
       });
     }
 
-    // Unassign all students in this batch
-    await User.updateMany(
-      { batch_id: id, role: "student" },
-      { batch_id: null }
-    );
+    // If deactivating → unassign students
+    if (!is_active) {
+      await User.updateMany(
+        { batch_id: id, role: "student" },
+        { batch_id: null }
+      );
+    }
 
     return res.json({
       success: true,
-      message: "Batch disabled & students unassigned",
+      message: `Batch ${is_active ? "activated" : "deactivated"} successfully`,
       batch,
     });
 
@@ -174,6 +195,7 @@ export const disableBatch = async (req, res) => {
     });
   }
 };
+
 
 /// ASSIGN MULTIPLE STUDENTS TO A BATCH (with full validation)
 export const assignStudentsToBatch = async (req, res) => {
