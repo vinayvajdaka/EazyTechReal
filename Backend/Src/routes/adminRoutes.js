@@ -1,5 +1,5 @@
 import express from "express";
-import { createUser,updateUser,getAllUsers,deleteUser,getUserById } from "../controllers/userController.js";
+import { createUser,updateUser,getAllUsers,getUserById, toggleUserStatus } from "../controllers/userController.js";
 import { authMiddleware, roleGuard } from "../middlewares/authMiddleware.js";
 
 const router = express.Router();
@@ -18,6 +18,6 @@ router.get("/users/:id", authMiddleware, roleGuard("admin"), getUserById);
 router.put("/users/:id", authMiddleware, roleGuard("admin","student","teacher","parent"), updateUser);
 
 // DELETE USER
-router.delete("/users/:id", authMiddleware, roleGuard("admin"), deleteUser);
+router.patch("/users/:id", authMiddleware, roleGuard("admin"), toggleUserStatus);
 
 export default router;

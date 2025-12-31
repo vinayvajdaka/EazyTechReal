@@ -26,6 +26,7 @@ import CreateSubject from "./pages/admin/CreateSubject";
 import Subjects from "./pages/admin/Subjects";
 import CreateBatch from "./pages/admin/CreateBatch";
 import Batches from "./pages/admin/Batches";
+import UpdateUser from "./pages/admin/UpdateUser";
 
 const App = () => {
   const location = useLocation();
@@ -63,6 +64,7 @@ const App = () => {
           <Route element={<AdminLayout />}>
             <Route path="/admin/dashboard" element={<AdminDashBoard />} />
             <Route path="/admin/users" element={<Users />} />
+            <Route path="/admin/users/update/:id" element={<UpdateUser />} />
             <Route path="/admin/users/create" element={<CreateUsers />} />
             <Route
               path="/admin/users/create/student"
@@ -117,6 +119,8 @@ const App = () => {
   path="/admin/academics/subjects/create"
   element={<CreateSubject />}
 />
+
+
 
 
 

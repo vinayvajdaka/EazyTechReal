@@ -448,26 +448,128 @@ const AppState = ({ children }) => {
       };
     }
   };
-// TOGGLE BATCH STATUS (ACTIVATE / DEACTIVATE)
-const disableBatch = async (id, is_active) => {
-  console.log(`id : ${id} is_active : ${is_active}`)
-  try {
-    const res = await api.patch(
-      `/batch/${id}`,
-       {is_active} , 
-      {
-        headers: { Authorization: `Bearer ${token}` },
-      }
-    );
-    return res.data;
-  } catch (err) {
-    return {
-      success: false,
-      message: err.response?.data?.message || "Server error",
-    };
-  }
-};
+  // TOGGLE BATCH STATUS (ACTIVATE / DEACTIVATE)
+  const disableBatch = async (id, is_active) => {
+    console.log(`id : ${id} is_active : ${is_active}`);
+    try {
+      const res = await api.patch(
+        `/batch/${id}`,
+        { is_active },
+        {
+          headers: { Authorization: `Bearer ${token}` },
+        }
+      );
+      return res.data;
+    } catch (err) {
+      return {
+        success: false,
+        message: err.response?.data?.message || "Server error",
+      };
+    }
+  };
 
+  // ======================= USERS =======================
+
+  // CREATE USER (ADMIN)
+  const createUser = async (payload) => {
+    try {
+      const res = await api.post("/admin/users/create", payload, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+
+      return {
+        success: true,
+        message: res.data.message,
+        user: res.data.user,
+      };
+    } catch (err) {
+      return {
+        success: false,
+        message: err.response?.data?.message || "Failed to create user",
+      };
+    }
+  };
+
+  // GET ALL USERS (ADMIN)
+  const getAllUsers = async () => {
+    try {
+      const res = await api.get("/admin/users", {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+
+      return {
+        success: true,
+        users: res.data.users,
+      };
+    } catch (err) {
+      return {
+        success: false,
+        message: err.response?.data?.message || "Failed to fetch users",
+      };
+    }
+  };
+
+  // GET USER BY ID
+  const getUserById = async (id) => {
+    try {
+      const res = await api.get(`/admin/users/${id}`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+
+      return {
+        success: true,
+        user: res.data.user,
+      };
+    } catch (err) {
+      return {
+        success: false,
+        message: err.response?.data?.message || "User not found",
+      };
+    }
+  };
+
+  // UPDATE USER (ADMIN / SELF)
+  const updateUser = async (id, payload) => {
+    try {
+      const res = await api.put(`/admin/users/${id}`, payload, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+
+      return {
+        success: true,
+        message: res.data.message,
+        user: res.data.user,
+      };
+    } catch (err) {
+      return {
+        success: false,
+        message: err.response?.data?.message || "Failed to update user",
+      };
+    }
+  };
+
+  // TOGGLE USER STATUS (ACTIVATE / DEACTIVATE)
+  // PATCH with { status: "active" | "inactive" }
+  const toggleUserStatus = async (id, status) => {
+    try {
+      const res = await api.patch(
+        `/admin/users/${id}`,
+        { status },
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
+
+      return {
+        success: true,
+        message: res.data.message,
+        user: res.data.user,
+      };
+    } catch (err) {
+      return {
+        success: false,
+        message: err.response?.data?.message || "Failed to update status",
+      };
+    }
+  };
 
   return (
     <AppContext.Provider
@@ -498,7 +600,14 @@ const disableBatch = async (id, is_active) => {
         createBatch,
         getAllBatches,
         updateBatch,
-        disableBatch
+        disableBatch,
+
+        //Users
+        createUser,
+        getAllUsers,
+        getUserById,
+        updateUser,
+        toggleUserStatus,
       }}
     >
       {children}

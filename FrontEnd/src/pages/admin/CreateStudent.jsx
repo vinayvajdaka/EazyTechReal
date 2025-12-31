@@ -1,24 +1,93 @@
-import { useState } from "react";
+import { useEffect, useState, useContext } from "react";
 import { motion } from "framer-motion";
+import { toast } from "react-toastify";
+import { useNavigate } from "react-router-dom";
+import AppContext from "../../context/Appcontext";
 import "../../Styles/admin/CreateUserForm.css";
 
 const CreateStudent = () => {
+  const navigate = useNavigate();
+
+  const {
+    createUser,
+    getStandards,
+    getAllBatches,
+  } = useContext(AppContext);
+
+  const [standards, setStandards] = useState([]);
+  const [batches, setBatches] = useState([]);
+
   const [form, setForm] = useState({
     first_name: "",
     last_name: "",
     username: "",
     password: "",
-    standard: "",
-    batch: "",
+    standard_id: "",
+    batch_id: "",
   });
 
-  const handleChange = (e) => {
-    setForm({ ...form, [e.target.name]: e.target.value });
+  const [loading, setLoading] = useState(false);
+
+  /* FETCH STANDARDS & BATCHES */
+  useEffect(() => {
+    fetchData();
+  }, []);
+
+  const fetchData = async () => {
+    const stdRes = await getStandards();
+    const batchRes = await getAllBatches();
+
+    if (stdRes.success) setStandards(stdRes.standards);
+    if (batchRes.success) setBatches(batchRes.batches);
   };
 
-  const handleSubmit = (e) => {
+  /* FILTER BATCHES BY STANDARD */
+  const filteredBatches = batches.filter(
+    (b) => b.standard_id?._id === form.standard_id && b.is_active
+  );
+
+  /* HANDLE CHANGE */
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+
+    setForm((prev) => ({
+      ...prev,
+      [name]: value,
+      ...(name === "standard_id" ? { batch_id: "" } : {}),
+    }));
+  };
+
+  /* SUBMIT */
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    console.log("CREATE STUDENT:", form);
+
+    if (!form.standard_id) {
+      toast.error("Standard is required");
+      return;
+    }
+
+    setLoading(true);
+
+    const payload = {
+      username: form.username.trim(),
+      password: form.password,
+      role: "student",
+      first_name: form.first_name.trim(),
+      last_name: form.last_name.trim(),
+      standard_id: form.standard_id,
+      batch_id: form.batch_id || undefined,
+    };
+
+    const res = await createUser(payload);
+
+    if (res.success) {
+      toast.success("Student created successfully");
+      navigate("/admin/users");
+    } else {
+      toast.error(res.message);
+    }
+
+    setLoading(false);
   };
 
   return (
@@ -31,7 +100,7 @@ const CreateStudent = () => {
         {/* HEADER */}
         <div className="form-header">
           <h1>Create Student</h1>
-          <p>Basic student account & class assignment</p>
+          <p>Student account & class assignment</p>
         </div>
 
         <form onSubmit={handleSubmit}>
@@ -43,25 +112,32 @@ const CreateStudent = () => {
               <input
                 name="first_name"
                 placeholder="First Name"
+                value={form.first_name}
                 onChange={handleChange}
                 required
               />
+
               <input
                 name="last_name"
                 placeholder="Last Name"
+                value={form.last_name}
                 onChange={handleChange}
                 required
               />
+
               <input
                 name="username"
                 placeholder="Username"
+                value={form.username}
                 onChange={handleChange}
                 required
               />
+
               <input
                 name="password"
                 type="password"
                 placeholder="Password"
+                value={form.password}
                 onChange={handleChange}
                 required
               />
@@ -75,25 +151,38 @@ const CreateStudent = () => {
             <div className="form-grid">
               <div className="select-wrapper">
                 <select
-                  name="standard"
+                  name="standard_id"
+                  value={form.standard_id}
                   onChange={handleChange}
                   required
                 >
                   <option value="">Select Standard</option>
-                  <option value="10th">10th</option>
-                  <option value="11th">11th</option>
-                  <option value="12th">12th</option>
+                  {standards.map((s) => (
+                    <option key={s._id} value={s._id}>
+                      {s.name}
+                    </option>
+                  ))}
                 </select>
               </div>
 
               <div className="select-wrapper">
                 <select
-                  name="batch"
+                  name="batch_id"
+                  value={form.batch_id}
                   onChange={handleChange}
+                  disabled={!form.standard_id}
                 >
-                  <option value="">Select Batch (optional)</option>
-                  <option value="A">Batch A</option>
-                  <option value="B">Batch B</option>
+                  <option value="">
+                    {form.standard_id
+                      ? "Select Batch (optional)"
+                      : "Select Standard first"}
+                  </option>
+
+                  {filteredBatches.map((b) => (
+                    <option key={b._id} value={b._id}>
+                      {b.name}
+                    </option>
+                  ))}
                 </select>
               </div>
             </div>
@@ -105,8 +194,9 @@ const CreateStudent = () => {
               whileHover={{ scale: 1.03 }}
               whileTap={{ scale: 0.96 }}
               className="submit-btn"
+              disabled={loading}
             >
-              Create Student
+              {loading ? "Creating..." : "Create Student"}
             </motion.button>
           </div>
         </form>
