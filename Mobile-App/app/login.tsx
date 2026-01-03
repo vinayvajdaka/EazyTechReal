@@ -11,6 +11,8 @@ import {
 import { useState, useRef } from "react";
 import API from "../services/API"
 import {router} from "expo-router"
+import * as SecureStore from "expo-secure-store";
+
 
 export default function LoginScreen() {
   const [username, setUsername] = useState("");
@@ -51,7 +53,28 @@ export default function LoginScreen() {
       password,
     });
 
-    console.log("LOGIN RESPONSE:", res.data);
+    const { token, role } = res.data;
+
+//  Save token
+await SecureStore.setItemAsync("token", token);
+
+// Save role
+await SecureStore.setItemAsync("role", role);
+
+// Redirect based on role
+if (role === "student") {
+  router.replace("/student/home");
+} else if (role === "teacher") {
+  router.replace("/teacher/home");
+} else {
+  Alert.alert(
+    "Access Denied",
+    "This app is not available for your role"
+  );
+}
+
+
+    
 
     // TODO: save token (next step)
     // router.replace("/dashboard");

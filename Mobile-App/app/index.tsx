@@ -1,6 +1,7 @@
 import { View, Text, StyleSheet, Animated } from "react-native";
 import { useEffect, useRef } from "react";
 import { router } from "expo-router";
+import * as SecureStore from "expo-secure-store";
 
 export default function IntroScreen() {
   const contentOpacity = useRef(new Animated.Value(0)).current;
@@ -9,7 +10,7 @@ export default function IntroScreen() {
   const overlayOpacity = useRef(new Animated.Value(1)).current;
 
   useEffect(() => {
-    // Fade + slide in content
+    // 🔹 Fade + slide in logo & content
     Animated.timing(contentOpacity, {
       toValue: 1,
       duration: 1200,
@@ -22,7 +23,7 @@ export default function IntroScreen() {
       useNativeDriver: true,
     }).start();
 
-    // Line fade in
+    // 🔹 Tagline fade in
     setTimeout(() => {
       Animated.timing(lineOpacity, {
         toValue: 1,
@@ -31,7 +32,7 @@ export default function IntroScreen() {
       }).start();
     }, 800);
 
-    // Fade out overlay
+    // 🔹 Fade out overlay
     setTimeout(() => {
       Animated.timing(overlayOpacity, {
         toValue: 0,
@@ -40,9 +41,26 @@ export default function IntroScreen() {
       }).start();
     }, 2000);
 
-    // Navigate to login
-    const navTimer = setTimeout(() => {
-      router.replace("/login");
+    // 🔥 AUTO LOGIN + ROLE REDIRECT
+    const navTimer = setTimeout(async () => {
+      try {
+        const token = await SecureStore.getItemAsync("token");
+        const role = await SecureStore.getItemAsync("role");
+
+        if (token && role) {
+          if (role === "student") {
+            router.replace("/student/home");
+          } else if (role === "teacher") {
+            router.replace("/teacher/home");
+          } else {
+            router.replace("/login");
+          }
+        } else {
+          router.replace("/login");
+        }
+      } catch (error) {
+        router.replace("/login");
+      }
     }, 3000);
 
     return () => clearTimeout(navTimer);
@@ -50,9 +68,6 @@ export default function IntroScreen() {
 
   return (
     <Animated.View style={[styles.overlay, { opacity: overlayOpacity }]}>
-      {/* Glow */}
-      
-
       <Animated.View
         style={[
           styles.content,
@@ -79,7 +94,6 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
   },
-  
   content: {
     alignItems: "center",
   },
