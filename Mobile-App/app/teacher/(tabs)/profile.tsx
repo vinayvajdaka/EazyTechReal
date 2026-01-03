@@ -5,29 +5,38 @@ import {
   ActivityIndicator,
   Pressable,
   Alert,
+  Image
 } from "react-native";
-import { useEffect, useState } from "react";
+import {  useState } from "react";
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
 import * as SecureStore from "expo-secure-store";
-import API from "../../services/API";
+import API from "../../../services/API";
+import { useFocusEffect } from "expo-router";
+import { useCallback } from "react";
 
-export default function ParentProfile() {
+export default function TeacherProfile() {
   const [profile, setProfile] = useState<any>(null);
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
+  useFocusEffect(
+  useCallback(() => {
     fetchProfile();
-  }, []);
+  }, [])
+);
 
   const fetchProfile = async () => {
     try {
       const res = await API.get("/user/me");
       setProfile(res.data.user);
+
+      console.log(res.data)
+
     } catch (err) {
-      console.log("Parent profile error:", err);
+      console.log("Teacher profile error:", err);
     } finally {
       setLoading(false);
+
     }
   };
 
@@ -59,8 +68,24 @@ export default function ParentProfile() {
       {/* HEADER */}
       <View style={styles.header}>
         <View style={styles.avatar}>
-          <Ionicons name="people" size={36} color="#6366f1" />
+          
+           <Image
+                      source={{ uri: `http://10.165.107.239:2000${profile.avatar}` }}
+                      style={styles.avatar}
+                    />
         </View>
+
+        <Pressable
+          style={{ position: "absolute", top: 10, right: 10 }}
+          onPress={() =>
+            router.push({
+              pathname: "/teacher/edit-profile",
+              params: { profile: JSON.stringify(profile) },
+            })
+          }
+        >
+          <Ionicons name="create-outline" size={20} color="#6366f1" />
+        </Pressable>
 
         <Text style={styles.name}>
           {profile.first_name} {profile.last_name}
@@ -68,22 +93,25 @@ export default function ParentProfile() {
         <Text style={styles.username}>@{profile.username}</Text>
 
         <View style={styles.badges}>
-          <Badge text="PARENT" />
-          <Badge
-            text={profile.status}
-            active={profile.status === "active"}
-          />
+          <Badge text="TEACHER" />
+          <Badge text={profile.status} active={profile.status === "active"} />
         </View>
       </View>
 
-      {/* FAMILY INFO */}
+      {/* TEACHING INFO */}
       <View style={styles.section}>
-        <Text style={styles.sectionTitle}>Family Information</Text>
+        <Text style={styles.sectionTitle}>Teaching Information</Text>
 
         <InfoRow
-          icon="person-outline"
-          label="Children Linked"
-          value={String(profile.children?.length ?? 0)}
+          icon="school-outline"
+          label="Assigned Standards"
+          value={String(profile.assigned_standards?.length ?? 0)}
+        />
+
+        <InfoRow
+          icon="book-outline"
+          label="Assigned Subjects"
+          value={String(profile.assigned_subjects?.length ?? 0)}
         />
       </View>
 
@@ -112,18 +140,8 @@ function InfoRow({ icon, label, value }: any) {
 
 function Badge({ text, active }: any) {
   return (
-    <View
-      style={[
-        styles.badge,
-        active && { backgroundColor: "#022c22" },
-      ]}
-    >
-      <Text
-        style={[
-          styles.badgeText,
-          active && { color: "#22c55e" },
-        ]}
-      >
+    <View style={[styles.badge, active && { backgroundColor: "#022c22" }]}>
+      <Text style={[styles.badgeText, active && { color: "#22c55e" }]}>
         {text}
       </Text>
     </View>
@@ -145,7 +163,7 @@ const styles = StyleSheet.create({
     padding: 20,
   },
   header: {
-    marginTop:60,
+    marginTop: 60,
     alignItems: "center",
     marginBottom: 30,
   },

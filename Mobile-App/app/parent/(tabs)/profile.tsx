@@ -5,21 +5,20 @@ import {
   ActivityIndicator,
   Pressable,
   Alert,
+  Image,
 } from "react-native";
-import { useEffect, useState } from "react";
+import { useState, useCallback } from "react";
 import { Ionicons } from "@expo/vector-icons";
-import { router } from "expo-router";
+import { router, useFocusEffect } from "expo-router";
 import * as SecureStore from "expo-secure-store";
-import API from "../../services/API";
+import API from "../../../services/API";
+import { BACKEND_URL } from "../../config/env";
 
 export default function TeacherProfile() {
   const [profile, setProfile] = useState<any>(null);
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    fetchProfile();
-  }, []);
-
+  /* ---------------- FETCH PROFILE ---------------- */
   const fetchProfile = async () => {
     try {
       const res = await API.get("/user/me");
@@ -31,6 +30,15 @@ export default function TeacherProfile() {
     }
   };
 
+  /* ---------------- REFRESH ON FOCUS ---------------- */
+  useFocusEffect(
+    useCallback(() => {
+      setLoading(true); // 🔥 IMPORTANT
+      fetchProfile();
+    }, [])
+  );
+
+  /* ---------------- LOGOUT ---------------- */
   const handleLogout = () => {
     Alert.alert("Logout", "Are you sure you want to logout?", [
       { text: "Cancel", style: "cancel" },
@@ -46,6 +54,7 @@ export default function TeacherProfile() {
     ]);
   };
 
+  /* ---------------- LOADING ---------------- */
   if (loading || !profile) {
     return (
       <View style={styles.center}>
@@ -54,13 +63,36 @@ export default function TeacherProfile() {
     );
   }
 
+  /* ---------------- UI ---------------- */
   return (
     <View style={styles.container}>
       {/* HEADER */}
       <View style={styles.header}>
         <View style={styles.avatar}>
-          <Ionicons name="person" size={36} color="#6366f1" />
+          {profile.avatar ? (
+            <Image
+              source={{
+                uri: `${BACKEND_URL}${profile.avatar}?t=${Date.now()}`,
+              }}
+              style={styles.avatar}
+            />
+          ) : (
+            <Ionicons name="person" size={36} color="#6366f1" />
+          )}
         </View>
+
+        {/* EDIT PROFILE */}
+        <Pressable
+          style={styles.editBtn}
+          onPress={() =>
+            router.push({
+              pathname: "/teacher/edit-profile",
+              params: { profile: JSON.stringify(profile) },
+            })
+          }
+        >
+          <Ionicons name="create-outline" size={20} color="#6366f1" />
+        </Pressable>
 
         <Text style={styles.name}>
           {profile.first_name} {profile.last_name}
@@ -69,10 +101,7 @@ export default function TeacherProfile() {
 
         <View style={styles.badges}>
           <Badge text="TEACHER" />
-          <Badge
-            text={profile.status}
-            active={profile.status === "active"}
-          />
+          <Badge text={profile.status} active={profile.status === "active"} />
         </View>
       </View>
 
@@ -102,7 +131,7 @@ export default function TeacherProfile() {
   );
 }
 
-/* ---------- SMALL COMPONENTS ---------- */
+/* ---------------- SMALL COMPONENTS ---------------- */
 
 function InfoRow({ icon, label, value }: any) {
   return (
@@ -118,25 +147,15 @@ function InfoRow({ icon, label, value }: any) {
 
 function Badge({ text, active }: any) {
   return (
-    <View
-      style={[
-        styles.badge,
-        active && { backgroundColor: "#022c22" },
-      ]}
-    >
-      <Text
-        style={[
-          styles.badgeText,
-          active && { color: "#22c55e" },
-        ]}
-      >
+    <View style={[styles.badge, active && { backgroundColor: "#022c22" }]}>
+      <Text style={[styles.badgeText, active && { color: "#22c55e" }]}>
         {text}
       </Text>
     </View>
   );
 }
 
-/* ---------- STYLES ---------- */
+/* ---------------- STYLES ---------------- */
 
 const styles = StyleSheet.create({
   center: {
@@ -151,7 +170,7 @@ const styles = StyleSheet.create({
     padding: 20,
   },
   header: {
-    marginTop:60,
+    marginTop: 60,
     alignItems: "center",
     marginBottom: 30,
   },
@@ -163,6 +182,11 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
     marginBottom: 10,
+  },
+  editBtn: {
+    position: "absolute",
+    top: 10,
+    right: 10,
   },
   name: {
     color: "#fff",

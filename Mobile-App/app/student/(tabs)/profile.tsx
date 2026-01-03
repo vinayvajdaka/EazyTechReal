@@ -65,7 +65,7 @@ export default function StudentProfile() {
       <View style={styles.header}>
         {profile.avatar ? (
           <Image
-            source={{ uri: `http://10.165.107.45:2000${profile.avatar}` }}
+            source={{ uri: `http://10.165.107.239:2000${profile.avatar}` }}
             style={styles.avatar}
           />
         ) : (
@@ -126,6 +126,7 @@ const styles = StyleSheet.create({
     padding: 20,
   },
   header: {
+    marginTop:60,
     alignItems: "center",
     marginBottom: 30,
   },

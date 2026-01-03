@@ -1,7 +1,7 @@
 import { View, Text, StyleSheet, Pressable } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useEffect, useState } from "react";
-import API from "../../services/API";
+import API from "../../../services/API";
 import { router } from "expo-router";
 
 export default function TeacherHome() {
