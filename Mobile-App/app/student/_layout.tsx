@@ -1,78 +1,19 @@
-import { Tabs } from "expo-router";
-import { Ionicons } from "@expo/vector-icons";
+import { Stack } from "expo-router";
 
-export default function StudentLayout() {
+export default function StudentRootLayout() {
   return (
-    <Tabs
-      screenOptions={{
-        headerShown: false,
-        tabBarStyle: {
-          backgroundColor: "#000",
-          borderTopColor: "#111",
-        },
-        tabBarActiveTintColor: "#6366f1",
-        tabBarInactiveTintColor: "#9ca3af",
-      }}
-    >
-      {/* HOME */}
-      <Tabs.Screen
-        name="home"
-        options={{
-          title: "Home",
-          tabBarIcon: ({ color, focused }) => (
-            <Ionicons
-              name={focused ? "home" : "home-outline"}
-              size={22}
-              color={color}
-            />
-          ),
-        }}
-      />
+    <Stack screenOptions={{ headerShown: false }}>
+      <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
 
-      {/* ACADEMICS */}
-      <Tabs.Screen
-        name="academics"
+      <Stack.Screen
+        name="edit-profile"
         options={{
-          title: "Academics",
-          tabBarIcon: ({ color, focused }) => (
-            <Ionicons
-              name={focused ? "book" : "book-outline"}
-              size={22}
-              color={color}
-            />
-          ),
+          headerShown: true,
+          title: "Edit Profile",
+          headerStyle: { backgroundColor: "#000" },
+          headerTintColor: "#fff",
         }}
       />
-
-      {/* LEADERBOARD */}
-      <Tabs.Screen
-        name="leaderboard"
-        options={{
-          title: "Leaderboard",
-          tabBarIcon: ({ color, focused }) => (
-            <Ionicons
-              name={focused ? "trophy" : "trophy-outline"}
-              size={22}
-              color={color}
-            />
-          ),
-        }}
-      />
-
-      {/* PROFILE */}
-      <Tabs.Screen
-        name="profile"
-        options={{
-          title: "Profile",
-          tabBarIcon: ({ color, focused }) => (
-            <Ionicons
-              name={focused ? "person" : "person-outline"}
-              size={22}
-              color={color}
-            />
-          ),
-        }}
-      />
-    </Tabs>
+    </Stack>
   );
 }

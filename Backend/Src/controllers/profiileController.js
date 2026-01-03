@@ -41,7 +41,6 @@ export const updateMyProfile = async (req, res) => {
       "phone",
       "address",
       "pincode",
-      "avatar",
       "dob",
       "gender",
     ];
@@ -54,19 +53,24 @@ export const updateMyProfile = async (req, res) => {
       }
     });
 
+    // 👇 avatar from multer
+    if (req.file) {
+      updates.avatar = `/uploads/avatars/${req.file.filename}`;
+    }
+
     const user = await User.findByIdAndUpdate(
       req.user.id,
       updates,
       { new: true, runValidators: true }
     ).select("-password -resetToken -resetTokenExpiry");
 
-    return res.json({
+    res.json({
       success: true,
       message: "Profile updated successfully",
       user,
     });
   } catch (err) {
-    return res.status(500).json({
+    res.status(500).json({
       success: false,
       message: err.message,
     });

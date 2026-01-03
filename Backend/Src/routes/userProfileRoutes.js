@@ -3,7 +3,8 @@ import {
   getMyProfile,
   updateMyProfile,
 } from "../controllers/profiileController.js";
-import { authMiddleware } from "../middlewares/authMiddleware.js";
+import { authMiddleware, } from "../middlewares/authMiddleware.js";
+import {uploadAvatar} from "../middlewares/upload.js"
 
 const router = express.Router();
 
@@ -11,6 +12,10 @@ const router = express.Router();
 router.get("/me", authMiddleware, getMyProfile);
 
 // UPDATE logged-in user's profile
-router.put("/me", authMiddleware, updateMyProfile);
-
+router.put(
+  "/me",
+  authMiddleware,
+  uploadAvatar.single("avatar"),
+  updateMyProfile
+);
 export default router;

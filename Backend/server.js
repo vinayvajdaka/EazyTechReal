@@ -8,6 +8,7 @@ import app from "./Src/app.js";
 
 
 
+
 const PORT = process.env.PORT || 5000;
 
 connectDB(); // Connect to MongoDB first
@@ -16,6 +17,7 @@ app.listen(PORT, () => {
   console.log(` Server running on port : ${PORT}`);
   
 });
+
 
  
 

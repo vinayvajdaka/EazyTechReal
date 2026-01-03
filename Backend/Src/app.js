@@ -9,6 +9,7 @@ import standardRoutes from "./routes/standardRoutes.js"
 import subjectRoutes  from "./routes/subjectRoutes.js"
 import batchRoutes from "./routes/batchRoutes.js"
 import  userProfileRoutes from "./routes/userProfileRoutes.js"
+import path from "path"
 
 
 const app = express();
@@ -25,6 +26,8 @@ app.use(express.urlencoded({ extended: true }));
     credentials: true,
   })
 );
+
+app.use("/uploads", express.static(path.join(process.cwd(), "uploads")));
 
  
 app.use("/api/admin", adminRoutes); 
