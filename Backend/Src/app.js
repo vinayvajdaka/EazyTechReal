@@ -8,7 +8,7 @@ import streamRoutes from"./routes/streamRoutes.js"
 import standardRoutes from "./routes/standardRoutes.js"
 import subjectRoutes  from "./routes/subjectRoutes.js"
 import batchRoutes from "./routes/batchRoutes.js"
-
+import  userProfileRoutes from "./routes/userProfileRoutes.js"
 
 
 const app = express();
@@ -39,6 +39,7 @@ app.use("/api/subjects",subjectRoutes)
 
 app.use("/api/batch",batchRoutes)
 
+app.use("/api/user",userProfileRoutes)
 
 
 

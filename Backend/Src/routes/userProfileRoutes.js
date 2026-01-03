@@ -1,0 +1,16 @@
+import express from "express";
+import {
+  getMyProfile,
+  updateMyProfile,
+} from "../controllers/profiileController.js";
+import { authMiddleware } from "../middlewares/authMiddleware.js";
+
+const router = express.Router();
+
+// GET logged-in user's profile
+router.get("/me", authMiddleware, getMyProfile);
+
+// UPDATE logged-in user's profile
+router.put("/me", authMiddleware, updateMyProfile);
+
+export default router;
