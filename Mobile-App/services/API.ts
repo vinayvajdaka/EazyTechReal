@@ -1,8 +1,9 @@
 import axios from "axios";
 import * as SecureStore from "expo-secure-store";
+import { BACKEND_URL } from "@/app/config/env";
 
 const API = axios.create({
-  baseURL: "http://10.165.107.239:2000/api", // 🔁 CHANGE IP
+  baseURL: `${BACKEND_URL}/api`, // 🔁 CHANGE IP
   headers: {
     "Content-Type": "application/json",
   },

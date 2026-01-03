@@ -14,7 +14,7 @@ import * as SecureStore from "expo-secure-store";
 import API from "../../../services/API";
 import { BACKEND_URL } from "../../config/env";
 
-export default function TeacherProfile() {
+export default function ParentProfile() {
   const [profile, setProfile] = useState<any>(null);
   const [loading, setLoading] = useState(true);
 
@@ -24,7 +24,7 @@ export default function TeacherProfile() {
       const res = await API.get("/user/me");
       setProfile(res.data.user);
     } catch (err) {
-      console.log("Teacher profile error:", err);
+      console.log("Parent profile error:", err);
     } finally {
       setLoading(false);
     }
@@ -33,7 +33,7 @@ export default function TeacherProfile() {
   /* ---------------- REFRESH ON FOCUS ---------------- */
   useFocusEffect(
     useCallback(() => {
-      setLoading(true); // 🔥 IMPORTANT
+      setLoading(true);
       fetchProfile();
     }, [])
   );
@@ -54,7 +54,6 @@ export default function TeacherProfile() {
     ]);
   };
 
-  /* ---------------- LOADING ---------------- */
   if (loading || !profile) {
     return (
       <View style={styles.center}>
@@ -63,7 +62,6 @@ export default function TeacherProfile() {
     );
   }
 
-  /* ---------------- UI ---------------- */
   return (
     <View style={styles.container}>
       {/* HEADER */}
@@ -81,12 +79,12 @@ export default function TeacherProfile() {
           )}
         </View>
 
-        {/* EDIT PROFILE */}
+        {/* EDIT */}
         <Pressable
           style={styles.editBtn}
           onPress={() =>
             router.push({
-              pathname: "/teacher/edit-profile",
+              pathname: "/parent/edit-profile",
               params: { profile: JSON.stringify(profile) },
             })
           }
@@ -100,26 +98,24 @@ export default function TeacherProfile() {
         <Text style={styles.username}>@{profile.username}</Text>
 
         <View style={styles.badges}>
-          <Badge text="TEACHER" />
+          <Badge text="PARENT" />
           <Badge text={profile.status} active={profile.status === "active"} />
         </View>
       </View>
 
-      {/* TEACHING INFO */}
+      {/* CHILD INFO */}
       <View style={styles.section}>
-        <Text style={styles.sectionTitle}>Teaching Information</Text>
+        <Text style={styles.sectionTitle}>Children</Text>
 
         <InfoRow
-          icon="school-outline"
-          label="Assigned Standards"
-          value={String(profile.assigned_standards?.length ?? 0)}
+          icon="people-outline"
+          label="Total Children"
+          value={String(profile.children?.length ?? 0)}
         />
 
-        <InfoRow
-          icon="book-outline"
-          label="Assigned Subjects"
-          value={String(profile.assigned_subjects?.length ?? 0)}
-        />
+        <Text style={styles.note}>
+          Child switching & analytics coming soon
+        </Text>
       </View>
 
       {/* LOGOUT */}
@@ -131,7 +127,7 @@ export default function TeacherProfile() {
   );
 }
 
-/* ---------------- SMALL COMPONENTS ---------------- */
+/* ---------- SMALL COMPONENTS ---------- */
 
 function InfoRow({ icon, label, value }: any) {
   return (
@@ -155,7 +151,7 @@ function Badge({ text, active }: any) {
   );
 }
 
-/* ---------------- STYLES ---------------- */
+/* ---------- STYLES ---------- */
 
 const styles = StyleSheet.create({
   center: {
@@ -222,6 +218,11 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: "600",
     marginBottom: 12,
+  },
+  note: {
+    color: "#6b7280",
+    fontSize: 12,
+    marginTop: 8,
   },
   row: {
     flexDirection: "row",

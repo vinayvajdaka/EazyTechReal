@@ -14,6 +14,7 @@ import * as SecureStore from "expo-secure-store";
 import API from "../../../services/API";
 import { useFocusEffect } from "expo-router";
 import { useCallback } from "react";
+import { BACKEND_URL } from "@/app/config/env";
 
 export default function TeacherProfile() {
   const [profile, setProfile] = useState<any>(null);
@@ -70,7 +71,7 @@ export default function TeacherProfile() {
         <View style={styles.avatar}>
           
            <Image
-                      source={{ uri: `http://10.165.107.239:2000${profile.avatar}` }}
+                      source={{ uri: `${BACKEND_URL}${profile.avatar}` }}
                       style={styles.avatar}
                     />
         </View>

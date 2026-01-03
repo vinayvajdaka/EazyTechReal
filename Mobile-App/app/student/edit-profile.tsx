@@ -12,8 +12,9 @@ import * as ImagePicker from "expo-image-picker";
 import API from "../../services/API";
 import { router, useLocalSearchParams } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
+import { BACKEND_URL } from "../config/env";
 
-const BACKEND_URL = "http://10.165.107.239:2000"; // 
+
 
 export default function EditProfile() {
   const params = useLocalSearchParams();

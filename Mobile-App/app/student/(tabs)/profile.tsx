@@ -6,6 +6,7 @@ import {
   Pressable,
   Alert,
   Image,
+  BackHandler,
 } from "react-native";
 import { useState } from "react";
 import API from "../../../services/API";
@@ -14,6 +15,7 @@ import { router } from "expo-router";
 import * as SecureStore from "expo-secure-store";
 import { useCallback } from "react";
 import { useFocusEffect } from "expo-router";
+import { BACKEND_URL } from "@/app/config/env";
 
 export default function StudentProfile() {
   const [profile, setProfile] = useState<any>(null);
@@ -65,7 +67,7 @@ export default function StudentProfile() {
       <View style={styles.header}>
         {profile.avatar ? (
           <Image
-            source={{ uri: `http://10.165.107.239:2000${profile.avatar}` }}
+            source={{ uri: `${BACKEND_URL}${profile.avatar}` }}
             style={styles.avatar}
           />
         ) : (

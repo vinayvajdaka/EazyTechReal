@@ -13,7 +13,7 @@ export default function TeacherHome() {
 
   const fetchProfile = async () => {
     try {
-      const res = await API.get("/users/me");
+      const res = await API.get("/user/me");
       const user = res.data.user;
       setName(user.first_name ?? "Teacher");
     } catch (err) {
