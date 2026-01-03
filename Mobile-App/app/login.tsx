@@ -53,6 +53,8 @@ export default function LoginScreen() {
       password,
     });
 
+    console.log(res.data)
+
     const { token, role } = res.data;
 
 //  Save token
