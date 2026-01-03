@@ -110,7 +110,7 @@ export const getAllUsers = async (req, res) => {
       message: "Users fetched successfully",
       users
     });
-
+ 
   } catch (err) {
     return res.status(500).json({ message: "Server error", error: err.message });
   }
