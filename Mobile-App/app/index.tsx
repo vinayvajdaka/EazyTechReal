@@ -52,6 +52,8 @@ export default function IntroScreen() {
             router.replace("/student/home");
           } else if (role === "teacher") {
             router.replace("/teacher/home");
+          } else if (role === "parent") {
+            router.replace("/parent/home");
           } else {
             router.replace("/login");
           }
