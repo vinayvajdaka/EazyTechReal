@@ -27,6 +27,8 @@ import Subjects from "./pages/admin/Subjects";
 import CreateBatch from "./pages/admin/CreateBatch";
 import Batches from "./pages/admin/Batches";
 import UpdateUser from "./pages/admin/UpdateUser";
+import TimetablePage from "./pages/admin/TimetablePage";
+import CreateTimetable from "./pages/admin/CreateTimetable";
 
 const App = () => {
   const location = useLocation();
@@ -118,6 +120,15 @@ const App = () => {
 <Route
   path="/admin/academics/subjects/create"
   element={<CreateSubject />}
+/>
+
+<Route
+  path="/admin/academics/timetable"
+  element={<TimetablePage />}
+/>
+<Route
+  path="/admin/academics/timetable/create"
+  element={<CreateTimetable />}
 />
 
 

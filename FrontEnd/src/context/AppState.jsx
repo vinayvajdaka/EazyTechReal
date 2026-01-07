@@ -571,6 +571,94 @@ const AppState = ({ children }) => {
     }
   };
 
+  // ======================= TIMETABLE =======================
+
+  // GET TIMETABLE BY BATCH
+  const getTimetableByBatch = async (batch_id) => {
+    try {
+      const res = await api.get(`/timetables/batch/${batch_id}`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+
+      return {
+        success: true,
+        timetable: res.data.timetable,
+      };
+    } catch (err) {
+      if (err.response?.status === 404) {
+        return { success: false, notFound: true };
+      }
+
+      return {
+        success: false,
+        message: err.response?.data?.message || "Failed to fetch timetable",
+      };
+    }
+  };
+
+  // CREATE TIMETABLE
+  const createTimetable = async (payload) => {
+    try {
+      const res = await api.post("/timetables", payload, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+
+      return {
+        success: true,
+        message: res.data.message,
+        timetable: res.data.timetable,
+      };
+    } catch (err) {
+      return {
+        success: false,
+        message: err.response?.data?.message || "Failed to create timetable",
+      };
+    }
+  };
+
+  // UPDATE FULL TIMETABLE
+  const updateTimetable = async (id, days) => {
+    try {
+      const res = await api.put(
+        `/timetables/${id}`,
+        { days },
+        {
+          headers: { Authorization: `Bearer ${token}` },
+        }
+      );
+
+      return {
+        success: true,
+        message: res.data.message,
+        timetable: res.data.timetable,
+      };
+    } catch (err) {
+      return {
+        success: false,
+        message: err.response?.data?.message || "Failed to update timetable",
+      };
+    }
+  };
+
+  // DELETE TIMETABLE
+  const deleteTimetable = async (id) => {
+    try {
+      const res = await api.delete(`/timetables/${id}`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+
+      return {
+        success: true,
+        message: res.data.message,
+      };
+    } catch (err) {
+      return {
+        success: false,
+        message: err.response?.data?.message || "Failed to delete timetable",
+      };
+    }
+  };
+
   return (
     <AppContext.Provider
       value={{
@@ -608,6 +696,12 @@ const AppState = ({ children }) => {
         getUserById,
         updateUser,
         toggleUserStatus,
+
+        // Timetable
+        getTimetableByBatch,
+        createTimetable,
+        updateTimetable,
+        deleteTimetable,
       }}
     >
       {children}

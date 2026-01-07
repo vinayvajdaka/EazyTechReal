@@ -52,7 +52,6 @@ router.delete(
 router.get(
   "/batch/:batch_id",
   authMiddleware,
-  roleGuard("student", "teacher"),
   getBatchTimetable
 );
 
