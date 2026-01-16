@@ -7,6 +7,29 @@ import "../../Styles/admin/CreateUser.css";
 
 const DAYS = ["mon", "tue", "wed", "thu", "fri", "sat"];
 
+/* ================= TEACHER RESOLVER ================= */
+const resolveTeacherForLecture = (lecture, teachers, standardId) => {
+  if (lecture.teacher_id) return lecture.teacher_id;
+
+  if (!lecture.subject_id) return null;
+
+  const subjectId =
+    typeof lecture.subject_id === "object"
+      ? lecture.subject_id._id
+      : lecture.subject_id;
+
+  return (
+    teachers.find(
+      (t) =>
+        t.role === "teacher" &&
+        Array.isArray(t.assigned_subjects) &&
+        t.assigned_subjects.includes(subjectId) &&
+        Array.isArray(t.assigned_standards) &&
+        t.assigned_standards.includes(standardId)
+    ) || null
+  );
+};
+
 const CreateTimetable = () => {
   const navigate = useNavigate();
   const location = useLocation();
@@ -18,14 +41,20 @@ const CreateTimetable = () => {
     getAllUsers,
   } = useContext(AppContext);
 
-  // EDIT MODE CHECK
+  /* ---------------- EDIT MODE ---------------- */
   const editTimetable = location.state?.timetable || null;
+
   const batchId =
-    location.state?.batchId || editTimetable?.batch_id;
+    location.state?.batchId ||
+    editTimetable?.batch_id?._id ||
+    editTimetable?.batch_id;
+
   const standardId =
     location.state?.standardId ||
+    editTimetable?.standard_id?._id ||
     editTimetable?.standard_id;
 
+  /* ---------------- STATE ---------------- */
   const [subjects, setSubjects] = useState([]);
   const [teachers, setTeachers] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -35,13 +64,56 @@ const CreateTimetable = () => {
       DAYS.map((d) => ({ day: d, lectures: [] }))
   );
 
+
+  useEffect(() => {
+  if (!editTimetable || teachers.length === 0) return;
+
+  const normalizedDays = DAYS.map((dayKey) => {
+    const existingDay = editTimetable.days.find(
+      (d) => d.day === dayKey
+    );
+
+    if (!existingDay) {
+      return { day: dayKey, lectures: [] };
+    }
+
+    return {
+      day: dayKey,
+      lectures: existingDay.lectures.map((lec) => {
+        const resolvedTeacher = resolveTeacherForLecture(
+          lec,
+          teachers,
+          standardId
+        );
+
+        return {
+          subject_id:
+            typeof lec.subject_id === "object"
+              ? lec.subject_id._id
+              : lec.subject_id,
+
+          teacher_id: resolvedTeacher
+            ? resolvedTeacher._id
+            : null,
+
+          start_time: lec.start_time,
+          end_time: lec.end_time,
+        };
+      }),
+    };
+  });
+
+  setDays(normalizedDays);
+}, [editTimetable, teachers, standardId]);
+
+
   /* ---------------- LOAD SUBJECTS & TEACHERS ---------------- */
   useEffect(() => {
     loadMeta();
   }, []);
 
   const loadMeta = async () => {
-    // SUBJECTS (filtered by standard)
+    /* SUBJECTS */
     const subRes = await getSubjects();
     if (subRes.success) {
       const filtered = subRes.subjects.filter((s) => {
@@ -54,101 +126,100 @@ const CreateTimetable = () => {
       setSubjects(filtered);
     }
 
-    // TEACHERS
+    /* TEACHERS */
     const userRes = await getAllUsers();
     if (userRes.success) {
-      setTeachers(
-        userRes.users.filter((u) => u.role === "teacher")
+      const onlyTeachers = userRes.users.filter(
+        (u) => u.role === "teacher"
       );
+      setTeachers(onlyTeachers);
+
+      /* 🔥 RESOLVE TEACHERS FOR EDIT MODE */
+      if (editTimetable) {
+        setDays((prevDays) =>
+          prevDays.map((d) => ({
+            ...d,
+            lectures: d.lectures.map((lec) => {
+              const resolvedTeacher =
+                resolveTeacherForLecture(
+                  lec,
+                  onlyTeachers,
+                  standardId
+                );
+
+              return {
+                ...lec,
+                teacher_id: resolvedTeacher
+                  ? resolvedTeacher._id
+                  : null,
+              };
+            }),
+          }))
+        );
+      }
     }
   };
 
-  /* ---------------- ADD LECTURE ---------------- */
+  /* ---------------- FIND TEACHER FOR DISPLAY ---------------- */
+  const findTeacherForSubject = (subjectId) => {
+    if (!subjectId) return null;
+
+    return (
+      teachers.find(
+        (t) =>
+          Array.isArray(t.assigned_subjects) &&
+          t.assigned_subjects.includes(subjectId)
+      ) || null
+    );
+  };
+
+  /* ---------------- ADD / REMOVE ---------------- */
   const addLecture = (dayIndex) => {
     const updated = [...days];
     updated[dayIndex].lectures.push({
       subject_id: "",
-      teacher_id: "",
+      teacher_id: null,
       start_time: "",
       end_time: "",
     });
     setDays(updated);
   };
 
-  /* ---------------- UPDATE LECTURE FIELD ---------------- */
-  const updateLectureField = (
-    dayIndex,
-    lecIndex,
-    field,
-    value
-  ) => {
+  const updateLectureField = (dayIndex, lecIndex, field, value) => {
     const updated = [...days];
     updated[dayIndex].lectures[lecIndex][field] = value;
     setDays(updated);
   };
 
-  /* ---------------- REMOVE LECTURE ---------------- */
   const removeLecture = (dayIndex, lecIndex) => {
     const updated = [...days];
     updated[dayIndex].lectures.splice(lecIndex, 1);
     setDays(updated);
   };
 
-  /* ---------------- SANITIZE DAYS (REMOVE EMPTY) ---------------- */
-  const sanitizeDays = () => {
-    return days.map((d) => ({
-      day: d.day,
-      lectures: d.lectures.filter(
-        (l) =>
-          l.subject_id &&
-          l.teacher_id &&
-          l.start_time &&
-          l.end_time
-      ),
-    }));
-  };
-
   /* ---------------- SUBMIT ---------------- */
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    if (!batchId || !standardId) {
-      toast.error("Batch or standard missing");
-      return;
-    }
+    const cleanedDays = days.map((d) => ({
+      day: d.day,
+      lectures: d.lectures
+        .filter(
+          (l) => l.subject_id && l.start_time && l.end_time
+        )
+        .map((l) => ({
+          subject_id: l.subject_id,
+          teacher_id: l.teacher_id || null,
+          start_time: l.start_time,
+          end_time: l.end_time,
+        })),
+    }));
 
-    // 🔒 BLOCK PARTIAL LECTURES
-    for (const d of days) {
-      for (const l of d.lectures) {
-        const filled =
-          l.subject_id ||
-          l.teacher_id ||
-          l.start_time ||
-          l.end_time;
-
-        const complete =
-          l.subject_id &&
-          l.teacher_id &&
-          l.start_time &&
-          l.end_time;
-
-        if (filled && !complete) {
-          toast.error(
-            `Incomplete lecture found on ${d.day.toUpperCase()}`
-          );
-          return;
-        }
-      }
-    }
-
-    const cleanedDays = sanitizeDays();
-
-    // 🔒 AT LEAST ONE LECTURE REQUIRED
-    const hasAnyLecture = cleanedDays.some(
+    const hasLecture = cleanedDays.some(
       (d) => d.lectures.length > 0
     );
 
-    if (!hasAnyLecture) {
+    if (!hasLecture) {
       toast.error("Please add at least one lecture");
       return;
     }
@@ -156,15 +227,12 @@ const CreateTimetable = () => {
     setLoading(true);
 
     let res;
-
     if (editTimetable) {
-      // UPDATE
       res = await updateTimetable(
         editTimetable._id,
         cleanedDays
       );
     } else {
-      // CREATE
       res = await createTimetable({
         batch_id: batchId,
         standard_id: standardId,
@@ -182,6 +250,7 @@ const CreateTimetable = () => {
     setLoading(false);
   };
 
+  /* ---------------- UI ---------------- */
   return (
     <div className="create-user-page">
       <motion.div
@@ -201,83 +270,100 @@ const CreateTimetable = () => {
             <div key={dayObj.day} className="form-section">
               <h3>{dayObj.day.toUpperCase()}</h3>
 
-              {dayObj.lectures.map((lec, lecIndex) => (
-                <div className="form-grid" key={lecIndex}>
-                  <select
-                    value={lec.subject_id}
-                    onChange={(e) =>
-                      updateLectureField(
-                        dayIndex,
-                        lecIndex,
-                        "subject_id",
-                        e.target.value
-                      )
-                    }
-                  >
-                    <option value="">Select Subject</option>
-                    {subjects.map((s) => (
-                      <option key={s._id} value={s._id}>
-                        {s.name}
-                      </option>
-                    ))}
-                  </select>
+              {dayObj.lectures.map((lec, lecIndex) => {
+                const teacher = findTeacherForSubject(
+                  lec.subject_id
+                );
 
-                  <select
-                    value={lec.teacher_id}
-                    onChange={(e) =>
-                      updateLectureField(
-                        dayIndex,
-                        lecIndex,
-                        "teacher_id",
-                        e.target.value
-                      )
-                    }
-                  >
-                    <option value="">Select Teacher</option>
-                    {teachers.map((t) => (
-                      <option key={t._id} value={t._id}>
-                        {t.first_name} {t.last_name}
-                      </option>
-                    ))}
-                  </select>
+                return (
+                  <div className="form-grid" key={lecIndex}>
+                    {/* SUBJECT */}
+                    <select
+                      value={lec.subject_id}
+                      onChange={(e) => {
+                        const subjectId = e.target.value;
+                        const autoTeacher =
+                          resolveTeacherForLecture(
+                            { subject_id: subjectId },
+                            teachers,
+                            standardId
+                          );
 
-                  <input
-                    type="time"
-                    value={lec.start_time}
-                    onChange={(e) =>
-                      updateLectureField(
-                        dayIndex,
-                        lecIndex,
-                        "start_time",
-                        e.target.value
-                      )
-                    }
-                  />
+                        updateLectureField(
+                          dayIndex,
+                          lecIndex,
+                          "subject_id",
+                          subjectId
+                        );
 
-                  <input
-                    type="time"
-                    value={lec.end_time}
-                    onChange={(e) =>
-                      updateLectureField(
-                        dayIndex,
-                        lecIndex,
-                        "end_time",
-                        e.target.value
-                      )
-                    }
-                  />
+                        updateLectureField(
+                          dayIndex,
+                          lecIndex,
+                          "teacher_id",
+                          autoTeacher
+                            ? autoTeacher._id
+                            : null
+                        );
+                      }}
+                    >
+                      <option value="">Select Subject</option>
+                      {subjects.map((s) => (
+                        <option key={s._id} value={s._id}>
+                          {s.name}
+                        </option>
+                      ))}
+                    </select>
 
-                  <button
-                    type="button"
-                    className="danger-btn"
-                    onClick={() =>
-                      removeLecture(dayIndex, lecIndex)
-                    }
-                  >
-                    Remove
-                  </button>
-                </div>
-              ))}
+                    {/* TEACHER */}
+                    <input
+                      disabled
+                      value={
+                        lec.subject_id
+                          ? teacher
+                            ? `${teacher.first_name} ${teacher.last_name}`
+                            : "⚠ No teacher assigned"
+                          : "-"
+                      }
+                    />
+
+                    <input
+                      type="time"
+                      value={lec.start_time}
+                      onChange={(e) =>
+                        updateLectureField(
+                          dayIndex,
+                          lecIndex,
+                          "start_time",
+                          e.target.value
+                        )
+                      }
+                    />
+
+                    <input
+                      type="time"
+                      value={lec.end_time}
+                      onChange={(e) =>
+                        updateLectureField(
+                          dayIndex,
+                          lecIndex,
+                          "end_time",
+                          e.target.value
+                        )
+                      }
+                    />
+
+                    <button
+                      type="button"
+                      className="danger-btn"
+                      onClick={() =>
+                        removeLecture(dayIndex, lecIndex)
+                      }
+                    >
+                      Remove
+                    </button>
+                  </div>
+                );
+              })}
 
               <button
                 type="button"
@@ -292,8 +378,6 @@ const CreateTimetable = () => {
           <div className="form-actions">
             <motion.button
               className="submit-btn"
-              whileHover={{ scale: 1.03 }}
-              whileTap={{ scale: 0.96 }}
               disabled={loading}
             >
               {loading

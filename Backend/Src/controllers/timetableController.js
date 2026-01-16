@@ -2,7 +2,7 @@ import Timetable from "../models/timetable.js";
 import Batch from "../models/batch.js";
 import User from "../models/user.js";
 
-//Create TimeTable
+/* ================= CREATE TIMETABLE ================= */
 export const createTimetable = async (req, res) => {
   try {
     const { batch_id, standard_id, days } = req.body;
@@ -41,7 +41,6 @@ export const createTimetable = async (req, res) => {
       message: "Timetable created successfully",
       timetable,
     });
-
   } catch (err) {
     return res.status(500).json({
       success: false,
@@ -50,8 +49,7 @@ export const createTimetable = async (req, res) => {
   }
 };
 
-//Update full timetable
-
+/* ================= UPDATE FULL TIMETABLE ================= */
 export const updateTimetable = async (req, res) => {
   try {
     const { id } = req.params;
@@ -73,7 +71,6 @@ export const updateTimetable = async (req, res) => {
       message: "Timetable updated successfully",
       timetable,
     });
-
   } catch (err) {
     return res.status(500).json({
       success: false,
@@ -82,8 +79,7 @@ export const updateTimetable = async (req, res) => {
   }
 };
 
-
-//UPDATE SINGLE LECTURE
+/* ================= UPDATE SINGLE LECTURE ================= */
 export const updateLecture = async (req, res) => {
   try {
     const { timetable_id, day, lecture_index } = req.params;
@@ -97,7 +93,7 @@ export const updateLecture = async (req, res) => {
       });
     }
 
-    const dayBlock = timetable.days.find(d => d.day === day);
+    const dayBlock = timetable.days.find((d) => d.day === day);
     if (!dayBlock || !dayBlock.lectures[lecture_index]) {
       return res.status(404).json({
         success: false,
@@ -105,9 +101,17 @@ export const updateLecture = async (req, res) => {
       });
     }
 
+    // 🔒 Only allow updating allowed fields
     dayBlock.lectures[lecture_index] = {
-      ...dayBlock.lectures[lecture_index],
-      ...lectureData,
+      subject_id:
+        lectureData.subject_id ??
+        dayBlock.lectures[lecture_index].subject_id,
+      start_time:
+        lectureData.start_time ??
+        dayBlock.lectures[lecture_index].start_time,
+      end_time:
+        lectureData.end_time ??
+        dayBlock.lectures[lecture_index].end_time,
     };
 
     await timetable.save();
@@ -117,7 +121,6 @@ export const updateLecture = async (req, res) => {
       message: "Lecture updated successfully",
       timetable,
     });
-
   } catch (err) {
     return res.status(500).json({
       success: false,
@@ -126,8 +129,7 @@ export const updateLecture = async (req, res) => {
   }
 };
 
-
-//DELETE TIMETABLE
+/* ================= DELETE TIMETABLE ================= */
 export const deleteTimetable = async (req, res) => {
   try {
     const { id } = req.params;
@@ -140,7 +142,7 @@ export const deleteTimetable = async (req, res) => {
       });
     }
 
-    // 🔒 SAFETY CHECK: students assigned to batch
+    // 🔒 SAFETY CHECK
     const studentCount = await User.countDocuments({
       batch_id: timetable.batch_id,
       role: "student",
@@ -149,7 +151,8 @@ export const deleteTimetable = async (req, res) => {
     if (studentCount > 0) {
       return res.status(400).json({
         success: false,
-        message: "Cannot delete timetable. Students are assigned to this batch.",
+        message:
+          "Cannot delete timetable. Students are assigned to this batch.",
       });
     }
 
@@ -159,7 +162,6 @@ export const deleteTimetable = async (req, res) => {
       success: true,
       message: "Timetable deleted successfully",
     });
-
   } catch (err) {
     return res.status(500).json({
       success: false,
@@ -168,7 +170,6 @@ export const deleteTimetable = async (req, res) => {
   }
 };
 
-//get batchtimetable
 
 export const getBatchTimetable = async (req, res) => {
   try {
@@ -176,7 +177,8 @@ export const getBatchTimetable = async (req, res) => {
 
     const timetable = await Timetable.findOne({ batch_id })
       .populate("days.lectures.subject_id", "name")
-      .populate("days.lectures.teacher_id", "first_name last_name");
+      .populate("batch_id", "name")
+      .populate("standard_id", "name");
 
     if (!timetable) {
       return res.status(404).json({
@@ -185,12 +187,32 @@ export const getBatchTimetable = async (req, res) => {
       });
     }
 
+    // 🔥 RESOLVE TEACHERS DYNAMICALLY
+    for (const day of timetable.days) {
+      for (const lec of day.lectures) {
+        // If teacher already stored → skip
+        if (lec.teacher_id) continue;
+
+        if (!lec.subject_id) continue;
+
+        const teacher = await User.findOne({
+          role: "teacher",
+          status: "active",
+          assigned_subjects: lec.subject_id._id,
+          assigned_standards: timetable.standard_id,
+        }).select("first_name last_name");
+
+        // Inject dynamically (DO NOT SAVE)
+        if (teacher) {
+          lec.teacher_id = teacher;
+        }
+      }
+    }
+
     return res.json({
       success: true,
-      message: "Timetable fetched successfully",
       timetable,
     });
-
   } catch (err) {
     return res.status(500).json({
       success: false,

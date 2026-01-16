@@ -7,39 +7,73 @@ const dayLabels = {
   sat: "Saturday",
 };
 
-const TimetableView = ({ days }) => {
+
+
+const TimetableView = ({ days = [], teacherMap = {} }) => {
   return (
     <div className="timetable-view">
-      {days.map((d) => (
-        <div key={d.day} className="day-card">
-          <h3>{dayLabels[d.day]}</h3>
+      {days.map((day) => (
+        <div key={day.day} className="tt-day-card">
+          {/* HEADER */}
+          <div className="tt-day-header">
+            <h3>{dayLabels[day.day]}</h3>
+            <span className="tt-count">
+              {day.lectures?.length
+                ? `${day.lectures.length} lecture${day.lectures.length > 1 ? "s" : ""}`
+                : "No lectures"}
+            </span>
+          </div>
 
-          {d.lectures.length === 0 ? (
-            <p className="no-data">No lectures</p>
+          {/* BODY */}
+          {day.lectures.length === 0 ? (
+            <div className="tt-empty">No lectures scheduled</div>
           ) : (
-            <table className="day-table">
-              <thead>
-                <tr>
-                  <th>Time</th>
-                  <th>Subject</th>
-                  <th>Teacher</th>
-                </tr>
-              </thead>
-              <tbody>
-                {d.lectures.map((lec, i) => (
-                  <tr key={i}>
-                    <td>
-                      {lec.start_time} – {lec.end_time}
-                    </td>
-                    <td>{lec.subject_id?.name || "-"}</td>
-                    <td>
-                      {lec.teacher_id?.first_name}{" "}
-                      {lec.teacher_id?.last_name}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+            <div className="tt-table">
+              {/* TABLE HEAD */}
+              <div className="tt-row tt-head">
+                <div>Time</div>
+                <div>Subject</div>
+                <div>Teacher</div>
+              </div>
+
+              {/* ROWS */}
+              {day.lectures.map((lec, i) => {
+                const subjectName =
+                  typeof lec.subject_id === "object"
+                    ? lec.subject_id.name
+                    : "—";
+
+                let teacherName = "Not assigned";
+
+                if (lec.teacher_id) {
+                  if (typeof lec.teacher_id === "object") {
+                    teacherName = `${lec.teacher_id.first_name} ${lec.teacher_id.last_name}`;
+                  } else {
+                    // 🔑 FINAL FIX
+                    teacherName =
+                      teacherMap[String(lec.teacher_id)] || "Not assigned";
+                  }
+                }
+
+                return (
+                  <div key={i} className="tt-row tt-lecture-row">
+                    <div className="tt-time">
+                      {lec.start_time} → {lec.end_time}
+                    </div>
+
+                    <div className="tt-subject">{subjectName}</div>
+
+                    <div
+                      className={`tt-teacher ${
+                        teacherName === "Not assigned" ? "tt-warning" : ""
+                      }`}
+                    >
+                      {teacherName}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
           )}
         </div>
       ))}

@@ -153,3 +153,158 @@ tbody tr:hover {
   color: #9fa6b2;
   font-style: italic;
 }
+
+.timetable-container{
+  margin: 20px;
+  padding: 20px;
+}
+
+.timetable-actions{
+  margin-top: 20px;
+}
+
+
+/* =========================
+   EMPTY STATE – NO BATCH
+   ========================= */
+
+.info-box {
+  margin: 24px auto 0;          /* center horizontally */
+  padding: 20px 22px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px dashed rgba(255, 255, 255, 0.18);
+  border-radius: 16px;
+  max-width: 460px;
+  text-align: center;           /* 👈 key */
+}
+
+.info-box p {
+  color: #9fa6b2;
+  font-size: 14px;
+  line-height: 1.6;
+  margin-bottom: 14px;          /* space before button */
+}
+
+/* Center the create button nicely */
+.info-box .primary-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* =========================
+   EMPTY TEXT (OTHER STATES)
+   ========================= */
+
+.no-data {
+  max-width: 900px;
+  margin: 20px auto 0;          /* center message */
+  text-align: center;
+  color: #9fa6b2;
+  font-style: italic;
+}
+
+
+/* =========================
+   TIMETABLE VIEW
+   ========================= */
+
+.timetable-view {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* DAY CARD */
+.tt-day-card {
+  background: rgba(255, 255, 255, 0.04);
+  border-radius: 16px;
+  padding: 16px 18px;
+}
+
+/* DAY HEADER */
+.tt-day-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 14px;
+}
+
+.tt-day-header h3 {
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.tt-count {
+  font-size: 13px;
+  color: #9fa6b2;
+}
+
+/* TABLE */
+.tt-table {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+/* HEADER ROW */
+.tt-head {
+  background: rgba(255, 255, 255, 0.06);   /* ✅ visible */
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #cbd5e1;
+}
+
+/* ALL ROWS */
+.tt-row {
+  display: grid;
+  grid-template-columns: 150px 1fr 1fr;
+  gap: 12px;
+  padding: 12px 14px;
+  align-items: center;
+}
+
+/* LECTURE ROW */
+.tt-lecture-row {
+  background: rgba(255, 255, 255, 0.03);
+  border-radius: 10px;
+}
+
+/* CELLS */
+.tt-time {
+  font-weight: 600;
+  color: #e5e7eb;
+}
+
+.tt-subject {
+  color: #f8fafc;
+}
+
+.tt-teacher {
+  color: #e5e7eb;
+}
+
+.tt-warning {
+  color: #fbbf24;
+  font-weight: 500;
+}
+
+/* EMPTY */
+.tt-empty {
+  text-align: center;
+  color: #9fa6b2;
+  padding: 14px 0;
+}
+
+/* RESPONSIVE */
+@media (max-width: 768px) {
+  .tt-row {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+
+  .tt-head {
+    display: none; /* clean mobile */
+  }
+}

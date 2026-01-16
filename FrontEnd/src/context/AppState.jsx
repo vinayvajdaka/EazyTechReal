@@ -580,11 +580,14 @@ const AppState = ({ children }) => {
         headers: { Authorization: `Bearer ${token}` },
       });
 
+      console.log("response :",res.data)
       return {
         success: true,
         timetable: res.data.timetable,
       };
     } catch (err) {
+
+      
       if (err.response?.status === 404) {
         return { success: false, notFound: true };
       }
@@ -605,7 +608,7 @@ const AppState = ({ children }) => {
 
       return {
         success: true,
-        message: res.data.message,
+        message: res.data.message,  
         timetable: res.data.timetable,
       };
     } catch (err) {
