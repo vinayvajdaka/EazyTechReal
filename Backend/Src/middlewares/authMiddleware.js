@@ -11,7 +11,9 @@ export const authMiddleware = async (req, res, next) => {
   try {
     const header = req.headers.authorization; 
 
-    if (!header || !header.startsWith("Bearer ")) {
+    console.log(header)
+
+    if (!header || !header.startsWith("Bearer")) {
       return res.status(401).json({ message: "Unauthorized: No token provided" });
     }
 

@@ -29,6 +29,7 @@ import Batches from "./pages/admin/Batches";
 import UpdateUser from "./pages/admin/UpdateUser";
 import TimetablePage from "./pages/admin/TimetablePage";
 import CreateTimetable from "./pages/admin/CreateTimetable";
+import AdminProfile from "./pages/admin/AdminProfile";
 
 const App = () => {
   const location = useLocation();
@@ -130,6 +131,8 @@ const App = () => {
   path="/admin/academics/timetable/create"
   element={<CreateTimetable />}
 />
+
+<Route path="/admin/profile" element={<AdminProfile />} />
 
 
 

@@ -32,6 +32,7 @@ const AppState = ({ children }) => {
 
       setToken(storedToken);
       setIsVerified(true);
+      await getAdminProfile(storedToken);
     } catch (err) {
       logout();
     }
@@ -60,6 +61,8 @@ const AppState = ({ children }) => {
       localStorage.setItem("eazytech_token", data.token);
       setToken(data.token);
       setIsVerified(true);
+      const storedToken=data.token
+      await getAdminProfile(storedToken);
 
       setLoading(false);
       return {
@@ -92,7 +95,7 @@ const AppState = ({ children }) => {
           headers: {
             Authorization: `Bearer ${token}`,
           },
-        }
+        },
       );
 
       if (!res.data.success) {
@@ -153,7 +156,7 @@ const AppState = ({ children }) => {
           headers: {
             Authorization: `Bearer ${token}`,
           },
-        }
+        },
       );
 
       if (!res.data.success) {
@@ -457,7 +460,7 @@ const AppState = ({ children }) => {
         { is_active },
         {
           headers: { Authorization: `Bearer ${token}` },
-        }
+        },
       );
       return res.data;
     } catch (err) {
@@ -555,7 +558,7 @@ const AppState = ({ children }) => {
       const res = await api.patch(
         `/admin/users/${id}`,
         { status },
-        { headers: { Authorization: `Bearer ${token}` } }
+        { headers: { Authorization: `Bearer ${token}` } },
       );
 
       return {
@@ -580,14 +583,12 @@ const AppState = ({ children }) => {
         headers: { Authorization: `Bearer ${token}` },
       });
 
-      console.log("response :",res.data)
+      console.log("response :", res.data);
       return {
         success: true,
         timetable: res.data.timetable,
       };
     } catch (err) {
-
-      
       if (err.response?.status === 404) {
         return { success: false, notFound: true };
       }
@@ -608,7 +609,7 @@ const AppState = ({ children }) => {
 
       return {
         success: true,
-        message: res.data.message,  
+        message: res.data.message,
         timetable: res.data.timetable,
       };
     } catch (err) {
@@ -627,7 +628,7 @@ const AppState = ({ children }) => {
         { days },
         {
           headers: { Authorization: `Bearer ${token}` },
-        }
+        },
       );
 
       return {
@@ -659,6 +660,31 @@ const AppState = ({ children }) => {
         success: false,
         message: err.response?.data?.message || "Failed to delete timetable",
       };
+    }
+  };
+
+  const [admin, setAdmin] = useState(null);
+
+  // 🔍 FETCH LOGGED-IN ADMIN DETAILS
+  const getAdminProfile = async (storedToken) => {
+    console.log("run")
+    try {
+      const res = await api.get("/user/me", {
+        headers: {
+          Authorization: `Bearer ${storedToken}`,
+        },
+      });
+
+      console.log(res.data)
+      if (res.data.success) {
+        setAdmin(res.data.user);
+        
+        return { success: true, admin: res.data.user };
+      }
+
+      return { success: false };
+    } catch (err) {
+      return { success: false };
     }
   };
 
@@ -705,6 +731,11 @@ const AppState = ({ children }) => {
         createTimetable,
         updateTimetable,
         deleteTimetable,
+
+        //admin Profile
+        admin,
+        setAdmin,
+        getAdminProfile,
       }}
     >
       {children}
