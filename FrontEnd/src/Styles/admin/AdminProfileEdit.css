@@ -1,4 +1,5 @@
-.admin-edit-page {
+/* WRAPPER */
+.admin-edit-wrapper {
   min-height: 100vh;
   background: #000;
   display: flex;
@@ -6,65 +7,148 @@
   align-items: center;
 }
 
-.edit-card {
+/* CARD */
+.admin-edit-card {
   width: 420px;
-  background: #0a0a0a;
-  border: 1px solid #1f1f1f;
-  border-radius: 14px;
+  background: linear-gradient(180deg, #020617, #000);
+  border-radius: 16px;
   padding: 30px;
+  border: 1px solid #111;
+  box-shadow: 0 0 50px rgba(0, 0, 0, 0.9);
 }
 
-.avatar-box {
+/* TITLE */
+.edit-title {
+  color: #fff;
+  font-size: 22px;
+  font-weight: 600;
   text-align: center;
-  margin-bottom: 20px;
 }
 
-.avatar-circle {
-  width: 90px;
-  height: 90px;
-  border-radius: 50%;
-  background: #111;
-  margin: auto;
-  overflow: hidden;
+.edit-subtitle {
+  color: #9ca3af;
+  font-size: 13px;
+  text-align: center;
+  margin-bottom: 24px;
+}
+
+/* AVATAR */
+.edit-avatar-section {
   display: flex;
-  justify-content: center;
+  flex-direction: column;
   align-items: center;
+  gap: 10px;
+  margin-bottom: 24px;
 }
 
-.avatar-circle img {
+.edit-avatar {
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  background: #020617;
+  border: 1px solid #1f2933;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.edit-avatar img {
   width: 100%;
   height: 100%;
   object-fit: cover;
 }
 
-.upload-btn {
-  margin-top: 10px;
-  display: inline-block;
-  font-size: 13px;
-  color: #888;
+.edit-avatar span {
+  font-size: 36px;
+  color: #9ca3af;
+  font-weight: 600;
+}
+
+/* UPLOAD */
+.edit-upload-btn {
+  font-size: 12px;
+  color: #6366f1;
   cursor: pointer;
 }
 
-.edit-card input {
-  width: 100%;
-  margin-bottom: 12px;
-  padding: 10px;
-  background: #111;
-  border: 1px solid #222;
-  border-radius: 8px;
-  color: #fff;
+.edit-upload-btn:hover {
+  text-decoration: underline;
 }
 
-.actions {
+/* FORM */
+.edit-form-grid {
+  display: grid;
+  gap: 14px;
+}
+
+.edit-field {
   display: flex;
-  gap: 10px;
+  flex-direction: column;
 }
 
-.actions button {
-  flex: 1;
-  padding: 10px;
-  background: #111;
-  border: none;
-  color: #fff;
-  border-radius: 8px;
+.edit-field label {
+  font-size: 12px;
+  color: #9ca3af;
+  margin-bottom: 4px;
 }
+
+.edit-field input {
+  background: #020617;
+  border: 1px solid #1f2933;
+  border-radius: 10px;
+  padding: 10px 12px;
+  color: #fff;
+  font-size: 14px;
+  transition: border 0.25s ease;
+}
+
+.edit-field input:focus {
+  outline: none;
+  border-color: #374151;
+}
+
+/* ACTIONS */
+.edit-actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 26px;
+}
+
+.btn-cancel,
+.btn-save {
+  flex: 1;
+  padding: 12px 0;
+  border-radius: 10px;
+  font-size: 14px;
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
+
+/* CANCEL */
+.btn-cancel {
+  background: transparent;
+  border: 1px solid #1f2933;
+  color: #9ca3af;
+}
+
+.btn-cancel:hover {
+  background: #020617;
+}
+
+/* SAVE */
+.btn-save {
+  background: #020617;
+  border: 1px solid #374151;
+  color: #fff;
+}
+
+.btn-save:hover {
+  background: #030712;
+}
+
+.btn-save:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+    

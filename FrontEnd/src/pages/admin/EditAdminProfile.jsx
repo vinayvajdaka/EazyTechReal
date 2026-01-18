@@ -52,48 +52,87 @@ export default function EditAdminProfile() {
     setLoading(false);
 
     if (res.success) {
-      toast.success("Profile updated");
+      toast.success("Profile updated successfully");
       navigate("/admin/profile");
     } else {
-      toast.error(res.message);
+      toast.error(res.message || "Update failed");
     }
   };
 
   if (!admin) return null;
 
   return (
-    <div className="admin-edit-page">
-      <form className="edit-card" onSubmit={handleSubmit}>
-        <h2>Edit Profile</h2>
+    <div className="admin-edit-wrapper">
+      <form className="admin-edit-card" onSubmit={handleSubmit}>
+        <h2 className="edit-title">Edit Profile</h2>
+        <p className="edit-subtitle">Update your personal details</p>
 
-        <div className="avatar-box">
-          <div className="avatar-circle">
+        {/* AVATAR */}
+        <div className="edit-avatar-section">
+          <div className="edit-avatar">
             {preview ? (
-              <img src={preview} />
+              <img src={preview} alt="avatar" />
             ) : admin.avatar ? (
-              <img src={`http://localhost:2000${admin.avatar}`} />
+              <img src={`http://localhost:2000${admin.avatar}`} alt="avatar" />
             ) : (
               <span>{admin.first_name?.[0]}</span>
             )}
           </div>
 
-          <label className="upload-btn">
+          <label className="edit-upload-btn">
             Upload Avatar
-            <input type="file" hidden accept="image/*" onChange={handleAvatar} />
+            <input
+              type="file"
+              hidden
+              accept="image/*"
+              onChange={handleAvatar}
+            />
           </label>
         </div>
 
-        <input name="first_name" value={form.first_name} onChange={e => setForm({...form, first_name: e.target.value})} />
-        <input name="last_name" value={form.last_name} onChange={e => setForm({...form, last_name: e.target.value})} />
-        <input name="phone" value={form.phone} onChange={e => setForm({...form, phone: e.target.value})} />
-        <input name="address" value={form.address} onChange={e => setForm({...form, address: e.target.value})} />
-        <input type="date" name="dob" value={form.dob} onChange={e => setForm({...form, dob: e.target.value})} />
+        {/* FORM */}
+        <div className="edit-form-grid">
+          <Input label="First Name" value={form.first_name}
+            onChange={(e) => setForm({ ...form, first_name: e.target.value })}
+          />
+          <Input label="Last Name" value={form.last_name}
+            onChange={(e) => setForm({ ...form, last_name: e.target.value })}
+          />
+          <Input label="Phone" value={form.phone}
+            onChange={(e) => setForm({ ...form, phone: e.target.value })}
+          />
+          <Input label="Address" value={form.address}
+            onChange={(e) => setForm({ ...form, address: e.target.value })}
+          />
+          <Input label="Date of Birth" type="date" value={form.dob}
+            onChange={(e) => setForm({ ...form, dob: e.target.value })}
+          />
+        </div>
 
-        <div className="actions">
-          <button type="button" onClick={() => navigate(-1)}>Cancel</button>
-          <button disabled={loading}>{loading ? "Updating..." : "Update"}</button>
+        {/* ACTIONS */}
+        <div className="edit-actions">
+          <button
+            type="button"
+            className="btn-cancel"
+            onClick={() => navigate(-1)}
+          >
+            Cancel
+          </button>
+
+          <button className="btn-save" disabled={loading}>
+            {loading ? "Updating..." : "Update Profile"}
+          </button>
         </div>
       </form>
+    </div>
+  );
+}
+
+function Input({ label, ...props }) {
+  return (
+    <div className="edit-field">
+      <label>{label}</label>
+      <input {...props} />
     </div>
   );
 }

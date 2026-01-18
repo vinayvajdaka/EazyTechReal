@@ -10,14 +10,13 @@ export default function AdminProfile() {
   if (!admin) return null;
 
   return (
-    <div className="admin-profile-page">
-      <div className="profile-card">
+    <div className="admin-profile-wrapper">
+      <div className="admin-profile-card">
 
         {/* AVATAR */}
-        <div className="profile-avatar">
-           
+        <div className="admin-avatar">
           {admin.avatar ? (
-         <img
+            <img
               src={`http://localhost:2000${admin.avatar}`}
               alt="avatar"
             />
@@ -26,30 +25,36 @@ export default function AdminProfile() {
           )}
         </div>
 
-        <h2>{admin.first_name} {admin.last_name}</h2>
-        <p className="username">@{admin.username}</p>
+        <h2 className="admin-name">
+          {admin.first_name} {admin.last_name}
+        </h2>
+        <p className="admin-username">@{admin.username}</p>
 
-        <div className="tags">
-          <span className="tag">ADMIN</span>
-          <span className={`tag ${admin.status}`}>
+        <div className="admin-tags">
+          <span className="tag role">ADMIN</span>
+          <span className={`tag status ${admin.status}`}>
             {admin.status}
           </span>
         </div>
 
-        <div className="divider" />
+        <div className="admin-divider" />
 
-        <div className="details">
+        <div className="admin-details">
           <Detail label="Phone" value={admin.phone} />
           <Detail label="Address" value={admin.address} />
           <Detail label="DOB" value={admin.dob?.slice(0, 10)} />
           <Detail label="Pincode" value={admin.pincode} />
         </div>
 
-        <div className="actions">
-          <button onClick={() => navigate("/admin/profile/edit")}>
+        <div className="admin-actions">
+          <button
+            className="btn-edit"
+            onClick={() => navigate("/admin/profile/edit")}
+          >
             Edit Profile
           </button>
-          <button className="logout" onClick={logout}>
+
+          <button className="btn-logout" onClick={logout}>
             Logout
           </button>
         </div>
@@ -60,7 +65,7 @@ export default function AdminProfile() {
 
 function Detail({ label, value }) {
   return (
-    <div className="detail">
+    <div className="admin-detail-row">
       <span>{label}</span>
       <p>{value || "-"}</p>
     </div>
