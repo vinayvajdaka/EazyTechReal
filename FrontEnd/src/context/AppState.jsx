@@ -688,6 +688,34 @@ const AppState = ({ children }) => {
     }
   };
 
+  const updateMyProfile = async (formData) => {
+  try {
+    const res = await api.put("/user/me", formData, {
+      headers: {
+        Authorization: `Bearer ${token}`,
+        "Content-Type": "multipart/form-data",
+      },
+    });
+
+    if (!res.data.success) {
+      return { success: false, message: res.data.message };
+    }
+
+    // 🔥 UPDATE ADMIN STATE IMMEDIATELY
+    setAdmin(res.data.user);
+
+    return {
+      success: true,
+      user: res.data.user,
+    };
+  } catch (err) {
+    return {
+      success: false,
+      message: err.response?.data?.message || "Update failed",
+    };
+  }
+};
+
   return (
     <AppContext.Provider
       value={{
@@ -736,6 +764,7 @@ const AppState = ({ children }) => {
         admin,
         setAdmin,
         getAdminProfile,
+        updateMyProfile,
       }}
     >
       {children}
