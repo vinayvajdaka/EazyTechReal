@@ -13,10 +13,10 @@ const AdminLayout = () => {
 
     const { token, isVerified } = useContext(AppContext);
 
-  
-  if (!token || !isVerified) {
-    return <Navigate to="/admin/login" replace />;
-  }
+    
+    if (!token || !isVerified) {
+      return <Navigate to="/admin/login" replace />;
+    }
 
   
  return (

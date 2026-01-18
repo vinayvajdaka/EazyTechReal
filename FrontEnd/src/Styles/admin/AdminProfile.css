@@ -159,3 +159,93 @@
 .btn-logout:hover {
   background: rgba(239, 68, 68, 0.1);
 }
+
+/* ================================
+   RESPONSIVE – ADMIN PROFILE
+   (MATCHES CURRENT CLASS NAMES)
+================================ */
+
+/* TABLET */
+@media (max-width: 1024px) {
+  .admin-profile-card {
+    width: 90%;
+    max-width: 420px;
+  }
+}
+
+/* MOBILE */
+@media (max-width: 768px) {
+  .admin-profile-wrapper {
+    align-items: flex-start;
+    padding: 24px 14px;
+  }
+
+  .admin-profile-card {
+    width: 100%;
+    max-width: 100%;
+    padding: 22px 18px;
+    border-radius: 14px;
+  }
+
+  .admin-avatar {
+    width: 80px;
+    height: 80px;
+  }
+
+  .admin-avatar span {
+    font-size: 28px;
+  }
+
+  .admin-name {
+    font-size: 19px;
+  }
+
+  .admin-username {
+    font-size: 12px;
+  }
+
+  .admin-tags {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .admin-details {
+    gap: 10px;
+  }
+
+  .admin-detail-row {
+    font-size: 12px;
+  }
+
+  .admin-actions {
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .btn-edit,
+  .btn-logout {
+    width: 100%;
+    padding: 12px 0;
+    font-size: 14px;
+  }
+}
+
+/* SMALL PHONES */
+@media (max-width: 420px) {
+  .admin-profile-card {
+    padding: 18px 14px;
+  }
+
+  .admin-avatar {
+    width: 72px;
+    height: 72px;
+  }
+
+  .admin-avatar span {
+    font-size: 24px;
+  }
+
+  .admin-name {
+    font-size: 17px;
+  }
+}

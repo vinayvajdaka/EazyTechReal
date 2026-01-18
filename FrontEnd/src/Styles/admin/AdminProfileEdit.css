@@ -151,4 +151,90 @@
   opacity: 0.6;
   cursor: not-allowed;
 }
-    
+
+
+/* ===========================
+   RESPONSIVE FIXES
+=========================== */
+
+/* Tablets */
+@media (max-width: 1024px) {
+  .admin-edit-card {
+    width: 90%;
+    max-width: 460px;
+    padding: 26px;
+  }
+}
+
+/* Mobile */
+@media (max-width: 768px) {
+  .admin-edit-wrapper {
+    align-items: flex-start;
+    padding: 20px 12px;
+  }
+
+  .admin-edit-card {
+    width: 100%;
+    max-width: 100%;
+    border-radius: 14px;
+    padding: 22px 18px;
+  }
+
+  .edit-title {
+    font-size: 20px;
+  }
+
+  .edit-subtitle {
+    font-size: 12px;
+  }
+
+  .edit-avatar {
+    width: 80px;
+    height: 80px;
+  }
+
+  .edit-avatar span {
+    font-size: 30px;
+  }
+
+  .edit-form-grid {
+    gap: 12px;
+  }
+
+  .edit-field input {
+    padding: 11px 12px;
+    font-size: 15px;
+  }
+
+  .edit-actions {
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .btn-cancel,
+  .btn-save {
+    width: 100%;
+    padding: 13px 0;
+    font-size: 15px;
+  }
+}
+
+/* Very small devices */
+@media (max-width: 420px) {
+  .admin-edit-wrapper {
+    padding: 14px 10px;
+  }
+
+  .admin-edit-card {
+    padding: 18px 14px;
+  }
+
+  .edit-avatar {
+    width: 72px;
+    height: 72px;
+  }
+
+  .edit-title {
+    font-size: 18px;
+  }
+}
