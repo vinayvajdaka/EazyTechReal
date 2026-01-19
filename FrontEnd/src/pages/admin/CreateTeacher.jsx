@@ -7,10 +7,16 @@ import "../../Styles/admin/CreateUserForm.css";
 
 const CreateTeacher = () => {
   const navigate = useNavigate();
-  const { getStandards, getSubjects, createUser } = useContext(AppContext);
+  const {
+    getStandards,
+    getSubjects,
+    getAllUsers,
+    createUser,
+  } = useContext(AppContext);
 
   const [standards, setStandards] = useState([]);
   const [subjects, setSubjects] = useState([]);
+  const [teachers, setTeachers] = useState([]);
   const [showPassword, setShowPassword] = useState(false);
 
   const [form, setForm] = useState({
@@ -31,21 +37,38 @@ const CreateTeacher = () => {
   const loadData = async () => {
     const s = await getStandards();
     const sub = await getSubjects();
+    const users = await getAllUsers();
 
     if (s?.success) setStandards(s.standards);
     if (sub?.success) setSubjects(sub.subjects);
+
+    if (users?.success) {
+      setTeachers(users.users.filter((u) => u.role === "teacher"));
+    }
   };
 
-  /* SUBJECTS ACCORDING TO SELECTED STANDARDS */
+  /* ALL SUBJECTS ALREADY ASSIGNED TO ANY TEACHER */
+  const assignedSubjectIds = useMemo(() => {
+    const set = new Set();
+
+    teachers.forEach((t) => {
+      t.assigned_subjects?.forEach((id) => set.add(id));
+    });
+
+    return set;
+  }, [teachers]);
+
+  /* SUBJECTS BY SELECTED STANDARDS + NOT ASSIGNED */
   const filteredSubjects = useMemo(() => {
     if (!form.assigned_standards.length) return [];
 
     return subjects.filter(
       (sub) =>
         sub.standard_id &&
-        form.assigned_standards.includes(sub.standard_id._id)
+        form.assigned_standards.includes(sub.standard_id._id) &&
+        !assignedSubjectIds.has(sub._id)
     );
-  }, [subjects, form.assigned_standards]);
+  }, [subjects, form.assigned_standards, assignedSubjectIds]);
 
   /* HANDLERS */
   const handleChange = (e) => {
@@ -127,14 +150,10 @@ const CreateTeacher = () => {
 
   return (
     <div className="create-user-page">
-      <motion.div
-        className="create-user-card"
-        initial={{ opacity: 0, y: 10 }}
-        animate={{ opacity: 1, y: 0 }}
-      >
+      <motion.div className="create-user-card" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
         <div className="form-header">
           <h1>Create Teacher</h1>
-          <p>Assign standards and subjects</p>
+          <p>Assign standards and unassigned subjects</p>
         </div>
 
         <form onSubmit={handleSubmit}>
@@ -143,27 +162,12 @@ const CreateTeacher = () => {
             <h3>Teacher Details</h3>
 
             <div className="form-grid">
-              <input
-                name="first_name"
-                placeholder="First Name"
-                onChange={handleChange}
-                required
-              />
-              <input
-                name="last_name"
-                placeholder="Last Name"
-                onChange={handleChange}
-                required
-              />
-              <input
-                name="username"
-                placeholder="Username"
-                onChange={handleChange}
-                required
-              />
+              <input name="first_name" placeholder="First Name" onChange={handleChange} required />
+              <input name="last_name" placeholder="Last Name" onChange={handleChange} required />
+              <input name="username" placeholder="Username" onChange={handleChange} required />
             </div>
 
-            {/* PASSWORD GROUP */}
+            {/* PASSWORD */}
             <div className="password-row">
               <div className="password-wrapper">
                 <input
@@ -201,9 +205,7 @@ const CreateTeacher = () => {
             <select onChange={(e) => addStandard(e.target.value)}>
               <option value="">Select Standard</option>
               {standards.map((s) => (
-                <option key={s._id} value={s._id}>
-                  {s.name}
-                </option>
+                <option key={s._id} value={s._id}>{s.name}</option>
               ))}
             </select>
 
@@ -213,12 +215,7 @@ const CreateTeacher = () => {
                 return (
                   <span key={id} className="chip">
                     {s?.name}
-                    <button
-                      type="button"
-                      onClick={() => removeStandard(id)}
-                    >
-                      ×
-                    </button>
+                    <button type="button" onClick={() => removeStandard(id)}>×</button>
                   </span>
                 );
               })}
@@ -235,14 +232,16 @@ const CreateTeacher = () => {
             >
               <option value="">Select Subject</option>
               {filteredSubjects.map((s) => (
-                <option key={s._id} value={s._id}>
-                  {s.name}
-                </option>
+                <option key={s._id} value={s._id}>{s.name}</option>
               ))}
             </select>
 
             {!form.assigned_standards.length && (
               <div className="helper-text">Select standard first</div>
+            )}
+
+            {form.assigned_standards.length && filteredSubjects.length === 0 && (
+              <div className="helper-text">All subjects already assigned</div>
             )}
 
             <div className="chip-list">
@@ -251,12 +250,7 @@ const CreateTeacher = () => {
                 return (
                   <span key={id} className="chip">
                     {sub?.name}
-                    <button
-                      type="button"
-                      onClick={() => removeSubject(id)}
-                    >
-                      ×
-                    </button>
+                    <button type="button" onClick={() => removeSubject(id)}>×</button>
                   </span>
                 );
               })}
@@ -264,10 +258,7 @@ const CreateTeacher = () => {
           </div>
 
           <div className="form-actions">
-            <motion.button
-              whileHover={{ scale: 1.03 }}
-              className="submit-btn"
-            >
+            <motion.button whileHover={{ scale: 1.03 }} className="submit-btn">
               Create Teacher
             </motion.button>
           </div>
