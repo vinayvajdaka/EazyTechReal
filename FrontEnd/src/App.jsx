@@ -31,6 +31,7 @@ import TimetablePage from "./pages/admin/TimetablePage";
 import CreateTimetable from "./pages/admin/CreateTimetable";
 import AdminProfile from "./pages/admin/AdminProfile";
 import EditAdminProfile from "./pages/admin/EditAdminProfile";
+import UserDetails from "./pages/admin/UserDetails";
 
 const App = () => {
   const location = useLocation();
@@ -68,6 +69,7 @@ const App = () => {
           <Route element={<AdminLayout />}>
             <Route path="/admin/dashboard" element={<AdminDashBoard />} />
             <Route path="/admin/users" element={<Users />} />
+            <Route path="/admin/users/:id" element={<UserDetails />} />
             <Route path="/admin/users/update/:id" element={<UpdateUser />} />
             <Route path="/admin/users/create" element={<CreateUsers />} />
             <Route

@@ -1,0 +1,150 @@
+/* PAGE */
+.user-details-page {
+  display: flex;
+  justify-content: center;
+  padding: 32px 24px;
+  color: #fff;
+}
+
+/* CARD */
+.user-details-card {
+  width: 100%;
+  max-width: 900px;
+  background: rgba(0, 0, 0, 0.45);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 18px;
+  padding: 28px 32px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
+}
+
+/* HEADER */
+.details-header {
+  margin-bottom: 28px;
+}
+
+.details-header h1 {
+  font-size: 26px;
+  margin-bottom: 6px;
+}
+
+.details-header p {
+  font-size: 14px;
+  color: #9fa6b2;
+  letter-spacing: 0.4px;
+}
+
+/* SECTION */
+.details-section {
+  margin-bottom: 32px;
+}
+
+.details-section h3 {
+  font-size: 14px;
+  margin-bottom: 14px;
+  color: #c7d2fe;
+  letter-spacing: 0.3px;
+}
+
+/* GRID */
+.details-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 18px;
+}
+
+/* ITEM */
+.details-grid > div {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
+  padding: 14px 16px;
+}
+
+.details-grid span {
+  display: block;
+  font-size: 12px;
+  color: #9ca3af;
+  margin-bottom: 4px;
+}
+
+.details-grid p {
+  font-size: 14px;
+  font-weight: 500;
+  color: #ffffff;
+}
+
+/* STATUS COLORS */
+.details-grid p.active {
+  color: #22c55e;
+}
+
+.details-grid p.inactive {
+  color: #ef4444;
+}
+
+/* ACTIONS */
+.details-actions {
+  display: flex;
+  gap: 14px;
+  justify-content: flex-end;
+  margin-top: 20px;
+}
+
+/* BUTTONS */
+.primary-btn {
+  padding: 10px 20px;
+  background: #2563eb;
+  border: none;
+  border-radius: 10px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.primary-btn:hover {
+  background: #1d4ed8;
+}
+
+.secondary-btn {
+  padding: 10px 20px;
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 10px;
+  color: #fff;
+  cursor: pointer;
+}
+
+.secondary-btn:hover {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+/* LOADING */
+.loading-text {
+  text-align: center;
+  margin-top: 80px;
+  color: #9ca3af;
+}
+
+/* UTIL */
+.capitalize {
+  text-transform: capitalize;
+}
+
+/* MOBILE */
+@media (max-width: 768px) {
+  .user-details-card {
+    padding: 22px;
+  }
+
+  .details-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .details-actions {
+    flex-direction: column;
+  }
+
+  .primary-btn,
+  .secondary-btn {
+    width: 100%;
+  }
+}
