@@ -16,12 +16,14 @@ const CreateStudent = () => {
 
   const [standards, setStandards] = useState([]);
   const [batches, setBatches] = useState([]);
+  const [showPassword, setShowPassword] = useState(false);
 
   const [form, setForm] = useState({
     first_name: "",
     last_name: "",
     username: "",
     password: "",
+    confirm_password: "",
     standard_id: "",
     batch_id: "",
   });
@@ -63,6 +65,16 @@ const CreateStudent = () => {
 
     if (!form.standard_id) {
       toast.error("Standard is required");
+      return;
+    }
+
+    if (form.password.length < 6) {
+      toast.error("Password must be at least 6 characters");
+      return;
+    }
+
+    if (form.password !== form.confirm_password) {
+      toast.error("Passwords do not match");
       return;
     }
 
@@ -132,15 +144,38 @@ const CreateStudent = () => {
                 onChange={handleChange}
                 required
               />
+            </div>
 
-              <input
-                name="password"
-                type="password"
-                placeholder="Password"
-                value={form.password}
-                onChange={handleChange}
-                required
-              />
+            {/* PASSWORD GROUP */}
+            <div className="password-row">
+              <div className="password-wrapper">
+                <input
+                  name="password"
+                  type={showPassword ? "text" : "password"}
+                  placeholder="Password"
+                  value={form.password}
+                  onChange={handleChange}
+                  required
+                />
+                <button
+                  type="button"
+                  className="password-toggle"
+                  onClick={() => setShowPassword((p) => !p)}
+                >
+                  {showPassword ? "Hide" : "Show"}
+                </button>
+              </div>
+
+              <div className="password-wrapper">
+                <input
+                  name="confirm_password"
+                  type={showPassword ? "text" : "password"}
+                  placeholder="Confirm Password"
+                  value={form.confirm_password}
+                  onChange={handleChange}
+                  required
+                />
+              </div>
             </div>
           </div>
 

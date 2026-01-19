@@ -1,4 +1,4 @@
-import { useState, useContext, useEffect } from "react";
+import { useState, useContext, useEffect, useMemo } from "react";
 import { motion } from "framer-motion";
 import { useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
@@ -11,16 +11,19 @@ const CreateTeacher = () => {
 
   const [standards, setStandards] = useState([]);
   const [subjects, setSubjects] = useState([]);
+  const [showPassword, setShowPassword] = useState(false);
 
   const [form, setForm] = useState({
     first_name: "",
     last_name: "",
     username: "",
     password: "",
+    confirm_password: "",
     assigned_standards: [],
     assigned_subjects: [],
   });
 
+  /* LOAD DATA */
   useEffect(() => {
     loadData();
   }, []);
@@ -29,117 +32,242 @@ const CreateTeacher = () => {
     const s = await getStandards();
     const sub = await getSubjects();
 
-    if (s.success) setStandards(s.standards);
-    if (sub.success) setSubjects(sub.subjects);
+    if (s?.success) setStandards(s.standards);
+    if (sub?.success) setSubjects(sub.subjects);
   };
 
-  const addItem = (type, item) => {
-    if (!form[type].includes(item._id)) {
-      setForm({
-        ...form,
-        [type]: [...form[type], item._id],
-      });
-    }
-  };
+  /* SUBJECTS ACCORDING TO SELECTED STANDARDS */
+  const filteredSubjects = useMemo(() => {
+    if (!form.assigned_standards.length) return [];
 
-  const removeItem = (type, id) => {
-    setForm({
-      ...form,
-      [type]: form[type].filter((x) => x !== id),
-    });
-  };
+    return subjects.filter(
+      (sub) =>
+        sub.standard_id &&
+        form.assigned_standards.includes(sub.standard_id._id)
+    );
+  }, [subjects, form.assigned_standards]);
 
+  /* HANDLERS */
   const handleChange = (e) => {
     setForm({ ...form, [e.target.name]: e.target.value });
   };
 
+  const addStandard = (id) => {
+    if (!id || form.assigned_standards.includes(id)) return;
+
+    setForm({
+      ...form,
+      assigned_standards: [...form.assigned_standards, id],
+    });
+  };
+
+  const removeStandard = (id) => {
+    setForm({
+      ...form,
+      assigned_standards: form.assigned_standards.filter((x) => x !== id),
+      assigned_subjects: form.assigned_subjects.filter((sid) => {
+        const sub = subjects.find((s) => s._id === sid);
+        return sub?.standard_id?._id !== id;
+      }),
+    });
+  };
+
+  const addSubject = (id) => {
+    if (!id || form.assigned_subjects.includes(id)) return;
+
+    setForm({
+      ...form,
+      assigned_subjects: [...form.assigned_subjects, id],
+    });
+  };
+
+  const removeSubject = (id) => {
+    setForm({
+      ...form,
+      assigned_subjects: form.assigned_subjects.filter((x) => x !== id),
+    });
+  };
+
+  /* SUBMIT */
   const handleSubmit = async (e) => {
     e.preventDefault();
 
+    if (!form.assigned_standards.length) {
+      toast.error("Please assign at least one standard");
+      return;
+    }
+
+    if (form.password.length < 6) {
+      toast.error("Password must be at least 6 characters");
+      return;
+    }
+
+    if (form.password !== form.confirm_password) {
+      toast.error("Passwords do not match");
+      return;
+    }
+
     const res = await createUser({
-      ...form,
       role: "teacher",
+      first_name: form.first_name.trim(),
+      last_name: form.last_name.trim(),
+      username: form.username.trim(),
+      password: form.password,
+      assigned_standards: form.assigned_standards,
+      assigned_subjects: form.assigned_subjects,
     });
 
-    if (res.success) {
+    if (res?.success) {
       toast.success("Teacher created successfully");
       navigate("/admin/users");
     } else {
-      toast.error(res.message);
+      toast.error(res?.message || "Failed to create teacher");
     }
   };
 
   return (
     <div className="create-user-page">
-      <motion.div className="create-user-card" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
+      <motion.div
+        className="create-user-card"
+        initial={{ opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+      >
         <div className="form-header">
           <h1>Create Teacher</h1>
-          <p>Teacher account and academic assignment</p>
+          <p>Assign standards and subjects</p>
         </div>
 
         <form onSubmit={handleSubmit}>
           {/* BASIC DETAILS */}
           <div className="form-section">
             <h3>Teacher Details</h3>
+
             <div className="form-grid">
-              <input name="first_name" placeholder="First Name" onChange={handleChange} required />
-              <input name="last_name" placeholder="Last Name" onChange={handleChange} required />
-              <input name="username" placeholder="Username" onChange={handleChange} required />
-              <input name="password" type="password" placeholder="Password" onChange={handleChange} required />
+              <input
+                name="first_name"
+                placeholder="First Name"
+                onChange={handleChange}
+                required
+              />
+              <input
+                name="last_name"
+                placeholder="Last Name"
+                onChange={handleChange}
+                required
+              />
+              <input
+                name="username"
+                placeholder="Username"
+                onChange={handleChange}
+                required
+              />
+            </div>
+
+            {/* PASSWORD GROUP */}
+            <div className="password-row">
+              <div className="password-wrapper">
+                <input
+                  name="password"
+                  type={showPassword ? "text" : "password"}
+                  placeholder="Password"
+                  onChange={handleChange}
+                  required
+                />
+                <button
+                  type="button"
+                  className="password-toggle"
+                  onClick={() => setShowPassword((p) => !p)}
+                >
+                  {showPassword ? "Hide" : "Show"}
+                </button>
+              </div>
+
+              <div className="password-wrapper">
+                <input
+                  name="confirm_password"
+                  type={showPassword ? "text" : "password"}
+                  placeholder="Confirm Password"
+                  onChange={handleChange}
+                  required
+                />
+              </div>
             </div>
           </div>
 
-          {/* ASSIGNED STANDARDS */}
+          {/* STANDARDS */}
           <div className="form-section">
             <h3>Assigned Standards</h3>
 
-            <select onChange={(e) => addItem("assigned_standards", standards.find(s => s._id === e.target.value))}>
+            <select onChange={(e) => addStandard(e.target.value)}>
               <option value="">Select Standard</option>
               {standards.map((s) => (
-                <option key={s._id} value={s._id}>{s.name}</option>
+                <option key={s._id} value={s._id}>
+                  {s.name}
+                </option>
               ))}
             </select>
 
             <div className="chip-list">
               {form.assigned_standards.map((id) => {
-                const s = standards.find(x => x._id === id);
+                const s = standards.find((x) => x._id === id);
                 return (
                   <span key={id} className="chip">
                     {s?.name}
-                    <button type="button" onClick={() => removeItem("assigned_standards", id)}>×</button>
+                    <button
+                      type="button"
+                      onClick={() => removeStandard(id)}
+                    >
+                      ×
+                    </button>
                   </span>
                 );
               })}
             </div>
           </div>
 
-          {/* ASSIGNED SUBJECTS */}
+          {/* SUBJECTS */}
           <div className="form-section">
             <h3>Assigned Subjects</h3>
 
-            <select onChange={(e) => addItem("assigned_subjects", subjects.find(s => s._id === e.target.value))}>
+            <select
+              disabled={!form.assigned_standards.length}
+              onChange={(e) => addSubject(e.target.value)}
+            >
               <option value="">Select Subject</option>
-              {subjects.map((s) => (
-                <option key={s._id} value={s._id}>{s.name}</option>
+              {filteredSubjects.map((s) => (
+                <option key={s._id} value={s._id}>
+                  {s.name}
+                </option>
               ))}
             </select>
 
+            {!form.assigned_standards.length && (
+              <div className="helper-text">Select standard first</div>
+            )}
+
             <div className="chip-list">
               {form.assigned_subjects.map((id) => {
-                const sub = subjects.find(x => x._id === id);
+                const sub = subjects.find((x) => x._id === id);
                 return (
                   <span key={id} className="chip">
                     {sub?.name}
-                    <button type="button" onClick={() => removeItem("assigned_subjects", id)}>×</button>
+                    <button
+                      type="button"
+                      onClick={() => removeSubject(id)}
+                    >
+                      ×
+                    </button>
                   </span>
                 );
               })}
             </div>
           </div>
 
-          {/* ACTION */}
           <div className="form-actions">
-            <motion.button whileHover={{ scale: 1.03 }} className="submit-btn">
+            <motion.button
+              whileHover={{ scale: 1.03 }}
+              className="submit-btn"
+            >
               Create Teacher
             </motion.button>
           </div>

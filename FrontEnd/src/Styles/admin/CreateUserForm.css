@@ -9,17 +9,17 @@
 /* CARD */
 .create-user-card {
   width: 100%;
-  max-width: 900px;
-  background: rgba(0,0,0,0.4);
-  border: 1px solid rgba(255,255,255,0.08);
+  max-width: 880px;
+  background: rgba(0, 0, 0, 0.45);
+  border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 18px;
   padding: 28px 32px;
-  box-shadow: 0 20px 60px rgba(0,0,0,0.45);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
 }
 
 /* HEADER */
 .form-header {
-  margin-bottom: 28px;
+  margin-bottom: 32px;
 }
 
 .form-header h1 {
@@ -34,7 +34,14 @@
 
 /* SECTION */
 .form-section {
-  margin-bottom: 34px;
+  margin-bottom: 36px;
+  padding-bottom: 28px;
+  border-bottom: 1px dashed rgba(255,255,255,0.08);
+}
+
+.form-section:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
 }
 
 .form-section h3 {
@@ -44,19 +51,26 @@
   letter-spacing: 0.3px;
 }
 
-/* GRID */
+/* GRID (ONLY FOR INPUT FIELDS) */
 .form-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
   gap: 18px;
 }
 
-/* INPUTS */
+/* FULL WIDTH BLOCK (SELECTS, CHIPS ETC) */
+.form-block {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* INPUTS & SELECTS */
 input,
 select {
   width: 100%;
   padding: 12px 14px;
-  background: rgba(255,255,255,0.05);
+  background: rgba(255,255,255,0.06);
   border: 1px solid rgba(255,255,255,0.14);
   border-radius: 12px;
   color: #fff;
@@ -96,42 +110,73 @@ select {
   padding-right: 42px;
 }
 
-/* FIX DROPDOWN OPTION COLORS */
+/* DROPDOWN OPTIONS */
 select option {
-  background-color: #0f172a;   /* dark slate */
+  background-color: #0f172a;
   color: #ffffff;
 }
 
-/* Hover / selected option */
 select option:hover,
 select option:checked {
   background-color: #2563eb;
-  color: #ffffff;
 }
 
+/* HELPER TEXT */
+.helper-text {
+  font-size: 13px;
+  color: #9ca3af;
+}
+
+.error-text {
+  font-size: 13px;
+  color: #fca5a5;
+}
+
+/* CHIPS */
+.chip-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.chip {
+  background: rgba(59,130,246,0.18);
+  color: #bfdbfe;
+  padding: 6px 12px;
+  border-radius: 999px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+}
+
+.chip button {
+  background: none;
+  border: none;
+  color: #fff;
+  cursor: pointer;
+  font-size: 15px;
+  line-height: 1;
+}
 
 /* ACTIONS */
 .form-actions {
   display: flex;
   justify-content: center;
-  margin-top: 16px;
+  margin-top: 24px;
 }
 
 /* BUTTON */
 .submit-btn {
-  min-width: 180px;
-  padding: 12px 22px;
+  min-width: 220px;
+  padding: 13px 28px;
   background: #2563eb;
   border: none;
-  border-radius: 10px;
+  border-radius: 12px;
   font-weight: 600;
   font-size: 14px;
   cursor: pointer;
-}
-
-.submit-btn {
-  min-width: 220px;
-  padding: 12px 26px;
 }
 
 .submit-btn:hover {
@@ -159,30 +204,40 @@ select option:checked {
 }
 
 
-/* CHIPS (PARENT CHILDREN) */
-/* CHIPS (PARENT CHILDREN) */
-.chip-list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 12px;
+/* PASSWORD GROUP */
+.password-row {
+  margin-top: 20px;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 18px;
 }
 
-.chip {
-  background: rgba(59,130,246,0.18);
-  color: #bfdbfe;
-  padding: 6px 10px;
-  border-radius: 999px;
-  display: flex;
-  align-items: center;
-  gap: 6px;
+/* PASSWORD INPUT WITH TOGGLE */
+.password-wrapper {
+  position: relative;
+}
+
+.password-toggle {
+  position: absolute;
+  right: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: none;
+  border: none;
+  color: #9ca3af;
+  cursor: pointer;
   font-size: 13px;
 }
 
-.chip button {
-  background: none;
-  border: none;
-  color: #fff;
-  cursor: pointer;
-  font-size: 14px;
+.password-toggle:hover {
+  color: #e5e7eb;
 }
+
+/* MOBILE */
+@media (max-width: 768px) {
+  .password-row {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+}
+

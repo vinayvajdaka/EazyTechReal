@@ -9,14 +9,15 @@ const CreateAdmin = () => {
   const navigate = useNavigate();
   const { createUser } = useContext(AppContext);
 
+  const [showPassword, setShowPassword] = useState(false);
+
   const [form, setForm] = useState({
     first_name: "",
     last_name: "",
     username: "",
     password: "",
+    confirm_password: "",
   });
-
-  const [loading, setLoading] = useState(false);
 
   const handleChange = (e) => {
     setForm({ ...form, [e.target.name]: e.target.value });
@@ -25,48 +26,40 @@ const CreateAdmin = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    if (
-      !form.first_name.trim() ||
-      !form.last_name.trim() ||
-      !form.username.trim() ||
-      !form.password
-    ) {
+    if (!form.first_name || !form.last_name || !form.username || !form.password || !form.confirm_password) {
       toast.error("All fields are required");
       return;
     }
 
-    setLoading(true);
+    if (form.password.length < 6) {
+      toast.error("Password must be at least 6 characters");
+      return;
+    }
 
-    const payload = {
+    if (form.password !== form.confirm_password) {
+      toast.error("Passwords do not match");
+      return;
+    }
+
+    const res = await createUser({
       role: "admin",
       first_name: form.first_name.trim(),
       last_name: form.last_name.trim(),
       username: form.username.trim(),
       password: form.password,
-    };
+    });
 
-    const res = await createUser(payload);
-
-    if (res.success) {
-      toast.success(res.message || "Admin created successfully");
-
-      // ✅ REDIRECT TO USERS LIST
+    if (res?.success) {
+      toast.success("Admin created successfully");
       navigate("/admin/users");
     } else {
-      toast.error(res.message || "Failed to create admin");
+      toast.error(res.message);
     }
-
-    setLoading(false);
   };
 
   return (
     <div className="create-user-page">
-      <motion.div
-        className="create-user-card"
-        initial={{ opacity: 0, y: 14 }}
-        animate={{ opacity: 1, y: 0 }}
-      >
-        {/* HEADER */}
+      <motion.div className="create-user-card" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
         <div className="form-header">
           <h1>Create Admin</h1>
           <p>System administrator account</p>
@@ -77,49 +70,38 @@ const CreateAdmin = () => {
             <h3>Admin Details</h3>
 
             <div className="form-grid">
-              <input
-                name="first_name"
-                placeholder="First Name"
-                value={form.first_name}
-                onChange={handleChange}
-                disabled={loading}
-              />
+              <input name="first_name" placeholder="First Name" onChange={handleChange} />
+              <input name="last_name" placeholder="Last Name" onChange={handleChange} />
+              <input name="username" placeholder="Username" onChange={handleChange} />
+            </div>
 
-              <input
-                name="last_name"
-                placeholder="Last Name"
-                value={form.last_name}
-                onChange={handleChange}
-                disabled={loading}
-              />
+            <div className="password-row">
+              <div className="password-wrapper">
+                <input
+                  name="password"
+                  type={showPassword ? "text" : "password"}
+                  placeholder="Password"
+                  onChange={handleChange}
+                />
+                <button type="button" className="password-toggle" onClick={() => setShowPassword(!showPassword)}>
+                  {showPassword ? "Hide" : "Show"}
+                </button>
+              </div>
 
-              <input
-                name="username"
-                placeholder="Username"
-                value={form.username}
-                onChange={handleChange}
-                disabled={loading}
-              />
-
-              <input
-                name="password"
-                type="password"
-                placeholder="Password"
-                value={form.password}
-                onChange={handleChange}
-                disabled={loading}
-              />
+              <div className="password-wrapper">
+                <input
+                  name="confirm_password"
+                  type={showPassword ? "text" : "password"}
+                  placeholder="Confirm Password"
+                  onChange={handleChange}
+                />
+              </div>
             </div>
           </div>
 
           <div className="form-actions">
-            <motion.button
-              whileHover={{ scale: 1.03 }}
-              whileTap={{ scale: 0.96 }}
-              className="submit-btn"
-              disabled={loading}
-            >
-              {loading ? "Creating..." : "Create Admin"}
+            <motion.button whileHover={{ scale: 1.03 }} className="submit-btn">
+              Create Admin
             </motion.button>
           </div>
         </form>
