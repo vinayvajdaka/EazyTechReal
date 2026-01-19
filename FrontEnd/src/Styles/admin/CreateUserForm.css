@@ -37,6 +37,7 @@
   margin-bottom: 36px;
   padding-bottom: 28px;
   border-bottom: 1px dashed rgba(255,255,255,0.08);
+
 }
 
 .form-section:last-child {
@@ -49,6 +50,7 @@
   margin-bottom: 14px;
   color: #c7d2fe;
   letter-spacing: 0.3px;
+  
 }
 
 /* GRID (ONLY FOR INPUT FIELDS) */
