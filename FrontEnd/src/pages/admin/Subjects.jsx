@@ -22,6 +22,9 @@ const Subjects = () => {
   const [editName, setEditName] = useState("");
   const [editStandard, setEditStandard] = useState("");
 
+  /* 🔽 FILTER STATE */
+  const [standardFilter, setStandardFilter] = useState("all");
+
   useEffect(() => {
     fetchAll();
   }, []);
@@ -49,7 +52,21 @@ const Subjects = () => {
     return map;
   }, [standards]);
 
-  /* START EDIT (NORMALIZE standard_id) */
+  /* 🔽 FILTERED SUBJECTS */
+  const filteredSubjects = useMemo(() => {
+    if (standardFilter === "all") return subjects;
+
+    return subjects.filter((sub) => {
+      const stdId =
+        typeof sub.standard_id === "object"
+          ? sub.standard_id._id
+          : sub.standard_id;
+
+      return stdId === standardFilter;
+    });
+  }, [subjects, standardFilter]);
+
+  /* START EDIT */
   const startEdit = (sub) => {
     const standardId =
       typeof sub.standard_id === "object"
@@ -122,11 +139,29 @@ const Subjects = () => {
         </button>
       </div>
 
+      {/* 🔽 FILTER */}
+      <div className="streams-filters">
+        <div className="filter-group">
+          <label>Standard</label>
+          <select
+            value={standardFilter}
+            onChange={(e) => setStandardFilter(e.target.value)}
+          >
+            <option value="all">All Standards</option>
+            {standards.map((s) => (
+              <option key={s._id} value={s._id}>
+                {s.name}
+              </option>
+            ))}
+          </select>
+        </div>
+      </div>
+
       {/* TABLE */}
       <div className="streams-table">
         {loading ? (
           <p className="loading-text">Loading subjects...</p>
-        ) : subjects.length === 0 ? (
+        ) : filteredSubjects.length === 0 ? (
           <p className="no-data">No subjects found</p>
         ) : (
           <table>
@@ -138,8 +173,9 @@ const Subjects = () => {
                 <th style={{ width: 240 }}>Actions</th>
               </tr>
             </thead>
+
             <tbody>
-              {subjects.map((sub) => {
+              {filteredSubjects.map((sub) => {
                 const standardId =
                   typeof sub.standard_id === "object"
                     ? sub.standard_id._id
@@ -189,7 +225,7 @@ const Subjects = () => {
                       )}
                     </td>
 
-                    {/* STREAM (DERIVED) */}
+                    {/* STREAM */}
                     <td>
                       {standardStreamMap[currentStandardId] || "-"}
                     </td>

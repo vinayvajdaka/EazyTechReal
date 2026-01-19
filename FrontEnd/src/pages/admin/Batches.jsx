@@ -1,4 +1,4 @@
-import { useEffect, useState, useContext } from "react";
+import { useEffect, useState, useContext, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 import AppContext from "../../context/Appcontext";
@@ -21,6 +21,9 @@ const Batches = () => {
   const [editStandard, setEditStandard] = useState("");
   const [loading, setLoading] = useState(true);
 
+  /* 🔽 FILTER STATE */
+  const [standardFilter, setStandardFilter] = useState("all");
+
   useEffect(() => {
     fetchAll();
   }, []);
@@ -38,6 +41,15 @@ const Batches = () => {
 
     setLoading(false);
   };
+
+  /* 🔽 FILTERED BATCHES */
+  const filteredBatches = useMemo(() => {
+    if (standardFilter === "all") return batches;
+
+    return batches.filter(
+      (b) => b.standard_id?._id === standardFilter
+    );
+  }, [batches, standardFilter]);
 
   const startEdit = (batch) => {
     setEditingId(batch._id);
@@ -68,8 +80,6 @@ const Batches = () => {
   const handleToggleStatus = async (batch) => {
     const nextStatus = !batch.is_active;
 
-    console.log("Status :",nextStatus)
-
     const msg = nextStatus
       ? "Activate this batch?"
       : "Deactivate this batch? Students will be unassigned.";
@@ -88,6 +98,7 @@ const Batches = () => {
 
   return (
     <div className="streams-page">
+      {/* HEADER */}
       <div className="streams-header">
         <div>
           <h1>Batches</h1>
@@ -104,9 +115,30 @@ const Batches = () => {
         </button>
       </div>
 
+      {/* 🔽 FILTER */}
+      <div className="streams-filters">
+        <div className="filter-group">
+          <label>Standard</label>
+          <select
+            value={standardFilter}
+            onChange={(e) => setStandardFilter(e.target.value)}
+          >
+            <option value="all">All Standards</option>
+            {standards.map((s) => (
+              <option key={s._id} value={s._id}>
+                {s.name}
+              </option>
+            ))}
+          </select>
+        </div>
+      </div>
+
+      {/* TABLE */}
       <div className="streams-table">
         {loading ? (
           <p className="loading-text">Loading batches...</p>
+        ) : filteredBatches.length === 0 ? (
+          <p className="no-data">No batches found</p>
         ) : (
           <table>
             <thead>
@@ -119,7 +151,7 @@ const Batches = () => {
             </thead>
 
             <tbody>
-              {batches.map((batch) => (
+              {filteredBatches.map((batch) => (
                 <tr key={batch._id}>
                   {/* NAME */}
                   <td>
