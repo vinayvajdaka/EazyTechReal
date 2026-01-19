@@ -48,7 +48,7 @@ const Hero = () => {
               whileHover={{ y: -2 }}
               whileTap={{ scale: 0.96 }}
             >
-              Get Started
+              About Us
             </motion.button>
 
             <motion.button
@@ -56,7 +56,7 @@ const Hero = () => {
               whileHover={{ y: -2 }}
               whileTap={{ scale: 0.96 }}
             >
-              Learn More
+              Contact Us
             </motion.button>
           </motion.div>
 

@@ -33,20 +33,20 @@ const Users = () => {
     const userRes = await getAllUsers();
     const stdRes = await getStandards();
 
-    if (userRes.success) {
+    if (userRes?.success) {
       setUsers(userRes.users);
     } else {
       toast.error("Failed to load users");
     }
 
-    if (stdRes.success) {
+    if (stdRes?.success) {
       setStandards(stdRes.standards);
     }
 
     setLoading(false);
   };
 
-  /* STANDARD ID → NAME MAP */
+  /* STANDARD MAP */
   const standardMap = useMemo(() => {
     const map = {};
     standards.forEach((s) => {
@@ -55,16 +55,37 @@ const Users = () => {
     return map;
   }, [standards]);
 
+  /* USER MAP (FOR QUICK CHILD LOOKUP) */
+  const userMap = useMemo(() => {
+    const map = {};
+    users.forEach((u) => {
+      map[u._id] = u;
+    });
+    return map;
+  }, [users]);
+
   /* FILTERED USERS */
   const filteredUsers = useMemo(() => {
     return users.filter((u) => {
       if (roleFilter !== "all" && u.role !== roleFilter) return false;
       if (statusFilter !== "all" && u.status !== statusFilter) return false;
 
+      /* STUDENT FILTER */
       if (
         roleFilter === "student" &&
         standardFilter !== "all" &&
-        u.standard_id !== standardFilter
+        String(u.standard_id) !== String(standardFilter)
+      ) {
+        return false;
+      }
+
+      /* TEACHER FILTER */
+      if (
+        roleFilter === "teacher" &&
+        standardFilter !== "all" &&
+        !u.assigned_standards?.some(
+          (sid) => String(sid) === String(standardFilter)
+        )
       ) {
         return false;
       }
@@ -77,16 +98,12 @@ const Users = () => {
   const handleToggleStatus = async (user) => {
     const nextStatus = user.status === "active" ? "inactive" : "active";
 
-    if (
-      !window.confirm(
-        `${nextStatus === "active" ? "Activate" : "Deactivate"} this user?`
-      )
-    )
+    if (!window.confirm(`${nextStatus === "active" ? "Activate" : "Deactivate"} this user?`))
       return;
 
     const res = await toggleUserStatus(user._id, nextStatus);
 
-    if (res.success) {
+    if (res?.success) {
       toast.success(res.message);
       fetchAll();
     } else {
@@ -142,7 +159,7 @@ const Users = () => {
           </select>
         </div>
 
-        {roleFilter === "student" && (
+        {(roleFilter === "student" || roleFilter === "teacher") && (
           <div className="filter-group">
             <label>Standard</label>
             <select
@@ -182,18 +199,14 @@ const Users = () => {
             <tbody>
               {filteredUsers.map((u) => (
                 <tr key={u._id}>
-                  {/* CLICKABLE USER */}
                   <td
                     className="clickable"
-                    onClick={() =>
-                      navigate(`/admin/users/${u._id}`)
-                    }
+                    onClick={() => navigate(`/admin/users/${u._id}`)}
                   >
                     {u.first_name} {u.last_name}
                   </td>
 
                   <td>{u.username}</td>
-
                   <td className="capitalize">{u.role}</td>
 
                   <td>
@@ -204,15 +217,34 @@ const Users = () => {
 
                   {/* INFO */}
                   <td>
+                    {/* STUDENT */}
                     {u.role === "student" &&
                       (standardMap[u.standard_id] || "-")}
 
+                    {/* TEACHER */}
                     {u.role === "teacher" &&
-                      `Standards: ${u.assigned_standards?.length || 0}`}
+                      (u.assigned_standards?.length
+                        ? u.assigned_standards
+                            .map((sid) => standardMap[sid])
+                            .filter(Boolean)
+                            .join(", ")
+                        : "-")}
 
+                    {/* PARENT */}
                     {u.role === "parent" &&
-                      `Children: ${u.children?.length || 0}`}
+                      (u.children?.length
+                        ? u.children
+                            .map((cid) => {
+                              const child = userMap[cid];
+                              if (!child) return null;
 
+                              return `${child.first_name} (${standardMap[child.standard_id] || "-"})`;
+                            })
+                            .filter(Boolean)
+                            .join(", ")
+                        : "-")}
+
+                    {/* ADMIN */}
                     {u.role === "admin" && "-"}
                   </td>
 

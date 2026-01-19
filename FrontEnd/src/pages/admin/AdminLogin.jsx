@@ -95,7 +95,7 @@ const AdminLogin = () => {
           animate={{ opacity: 1 }}
           transition={{ delay: 0.2 }}
         >
-          EazyTech Admin
+         Login
         </motion.h1>
 
         <motion.p
