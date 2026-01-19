@@ -12,17 +12,19 @@ const Subjects = () => {
     updateSubject,
     deleteSubject,
     getStandards,
+    getAllUsers,
   } = useContext(AppContext);
 
   const [subjects, setSubjects] = useState([]);
   const [standards, setStandards] = useState([]);
+  const [teachers, setTeachers] = useState([]);
   const [loading, setLoading] = useState(true);
 
   const [editingId, setEditingId] = useState(null);
   const [editName, setEditName] = useState("");
   const [editStandard, setEditStandard] = useState("");
 
-  /* 🔽 FILTER STATE */
+  /* FILTER */
   const [standardFilter, setStandardFilter] = useState("all");
 
   useEffect(() => {
@@ -34,11 +36,16 @@ const Subjects = () => {
 
     const subRes = await getSubjects();
     const stdRes = await getStandards();
+    const userRes = await getAllUsers();
 
     if (subRes.success) setSubjects(subRes.subjects);
     else toast.error(subRes.message);
 
     if (stdRes.success) setStandards(stdRes.standards);
+
+    if (userRes.success) {
+      setTeachers(userRes.users.filter((u) => u.role === "teacher"));
+    }
 
     setLoading(false);
   };
@@ -52,7 +59,21 @@ const Subjects = () => {
     return map;
   }, [standards]);
 
-  /* 🔽 FILTERED SUBJECTS */
+  /* SUBJECT → TEACHERS MAP */
+  const subjectTeacherMap = useMemo(() => {
+    const map = {};
+
+    teachers.forEach((t) => {
+      t.assigned_subjects?.forEach((subId) => {
+        if (!map[subId]) map[subId] = [];
+        map[subId].push(`${t.first_name} ${t.last_name}`);
+      });
+    });
+
+    return map;
+  }, [teachers]);
+
+  /* FILTERED SUBJECTS */
   const filteredSubjects = useMemo(() => {
     if (standardFilter === "all") return subjects;
 
@@ -91,12 +112,10 @@ const Subjects = () => {
 
     if (!window.confirm("Update this subject?")) return;
 
-    const payload = {
+    const res = await updateSubject(id, {
       name: editName.trim(),
       standard_id: editStandard,
-    };
-
-    const res = await updateSubject(id, payload);
+    });
 
     if (res.success) {
       toast.success(res.message);
@@ -131,15 +150,13 @@ const Subjects = () => {
 
         <button
           className="primary-btn"
-          onClick={() =>
-            navigate("/admin/academics/subjects/create")
-          }
+          onClick={() => navigate("/admin/academics/subjects/create")}
         >
           + Create Subject
         </button>
       </div>
 
-      {/* 🔽 FILTER */}
+      {/* FILTER */}
       <div className="streams-filters">
         <div className="filter-group">
           <label>Standard</label>
@@ -170,6 +187,7 @@ const Subjects = () => {
                 <th>Subject</th>
                 <th>Standard</th>
                 <th>Stream</th>
+                <th>Assigned To</th>
                 <th style={{ width: 240 }}>Actions</th>
               </tr>
             </thead>
@@ -182,9 +200,7 @@ const Subjects = () => {
                     : sub.standard_id;
 
                 const currentStandardId =
-                  editingId === sub._id
-                    ? editStandard
-                    : standardId;
+                  editingId === sub._id ? editStandard : standardId;
 
                 return (
                   <tr key={sub._id}>
@@ -193,9 +209,7 @@ const Subjects = () => {
                       {editingId === sub._id ? (
                         <input
                           value={editName}
-                          onChange={(e) =>
-                            setEditName(e.target.value)
-                          }
+                          onChange={(e) => setEditName(e.target.value)}
                         />
                       ) : (
                         sub.name
@@ -219,9 +233,8 @@ const Subjects = () => {
                           ))}
                         </select>
                       ) : (
-                        standards.find(
-                          (s) => s._id === standardId
-                        )?.name || "-"
+                        standards.find((s) => s._id === standardId)?.name ||
+                        "-"
                       )}
                     </td>
 
@@ -230,23 +243,26 @@ const Subjects = () => {
                       {standardStreamMap[currentStandardId] || "-"}
                     </td>
 
+                    {/* ASSIGNED TO */}
+                    <td>
+                      {subjectTeacherMap[sub._id]?.length
+                        ? subjectTeacherMap[sub._id].join(", ")
+                        : "-"}
+                    </td>
+
                     {/* ACTIONS */}
                     <td className="actions">
                       {editingId === sub._id ? (
                         <>
                           <button
                             className="link-btn"
-                            onClick={() =>
-                              handleUpdate(sub._id)
-                            }
+                            onClick={() => handleUpdate(sub._id)}
                           >
                             Save
                           </button>
                           <button
                             className="danger-btn"
-                            onClick={() =>
-                              setEditingId(null)
-                            }
+                            onClick={() => setEditingId(null)}
                           >
                             Cancel
                           </button>
@@ -255,17 +271,13 @@ const Subjects = () => {
                         <>
                           <button
                             className="link-btn"
-                            onClick={() =>
-                              startEdit(sub)
-                            }
+                            onClick={() => startEdit(sub)}
                           >
                             Edit
                           </button>
                           <button
                             className="danger-btn"
-                            onClick={() =>
-                              handleDelete(sub._id)
-                            }
+                            onClick={() => handleDelete(sub._id)}
                           >
                             Delete
                           </button>
