@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import AppContext from "./Appcontext";
 import api from "../api/axios";
+import BatchStudents from "../pages/admin/BtachStudent";
 
 const AppState = ({ children }) => {
   const [token, setToken] = useState(null);
@@ -864,6 +865,106 @@ const getInboxPendingCount = async () => {
   }
 };
 
+//Get Batch  By Id
+
+const getBatchById = async (id) => {
+  try {
+    const res = await api.get(`/batch/${id}`, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+
+    if (!res.data.success) {
+      return { success: false, message: res.data.message };
+    }
+
+    return { success: true, batch: res.data.batch };
+  } catch (err) {
+    return {
+      success: false,
+      message: err.response?.data?.message || "Failed to load batch",
+    };
+  }
+};
+
+
+//Get Studennt Of Batch
+const getStudentsOfBatch = async (batchId) => {
+  try {
+    const res = await api.get(`/batch/${batchId}/students`, {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    });
+
+    if (!res.data.success) {
+      return { success: false, message: res.data.message };
+    }
+
+    return {
+      success: true,
+      students: res.data.students,
+    };
+  } catch (err) {
+    return {
+      success: false,
+      message: err.response?.data?.message || "Failed to load students",
+    };
+  }
+};
+
+const assignStudentsToBatch = async (batchId, studentIds) => {
+  try {
+    const res = await api.put(
+      `/batch/assign-students/${batchId}`,
+      { student_ids: studentIds },
+      { headers: { Authorization: `Bearer ${token}` } }
+    );
+
+    return res.data.success
+      ? { success: true, ...res.data }
+      : { success: false, message: res.data.message };
+  } catch (err) {
+    return {
+      success: false,
+      message: err.response?.data?.message || "Assign failed",
+    };
+  }
+};
+
+const removeStudentFromBatch = async (studentId) => {
+  try {
+    const res = await api.put(
+      `/batch/remove-from-batch/${studentId}`,
+      {},
+      {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      }
+    );
+
+    if (!res.data.success) {
+      return {
+        success: false,
+        message: res.data.message,
+      };
+    }
+
+    return {
+      success: true,
+      message: res.data.message,
+    };
+  } catch (err) {
+    return {
+      success: false,
+      message:
+        err.response?.data?.message ||
+        "Failed to remove student from batch",
+    };
+  }
+};
+
+
 
   return (
     <AppContext.Provider
@@ -895,6 +996,10 @@ const getInboxPendingCount = async () => {
         getAllBatches,
         updateBatch,
         disableBatch,
+        getBatchById,
+        getStudentsOfBatch,
+        assignStudentsToBatch,
+        removeStudentFromBatch,
 
         //Users
         createUser,

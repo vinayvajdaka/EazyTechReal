@@ -295,4 +295,79 @@ export const assignStudentsToBatch = async (req, res) => {
   }
 };
 
+//  GET STUDENTS ASSIGNED TO A BATCH
+export const getStudentsOfBatch = async (req, res) => {
+  try {
+    const { batch_id } = req.params;
+
+    if (!batch_id) {
+      return res.status(400).json({
+        success: false,
+        message: "batch_id is required",
+      });
+    }
+
+    const students = await User.find({
+      role: "student",
+      batch_id: batch_id,
+      status: "active",
+    })
+      .select("first_name last_name username standard_id batch_id")
+      .populate("standard_id", "name");
+
+    return res.json({
+      success: true,
+      students,
+    });
+  } catch (err) {
+    return res.status(500).json({
+      success: false,
+      message: err.message,
+    });
+  }
+};
+
+// REMOVE STUDENT FROM BATCH
+export const removeStudentFromBatch = async (req, res) => {
+  try {
+    const { student_id } = req.params;
+
+    const student = await User.findById(student_id);
+
+    if (!student) {
+      return res.status(404).json({
+        success: false,
+        message: "Student not found",
+      });
+    }
+
+    if (student.role !== "student") {
+      return res.status(400).json({
+        success: false,
+        message: "User is not a student",
+      });
+    }
+
+    if (!student.batch_id) {
+      return res.status(400).json({
+        success: false,
+        message: "Student is not assigned to any batch",
+      });
+    }
+
+    student.batch_id = null;
+    await student.save();
+
+    return res.json({
+      success: true,
+      message: "Student removed from batch successfully",
+    });
+  } catch (err) {
+    return res.status(500).json({
+      success: false,
+      message: err.message,
+    });
+  }
+};
+
 

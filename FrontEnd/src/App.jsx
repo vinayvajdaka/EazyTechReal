@@ -33,6 +33,8 @@ import EditAdminProfile from "./pages/admin/EditAdminProfile";
 import UserDetails from "./pages/admin/UserDetails";
 import Inbox from "./pages/admin/Inbox";
 import InboxDetails from "./pages/admin/InboxDetails";
+import BatchStudents from "./pages/admin/BtachStudent";
+import AssignStudents from "./pages/admin/AssignStudents"
 
 const App = () => {
   const location = useLocation();
@@ -117,6 +119,14 @@ const App = () => {
   element={<Batches />}
 />
 
+<Route
+  path="/admin/academics/batches/:id"
+  element={<BatchStudents/>}
+/>
+<Route
+  path="/admin/academics/batches/:id/assign"
+  element={<AssignStudents/>}
+/>
 
 
             
