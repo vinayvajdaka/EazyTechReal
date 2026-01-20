@@ -18,7 +18,6 @@ import CreateStudent from "./pages/admin/CreateStudent";
 import CreateAdmin from "./pages/admin/CreateAdmin";
 import CreateParent from "./pages/admin/CreateParent";
 import CreateTeacher from "./pages/admin/CreateTeacher";
-import Academics from "./pages/admin/Academics";
 import Streams from "./pages/admin/Streams";
 import Standard from "./pages/admin/Standard"
 import CreateStandard from "./pages/admin/CreateStandard";
@@ -32,6 +31,8 @@ import CreateTimetable from "./pages/admin/CreateTimetable";
 import AdminProfile from "./pages/admin/AdminProfile";
 import EditAdminProfile from "./pages/admin/EditAdminProfile";
 import UserDetails from "./pages/admin/UserDetails";
+import Inbox from "./pages/admin/Inbox";
+import InboxDetails from "./pages/admin/InboxDetails";
 
 const App = () => {
   const location = useLocation();
@@ -50,6 +51,7 @@ const App = () => {
         draggable
         limit={2}
         theme="dark"
+        style={{zIndex:999999}}
       />
 
       {/* INTRO */}
@@ -87,7 +89,7 @@ const App = () => {
               path="/admin/users/create/teacher"
               element={<CreateTeacher />}
             />
-            <Route path="/admin/academics" element={<Academics />} />
+          
             <Route path="/admin/academics/streams" element={<Streams />} />
 
             <Route path="/admin/academics/standards" element={<Standard />} />
@@ -137,6 +139,8 @@ const App = () => {
 
 <Route path="/admin/profile" element={<AdminProfile />} />
 <Route path="/admin/profile/edit" element={<EditAdminProfile />} />
+<Route path="/admin/inbox" element={<Inbox />} />
+<Route path="/admin/inbox/:id" element={<InboxDetails />} />
 
 
 

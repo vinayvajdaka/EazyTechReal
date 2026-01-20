@@ -61,7 +61,7 @@ const AppState = ({ children }) => {
       localStorage.setItem("eazytech_token", data.token);
       setToken(data.token);
       setIsVerified(true);
-      const storedToken=data.token
+      const storedToken = data.token;
       await getAdminProfile(storedToken);
 
       setLoading(false);
@@ -667,7 +667,7 @@ const AppState = ({ children }) => {
 
   // 🔍 FETCH LOGGED-IN ADMIN DETAILS
   const getAdminProfile = async (storedToken) => {
-    console.log("run")
+    console.log("run");
     try {
       const res = await api.get("/user/me", {
         headers: {
@@ -675,10 +675,10 @@ const AppState = ({ children }) => {
         },
       });
 
-      console.log(res.data)
+      console.log(res.data);
       if (res.data.success) {
         setAdmin(res.data.user);
-        
+
         return { success: true, admin: res.data.user };
       }
 
@@ -689,11 +689,63 @@ const AppState = ({ children }) => {
   };
 
   const updateMyProfile = async (formData) => {
+    try {
+      const res = await api.put("/user/me", formData, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "multipart/form-data",
+        },
+      });
+
+      if (!res.data.success) {
+        return { success: false, message: res.data.message };
+      }
+
+      // 🔥 UPDATE ADMIN STATE IMMEDIATELY
+      setAdmin(res.data.user);
+
+      return {
+        success: true,
+        user: res.data.user,
+      };
+    } catch (err) {
+      return {
+        success: false,
+        message: err.response?.data?.message || "Update failed",
+      };
+    }
+  };
+
+  // InQuiry
+
+  //Create Inquiry
+ const createInquiry = async (formData) => {
   try {
-    const res = await api.put("/user/me", formData, {
+    const res = await api.post("/inquiries", formData);
+
+    if (!res.data.success) {
+      return { success: false, message: res.data.message };
+    }
+
+    return {
+      success: true,
+      inquiry: res.data.inquiry,
+    };
+  } catch (err) {
+    return {
+      success: false,
+      message: err.response?.data?.message || "Failed to send inquiry",
+    };
+  }
+};
+
+
+/* ================= GET INQUIRY BY ID ================= */
+const getInquiryById = async (id) => {
+  try {
+    const res = await api.get(`/inquiries/${id}`, {
       headers: {
         Authorization: `Bearer ${token}`,
-        "Content-Type": "multipart/form-data",
       },
     });
 
@@ -701,20 +753,117 @@ const AppState = ({ children }) => {
       return { success: false, message: res.data.message };
     }
 
-    // 🔥 UPDATE ADMIN STATE IMMEDIATELY
-    setAdmin(res.data.user);
-
     return {
       success: true,
-      user: res.data.user,
+      inquiry: res.data.inquiry,
     };
   } catch (err) {
     return {
       success: false,
-      message: err.response?.data?.message || "Update failed",
+      message: err.response?.data?.message || "Failed to load inquiry",
     };
   }
 };
+
+  //Get All Inquiry
+ const getAllInquiries = async () => {
+  try {
+    const res = await api.get("/inquiries", {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    });
+
+    if (!res.data.success) {
+      return { success: false, message: res.data.message };
+    }
+
+    return {
+      success: true,
+      inquiries: res.data.inquiries,
+    };
+  } catch (err) {
+    return {
+      success: false,
+      message: err.response?.data?.message || "Failed to load inquiries",
+    };
+  }
+};
+
+
+
+  //Update Inquiry
+ const updateInquiryStatus = async (id, status) => {
+  try {
+    const res = await api.put(
+      `/inquiries/${id}/resolve`,
+      { status },
+      {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      }
+    );
+
+    if (!res.data.success) {
+      return { success: false, message: res.data.message };
+    }
+
+    return {
+      success: true,
+      inquiry: res.data.inquiry,
+    };
+  } catch (err) {
+    return {
+      success: false,
+      message: err.response?.data?.message || "Failed to update status",
+    };
+  }
+};
+
+//Delete Inquiry
+const deleteInquiry = async (id) => {
+  try {
+    const res = await api.delete(`/inquiries/${id}`, {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    });
+
+    if (!res.data.success) {
+      return { success: false, message: res.data.message };
+    }
+
+    return {
+      success: true,
+      message: res.data.message,
+    };
+  } catch (err) {
+    return {
+      success: false,
+      message: err.response?.data?.message || "Failed to delete inquiry",
+    };
+  }
+};
+
+//Get Pending Inquiry Count
+const [pendingInboxCount, setPendingInboxCount] = useState(0);
+
+const getInboxPendingCount = async () => {
+  try {
+    const res = await api.get("/inquiries/count", {
+      headers: { Authorization: `Bearer ${token}` }
+    });
+
+    console.log("resone :",res)
+    if (res.data.success) {
+      setPendingInboxCount(res.data.count);
+    }
+  } catch (err) {
+    console.error("Failed to fetch inbox count");
+  }
+};
+
 
   return (
     <AppContext.Provider
@@ -765,6 +914,15 @@ const AppState = ({ children }) => {
         setAdmin,
         getAdminProfile,
         updateMyProfile,
+
+        //Inquiry
+        createInquiry,
+        getAllInquiries,
+        updateInquiryStatus,
+        deleteInquiry,
+        getInquiryById,
+        getInboxPendingCount,
+        pendingInboxCount,
       }}
     >
       {children}

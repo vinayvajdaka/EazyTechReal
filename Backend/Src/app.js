@@ -10,6 +10,7 @@ import subjectRoutes  from "./routes/subjectRoutes.js"
 import batchRoutes from "./routes/batchRoutes.js"
 import  userProfileRoutes from "./routes/userProfileRoutes.js"
 import timetableRoutes from './routes/timetableRoutes.js'
+import inquiryRoutes from "./routes/inquiryRoutes.js"
 import path from "path"
 
 
@@ -46,6 +47,8 @@ app.use("/api/batch",batchRoutes)
 app.use("/api/user",userProfileRoutes)
 
 app.use("/api/timetables", timetableRoutes);
+
+app.use("/api/inquiries", inquiryRoutes);
 
 
 

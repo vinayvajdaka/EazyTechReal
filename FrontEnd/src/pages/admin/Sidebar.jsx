@@ -1,22 +1,43 @@
-import { FiUser, FiX, FiChevronDown } from "react-icons/fi";
+import {
+  FiUser,
+  FiX,
+  FiChevronDown,
+  FiInbox,
+} from "react-icons/fi";
 import { motion, AnimatePresence } from "framer-motion";
-import { NavLink, useNavigate, useLocation } from "react-router-dom";
-import { useState } from "react";
+import {
+  NavLink,
+  useNavigate,
+  useLocation,
+} from "react-router-dom";
+import { useState, useContext, useEffect } from "react";
+import AppContext from "../../context/Appcontext";
 import "../../Styles/admin/Sidebar.css";
 
 const Sidebar = ({ open, setOpen }) => {
   const navigate = useNavigate();
   const location = useLocation();
 
+  /* 🔥 INBOX STATE */
+  const {
+    pendingInboxCount,
+    getInboxPendingCount,
+  } = useContext(AppContext);
+
   const [academicsOpen, setAcademicsOpen] = useState(
     location.pathname.startsWith("/admin/academics")
   );
 
-  // close sidebar only on mobile
+  console.log(pendingInboxCount)
+
+  /* 🔄 LOAD PENDING COUNT */
+  useEffect(() => {
+    getInboxPendingCount();
+  }, []);
+
+  /* 📱 CLOSE ON MOBILE */
   const handleCloseOnMobile = () => {
-    if (window.innerWidth < 768) {
-      setOpen(false);
-    }
+    if (window.innerWidth < 768) setOpen(false);
   };
 
   return (
@@ -37,27 +58,62 @@ const Sidebar = ({ open, setOpen }) => {
               navigate("/admin/profile");
             }}
           />
-          <FiX className="close-btn" onClick={() => setOpen(false)} />
+          <FiX
+            className="close-btn"
+            onClick={() => setOpen(false)}
+          />
         </div>
       </div>
 
-      {/* LINKS */}
+      {/* NAV */}
       <nav className="sidebar-nav">
-        <NavLink to="/admin/dashboard" className="sidebar-link" onClick={handleCloseOnMobile}>
+        <NavLink
+          to="/admin/dashboard"
+          className="sidebar-link"
+          onClick={handleCloseOnMobile}
+        >
           Dashboard
         </NavLink>
 
-        <NavLink to="/admin/users" className="sidebar-link" onClick={handleCloseOnMobile}>
+        {/* 🔔 INBOX */}
+        <NavLink
+          to="/admin/inbox"
+          className="sidebar-link inbox-link"
+          onClick={handleCloseOnMobile}
+        >
+          <span className="inbox-label">
+            <FiInbox className="inbox-icon" />
+            Inbox
+          </span>
+
+          {pendingInboxCount > 0 && (
+            <span className="inbox-badge">
+              {pendingInboxCount}
+            </span>
+          )}
+        </NavLink>
+
+        <NavLink
+          to="/admin/users"
+          className="sidebar-link"
+          onClick={handleCloseOnMobile}
+        >
           Users
         </NavLink>
 
-        {/* ===== ACADEMICS DROPDOWN ===== */}
+        {/* ACADEMICS */}
         <div
-          className={`sidebar-link sidebar-dropdown ${academicsOpen ? "open" : ""}`}
+          className={`sidebar-link sidebar-dropdown ${
+            academicsOpen ? "open" : ""
+          }`}
           onClick={() => setAcademicsOpen((p) => !p)}
         >
           <span>Academics</span>
-          <FiChevronDown className={`chevron ${academicsOpen ? "rotate" : ""}`} />
+          <FiChevronDown
+            className={`chevron ${
+              academicsOpen ? "rotate" : ""
+            }`}
+          />
         </div>
 
         <AnimatePresence>
@@ -67,7 +123,7 @@ const Sidebar = ({ open, setOpen }) => {
               initial={{ opacity: 0, height: 0 }}
               animate={{ opacity: 1, height: "auto" }}
               exit={{ opacity: 0, height: 0 }}
-              transition={{ duration: 0.25, ease: "easeInOut" }}
+              transition={{ duration: 0.25 }}
             >
               {[
                 ["Streams", "/admin/academics/streams"],
@@ -76,33 +132,48 @@ const Sidebar = ({ open, setOpen }) => {
                 ["Timetable", "/admin/academics/timetable"],
                 ["Batches", "/admin/academics/batches"],
               ].map(([label, path]) => (
-                <motion.div key={path} whileHover={{ x: 6 }}>
-                  <NavLink
-                    to={path}
-                    className="sidebar-sublink"
-                    onClick={handleCloseOnMobile}
-                  >
-                    {label}
-                  </NavLink>
-                </motion.div>
+                <NavLink
+                  key={path}
+                  to={path}
+                  className="sidebar-sublink"
+                  onClick={handleCloseOnMobile}
+                >
+                  {label}
+                </NavLink>
               ))}
             </motion.div>
           )}
         </AnimatePresence>
 
-        <NavLink to="/admin/attendance" className="sidebar-link" onClick={handleCloseOnMobile}>
+        <NavLink
+          to="/admin/attendance"
+          className="sidebar-link"
+          onClick={handleCloseOnMobile}
+        >
           Attendance
         </NavLink>
 
-        <NavLink to="/admin/exams" className="sidebar-link" onClick={handleCloseOnMobile}>
+        <NavLink
+          to="/admin/exams"
+          className="sidebar-link"
+          onClick={handleCloseOnMobile}
+        >
           Exams
         </NavLink>
 
-        <NavLink to="/admin/fees" className="sidebar-link" onClick={handleCloseOnMobile}>
+        <NavLink
+          to="/admin/fees"
+          className="sidebar-link"
+          onClick={handleCloseOnMobile}
+        >
           Fees
         </NavLink>
 
-        <NavLink to="/admin/settings" className="sidebar-link" onClick={handleCloseOnMobile}>
+        <NavLink
+          to="/admin/settings"
+          className="sidebar-link"
+          onClick={handleCloseOnMobile}
+        >
           Settings
         </NavLink>
       </nav>

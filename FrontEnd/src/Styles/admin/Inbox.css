@@ -1,0 +1,114 @@
+.inbox-page {
+  padding: 28px;
+  color: #fff;
+}
+
+.inbox-header h1 {
+  font-size: 26px;
+}
+
+.inbox-header p {
+  color: #9ca3af;
+  margin-top: 4px;
+}
+
+/* FILTERS */
+.inbox-filters {
+  display: flex;
+  gap: 12px;
+  margin: 20px 0;
+}
+
+.inbox-filters select {
+  background: rgba(255,255,255,0.06);
+  color: #fff;
+  border: 1px solid rgba(255,255,255,0.12);
+  padding: 10px 14px;
+  border-radius: 8px;
+}
+
+/* LIST */
+.inbox-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.inbox-item {
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 12px;
+  padding: 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  cursor: pointer;
+}
+
+.inbox-item h4 {
+  margin: 0;
+  font-size: 15px;
+}
+
+.inbox-item p {
+  margin: 4px 0 0;
+  font-size: 13px;
+  color: #9ca3af;
+}
+
+/* STATUS */
+.status {
+  padding: 6px 10px;
+  font-size: 12px;
+  border-radius: 999px;
+}
+
+.status.pending {
+  background: rgba(239,68,68,0.2);
+  color: #ef4444;
+}
+
+.status.resolved {
+  background: rgba(34,197,94,0.2);
+  color: #22c55e;
+}
+
+/* ===== SIDEBAR INBOX BADGE ===== */
+
+.inbox-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.inbox-badge {
+  background: #ef4444;
+  color: #fff;
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  margin-left: auto;
+}
+
+/* ================= LOADER ================= */
+.inbox-loader {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 220px;
+}
+
+.spinner {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: 4px solid rgba(59, 130, 246, 0.25);
+  border-top-color: #3b82f6;
+  animation: spin 0.9s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

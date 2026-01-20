@@ -1,0 +1,153 @@
+import Inquiry from "../models/Inquiry.js";
+
+/* ================= CREATE INQUIRY ================= */
+export const createInquiry = async (req, res) => {
+  try {
+    const { name, email, message } = req.body;
+
+    if (!name || !email || !message) {
+      return res.json({
+        success: false,
+        message: "All fields are required",
+      });
+    }
+
+    const inquiry = await Inquiry.create({
+      name,
+      email,
+      message,
+    });
+
+    res.json({
+      success: true,
+      message: "Inquiry submitted successfully",
+      inquiry,
+    });
+  } catch (err) {
+    res.json({
+      success: false,
+      message: err.message,
+    });
+  }
+};
+
+/* ================= GET ALL INQUIRIES ================= */
+export const getAllInquiries = async (req, res) => {
+  try {
+    const inquiries = await Inquiry.find().sort({ createdAt: -1 });
+
+    res.json({
+      success: true,
+      inquiries,
+    });
+  } catch (err) {
+    res.json({
+      success: false,
+      message: err.message,
+    });
+  }
+};
+
+
+
+/* ================= GET BY ID ================= */
+export const getInquiryById = async (req, res) => {
+  try {
+    const inquiry = await Inquiry.findById(req.params.id);
+
+    if (!inquiry) {
+      return res.status(404).json({
+        success: false,
+        message: "Inquiry not found",
+      });
+    }
+
+    res.json({
+      success: true,
+      inquiry,
+    });
+  } catch (err) {
+    res.status(500).json({
+      success: false,
+      message: "Failed to fetch inquiry",
+    });
+  }
+};
+
+
+/* ================= PENDING COUNT ================= */
+export const getPendingInquiryCount = async (req, res) => {
+
+  await console.log("bhjbjkdnkj")
+
+  try {
+
+    console.log*("kjnsackjn")
+    const count = await Inquiry.countDocuments({
+      status: "pending",
+    });
+
+    console.log(count)
+
+
+
+    res.json({
+      success: true,
+      count,
+    });
+  } catch (err) {
+    res.json({
+      success: false,
+      message: err.message,
+    });
+  }
+};
+
+/* ================= RESOLVE INQUIRY ================= */
+export const resolveInquiry = async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    const inquiry = await Inquiry.findById(id);
+
+    if (!inquiry) {
+      return res.json({
+        success: false,
+        message: "Inquiry not found",
+      });
+    }
+
+    inquiry.status = "resolved";
+    await inquiry.save();
+
+    res.json({
+      success: true,
+      message: "Inquiry marked as resolved",
+    });
+  } catch (err) {
+    res.json({
+      success: false,
+      message: err.message,
+    });
+  }
+};
+
+/* ================= DELETE INQUIRY ================= */
+export const deleteInquiry = async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    await Inquiry.findByIdAndDelete(id);
+
+    res.json({
+      success: true,
+      message: "Inquiry deleted",
+    });
+  } catch (err) {
+    res.json({
+      success: false,
+      message: err.message,
+    });
+  }
+};
+
