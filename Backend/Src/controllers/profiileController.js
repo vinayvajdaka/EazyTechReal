@@ -6,6 +6,7 @@ import User from "../models/user.js";
  */
 export const getMyProfile = async (req, res) => {
   try {
+    
     const user = await User.findById(req.user.id)
       .select("-password -resetToken -resetTokenExpiry");
 

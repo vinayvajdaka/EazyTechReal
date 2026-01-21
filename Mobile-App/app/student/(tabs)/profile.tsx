@@ -6,31 +6,55 @@ import {
   Pressable,
   Alert,
   Image,
-  BackHandler,
 } from "react-native";
-import { useState } from "react";
+import { useState, useCallback } from "react";
 import API from "../../../services/API";
 import { Ionicons } from "@expo/vector-icons";
-import { router } from "expo-router";
+import { router, useFocusEffect } from "expo-router";
 import * as SecureStore from "expo-secure-store";
-import { useCallback } from "react";
-import { useFocusEffect } from "expo-router";
 import { BACKEND_URL } from "@/app/config/env";
 
 export default function StudentProfile() {
   const [profile, setProfile] = useState<any>(null);
+  const [standardName, setStandardName] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
 
+  /* 🔄 LOAD PROFILE ON SCREEN FOCUS */
   useFocusEffect(
-  useCallback(() => {
-    fetchProfile();
-  }, [])
-);
+    useCallback(() => {
+      fetchProfile();
+    }, [])
+  );
 
+  /* ================= FETCH PROFILE + STANDARD ================= */
   const fetchProfile = async () => {
     try {
+      setLoading(true);
+
+      //  Fetch logged-in user
       const res = await API.get("/user/me");
-      setProfile(res.data.user);
+      const user = res.data.user;
+      setProfile(user);
+
+      // Fetch standard name if exists
+      if (user.standard_id) {
+        try {
+          const stdRes = await API.get(
+            `/standrad/${user.standard_id}`
+          );
+          
+          if (stdRes.data?.success) {
+            setStandardName(stdRes.data.data.name);
+          } else {
+            setStandardName(null);
+          }
+        } catch (err) {
+          console.log("Standard fetch error:", err);
+          setStandardName(null);
+        }
+      } else {
+        setStandardName(null);
+      }
     } catch (err) {
       console.log("Profile error:", err);
     } finally {
@@ -38,6 +62,7 @@ export default function StudentProfile() {
     }
   };
 
+  /* ================= LOGOUT ================= */
   const handleLogout = () => {
     Alert.alert("Logout", "Are you sure you want to logout?", [
       { text: "Cancel", style: "cancel" },
@@ -53,6 +78,7 @@ export default function StudentProfile() {
     ]);
   };
 
+  /* ================= LOADING ================= */
   if (loading || !profile) {
     return (
       <View style={styles.center}>
@@ -61,9 +87,10 @@ export default function StudentProfile() {
     );
   }
 
+  /* ================= UI ================= */
   return (
     <View style={styles.container}>
-      {/* HEADER */}
+      {/* ================= HEADER ================= */}
       <View style={styles.header}>
         {profile.avatar ? (
           <Image
@@ -92,12 +119,16 @@ export default function StudentProfile() {
         <Text style={styles.username}>@{profile.username}</Text>
       </View>
 
-      {/* INFO */}
+      {/* ================= INFO ================= */}
       <InfoRow label="Email" value={profile.email ?? "Not added"} />
       <InfoRow label="Phone" value={profile.phone ?? "Not added"} />
+      <InfoRow
+        label="Standard"
+        value={standardName ? `🎓 ${standardName}` : "Not assigned"}
+      />
       <InfoRow label="Points" value={String(profile.points ?? 0)} />
 
-      {/* LOGOUT */}
+      {/* ================= LOGOUT ================= */}
       <Pressable style={styles.logoutBtn} onPress={handleLogout}>
         <Ionicons name="log-out-outline" size={20} color="#ef4444" />
         <Text style={styles.logoutText}>Logout</Text>
@@ -106,6 +137,7 @@ export default function StudentProfile() {
   );
 }
 
+/* ================= INFO ROW ================= */
 function InfoRow({ label, value }: any) {
   return (
     <View style={styles.row}>
@@ -115,6 +147,7 @@ function InfoRow({ label, value }: any) {
   );
 }
 
+/* ================= STYLES ================= */
 const styles = StyleSheet.create({
   center: {
     flex: 1,
@@ -128,7 +161,7 @@ const styles = StyleSheet.create({
     padding: 20,
   },
   header: {
-    marginTop:60,
+    marginTop: 60,
     alignItems: "center",
     marginBottom: 30,
   },

@@ -174,11 +174,13 @@ export const deleteTimetable = async (req, res) => {
 export const getBatchTimetable = async (req, res) => {
   try {
     const { batch_id } = req.params;
+const timetable = await Timetable.findOne({ batch_id })
+  .populate("days.lectures.subject_id", "name")
+  .populate("days.lectures.teacher_id", "first_name last_name")
+  .populate("batch_id", "name")
+  .populate("standard_id", "name");
 
-    const timetable = await Timetable.findOne({ batch_id })
-      .populate("days.lectures.subject_id", "name")
-      .populate("batch_id", "name")
-      .populate("standard_id", "name");
+
 
     if (!timetable) {
       return res.status(404).json({

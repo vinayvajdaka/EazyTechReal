@@ -9,7 +9,7 @@ router.post("/users/create", authMiddleware, roleGuard("admin"), createUser);
 
 
 // GET ALL USERS
-router.get("/users", authMiddleware, roleGuard("admin"), getAllUsers);
+router.get("/users", authMiddleware, roleGuard("admin","student"), getAllUsers);
 
 // GET SINGLE USER
 router.get("/users/:id", authMiddleware, roleGuard("admin"), getUserById);

@@ -22,6 +22,7 @@ export default function ParentProfile() {
   const fetchProfile = async () => {
     try {
       const res = await API.get("/user/me");
+      console.log(res)
       setProfile(res.data.user);
     } catch (err) {
       console.log("Parent profile error:", err);
@@ -62,7 +63,9 @@ export default function ParentProfile() {
     );
   }
 
+  
   return (
+   
     <View style={styles.container}>
       {/* HEADER */}
       <View style={styles.header}>
@@ -262,3 +265,6 @@ const styles = StyleSheet.create({
     fontWeight: "500",
   },
 });
+
+
+
