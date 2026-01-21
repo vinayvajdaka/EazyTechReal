@@ -5,7 +5,7 @@
   /* ================= CREATE TIMETABLE ================= */
   export const createTimetable = async (req, res) => {
     try {
-      const { batch_id, standard_id, days } = req.body;
+      const { batch_id, standard_id, days,teacher_id } = req.body;
 
       if (!batch_id || !standard_id || !days) {
         return res.status(400).json({
@@ -36,6 +36,8 @@
         days,
       });
 
+      console.log("days :",days.lectures)
+      console.log("timetable:",timetable)
       return res.status(201).json({
         success: true,
         message: "Timetable created successfully",
@@ -54,6 +56,8 @@
     try {
       const { id } = req.params;
       const { days } = req.body;
+
+      console.log(days)
 
       const timetable = await Timetable.findById(id);
       if (!timetable) {

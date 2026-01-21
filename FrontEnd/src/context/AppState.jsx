@@ -603,6 +603,7 @@ const AppState = ({ children }) => {
 
   // CREATE TIMETABLE
   const createTimetable = async (payload) => {
+    console.log(payload)
     try {
       const res = await api.post("/timetables", payload, {
         headers: { Authorization: `Bearer ${token}` },
