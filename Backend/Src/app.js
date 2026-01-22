@@ -12,6 +12,7 @@ import  userProfileRoutes from "./routes/userProfileRoutes.js"
 import timetableRoutes from './routes/timetableRoutes.js'
 import inquiryRoutes from "./routes/inquiryRoutes.js"
 import teacherRoutes from "./routes/teacherRoutes.js";
+import notesRoutes from "./routes/notesRoutes.js"
 
 import path from "path"
 
@@ -53,6 +54,8 @@ app.use("/api/timetables", timetableRoutes);
 app.use("/api/inquiries", inquiryRoutes);
 
 app.use("/api/teacher", teacherRoutes);
+
+app.use("/api/notes", notesRoutes);
 
 
 
