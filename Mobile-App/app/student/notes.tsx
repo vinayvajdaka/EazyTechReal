@@ -6,10 +6,12 @@ import {
   ActivityIndicator,
   Pressable,
   Alert,
+  Platform,
 } from "react-native";
 import { useEffect, useState } from "react";
 import { Ionicons } from "@expo/vector-icons";
 import * as FileSystem from "expo-file-system/legacy";
+import * as Sharing from "expo-sharing";
 import API from "../../services/API";
 import { BACKEND_URL } from "../config/env";
 
@@ -20,28 +22,21 @@ type NoteFile = {
 };
 
 export default function StudentNotes() {
-  console.log("🟢 StudentNotes mounted");
-
   const [loading, setLoading] = useState(true);
   const [notes, setNotes] = useState<any[]>([]);
 
   /* ================= LOAD NOTES ================= */
   const loadNotes = async () => {
-    console.log("📘 loadNotes START");
     try {
       setLoading(true);
       const res = await API.get("/notes/student");
-      console.log("📦 Notes response:", res.data);
-
       if (res.data?.success) {
         setNotes(res.data.notes || []);
-        console.log("✅ Notes count:", res.data.notes.length);
       }
-    } catch (err: any) {
-      console.log("❌ loadNotes ERROR:", err?.message);
+    } catch {
+      Alert.alert("Error", "Failed to load notes");
     } finally {
       setLoading(false);
-      console.log("📘 loadNotes END");
     }
   };
 
@@ -50,31 +45,57 @@ export default function StudentNotes() {
   }, []);
 
   /* ================= DOWNLOAD ================= */
-const downloadFile = async (fileUrl: string) => {
+ const downloadFile = async (fileUrl: string) => {
   try {
-    console.log("📥 DOWNLOAD START");
-
-    if (!fileUrl) return;
+    if (!fileUrl) {
+      Alert.alert("Invalid file");
+      return;
+    }
 
     const fullUrl = `${BACKEND_URL}${fileUrl}`;
-    const fileName = fileUrl.split("/").pop();
-    const localPath = FileSystem.documentDirectory + fileName;
+    const fileName = fileUrl.split("/").pop()!;
+    const localUri = FileSystem.documentDirectory + fileName;
 
-    console.log("🌐 Full URL:", fullUrl);
-    console.log("📂 Local Path:", localPath);
+    // 1️⃣ DOWNLOAD (legacy API)
+    const { uri } = await FileSystem.downloadAsync(fullUrl, localUri);
 
-    const result = await FileSystem.downloadAsync(fullUrl, localPath);
+    // 2️⃣ ANDROID → SAVE TO DOWNLOADS
+    if (Platform.OS === "android") {
+      const permission =
+        await FileSystem.StorageAccessFramework.requestDirectoryPermissionsAsync();
 
-    console.log("✅ Downloaded:", result.uri);
+      if (!permission.granted) {
+        Alert.alert("Permission denied");
+        return;
+      }
 
-    Alert.alert(
-      "Download complete",
-      `File saved successfully:\n${fileName}`
-    );
+      const destUri =
+        await FileSystem.StorageAccessFramework.createFileAsync(
+          permission.directoryUri,
+          fileName,
+          "application/octet-stream"
+        );
 
-    console.log("📥 DOWNLOAD END");
+      const data = await FileSystem.readAsStringAsync(uri, {
+        encoding: FileSystem.EncodingType.Base64,
+      });
+
+      await FileSystem.writeAsStringAsync(destUri, data, {
+        encoding: FileSystem.EncodingType.Base64,
+      });
+
+      Alert.alert("Downloaded", "Saved to Downloads");
+      return;
+    }
+
+    // 3️⃣ IOS → FILES APP
+    if (await Sharing.isAvailableAsync()) {
+      await Sharing.shareAsync(uri);
+    } else {
+      Alert.alert("Downloaded", "Saved locally");
+    }
   } catch (err: any) {
-    console.log("❌ DOWNLOAD ERROR:", err.message);
+    console.log("DOWNLOAD ERROR:", err);
     Alert.alert("Download failed", err.message);
   }
 };
@@ -163,6 +184,7 @@ const styles = StyleSheet.create({
   muted: {
     color: "#6b7280",
     fontSize: 14,
+    marginTop: 20,
     textAlign: "center",
   },
   noteCard: {
