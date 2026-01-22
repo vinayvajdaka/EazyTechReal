@@ -12,7 +12,7 @@ router.post("/users/create", authMiddleware, roleGuard("admin"), createUser);
 router.get("/users", authMiddleware, roleGuard("admin","student"), getAllUsers);
 
 // GET SINGLE USER
-router.get("/users/:id", authMiddleware, roleGuard("admin"), getUserById);
+router.get("/users/:id", authMiddleware, roleGuard("admin","parent"), getUserById);
 
 // UPDATE USER
 router.put("/users/:id", authMiddleware, roleGuard("admin","student","teacher","parent"), updateUser);

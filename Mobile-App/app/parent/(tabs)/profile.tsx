@@ -6,6 +6,7 @@ import {
   Pressable,
   Alert,
   Image,
+  ScrollView,
 } from "react-native";
 import { useState, useCallback } from "react";
 import { Ionicons } from "@expo/vector-icons";
@@ -16,22 +17,64 @@ import { BACKEND_URL } from "../../config/env";
 
 export default function ParentProfile() {
   const [profile, setProfile] = useState<any>(null);
+  const [children, setChildren] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
 
-  /* ---------------- FETCH PROFILE ---------------- */
+  /* ================= FETCH PROFILE ================= */
   const fetchProfile = async () => {
     try {
+      console.log("🟡 ParentProfile → fetching /user/me");
+
       const res = await API.get("/user/me");
-      console.log(res)
-      setProfile(res.data.user);
+      const parent = res.data.user;
+
+      console.log("🧑 Parent object:", parent);
+      setProfile(parent);
+
+      if (!Array.isArray(parent.children) || parent.children.length === 0) {
+        setChildren([]);
+        return;
+      }
+
+      const fetchedChildren: any[] = [];
+
+      for (let i = 0; i < parent.children.length; i++) {
+        const childId = parent.children[i];
+
+        try {
+          const childRes = await API.get(`/admin/users/${childId}`);
+          const child = childRes.data?.user;
+          if (!child) continue;
+
+          let standardName = "Not assigned";
+
+          if (child.standard_id) {
+            try {
+              const stdRes = await API.get(`/standrad/${child.standard_id}`);
+              if (stdRes.data?.data?.name) {
+                standardName = stdRes.data.data.name;
+              }
+            } catch {}
+          }
+
+          fetchedChildren.push({
+            ...child,
+            standard_name: standardName,
+          });
+        } catch (err) {
+          console.log("❌ Failed child fetch", err);
+        }
+      }
+
+      setChildren(fetchedChildren);
     } catch (err) {
-      console.log("Parent profile error:", err);
+      console.log("❌ ParentProfile error:", err);
     } finally {
       setLoading(false);
     }
   };
 
-  /* ---------------- REFRESH ON FOCUS ---------------- */
+  /* ================= REFRESH ON FOCUS ================= */
   useFocusEffect(
     useCallback(() => {
       setLoading(true);
@@ -39,7 +82,7 @@ export default function ParentProfile() {
     }, [])
   );
 
-  /* ---------------- LOGOUT ---------------- */
+  /* ================= LOGOUT ================= */
   const handleLogout = () => {
     Alert.alert("Logout", "Are you sure you want to logout?", [
       { text: "Cancel", style: "cancel" },
@@ -63,18 +106,17 @@ export default function ParentProfile() {
     );
   }
 
-  
   return (
-   
-    <View style={styles.container}>
-      {/* HEADER */}
+    <ScrollView
+      style={styles.container}
+      contentContainerStyle={{ paddingBottom: 120 }} // 🔥 FIX
+    >
+      {/* ================= HEADER ================= */}
       <View style={styles.header}>
         <View style={styles.avatar}>
           {profile.avatar ? (
             <Image
-              source={{
-                uri: `${BACKEND_URL}${profile.avatar}?t=${Date.now()}`,
-              }}
+              source={{ uri: `${BACKEND_URL}${profile.avatar}?t=${Date.now()}` }}
               style={styles.avatar}
             />
           ) : (
@@ -82,7 +124,6 @@ export default function ParentProfile() {
           )}
         </View>
 
-        {/* EDIT */}
         <Pressable
           style={styles.editBtn}
           onPress={() =>
@@ -106,31 +147,50 @@ export default function ParentProfile() {
         </View>
       </View>
 
-      {/* CHILD INFO */}
+      {/* ================= PARENT DETAILS ================= */}
+      <View style={styles.section}>
+        <Text style={styles.sectionTitle}>Parent Details</Text>
+
+        <InfoRow icon="mail-outline" label="Email" value={profile.email || "Not provided"} />
+        <InfoRow icon="call-outline" label="Phone" value={profile.phone || "Not provided"} />
+      </View>
+
+      {/* ================= CHILDREN ================= */}
       <View style={styles.section}>
         <Text style={styles.sectionTitle}>Children</Text>
 
-        <InfoRow
-          icon="people-outline"
-          label="Total Children"
-          value={String(profile.children?.length ?? 0)}
-        />
+        {children.length === 0 ? (
+          <Text style={styles.note}>No children linked</Text>
+        ) : (
+          children.map((child) => (
+            <View key={child._id} style={styles.childCard}>
+              <Ionicons name="person-circle-outline" size={36} color="#a5b4fc" />
 
-        <Text style={styles.note}>
-          Child switching & analytics coming soon
-        </Text>
+              <View style={{ marginLeft: 12 }}>
+                <Text style={styles.childName}>
+                  {child.first_name} {child.last_name}
+                </Text>
+                <Text style={styles.childSub}>Username: {child.username}</Text>
+                <Text style={styles.childSub}>Standard: {child.standard_name}</Text>
+                <Text style={styles.childSub}>Status: {child.status}</Text>
+              </View>
+            </View>
+          ))
+        )}
       </View>
 
-      {/* LOGOUT */}
-      <Pressable style={styles.logoutBtn} onPress={handleLogout}>
-        <Ionicons name="log-out-outline" size={20} color="#ef4444" />
-        <Text style={styles.logoutText}>Logout</Text>
-      </Pressable>
-    </View>
+      {/* ================= LOGOUT ================= */}
+      <View style={{ paddingBottom: 40 }}>
+        <Pressable style={styles.logoutBtn} onPress={handleLogout}>
+          <Ionicons name="log-out-outline" size={20} color="#ef4444" />
+          <Text style={styles.logoutText}>Logout</Text>
+        </Pressable>
+      </View>
+    </ScrollView>
   );
 }
 
-/* ---------- SMALL COMPONENTS ---------- */
+/* ================= SMALL COMPONENTS ================= */
 
 function InfoRow({ icon, label, value }: any) {
   return (
@@ -154,117 +214,40 @@ function Badge({ text, active }: any) {
   );
 }
 
-/* ---------- STYLES ---------- */
+/* ================= STYLES ================= */
 
 const styles = StyleSheet.create({
-  center: {
-    flex: 1,
-    backgroundColor: "#000",
-    justifyContent: "center",
-    alignItems: "center",
-  },
-  container: {
-    flex: 1,
-    backgroundColor: "#000",
-    padding: 20,
-  },
-  header: {
-    marginTop: 60,
-    alignItems: "center",
-    marginBottom: 30,
-  },
+  center: { flex: 1, backgroundColor: "#000", justifyContent: "center", alignItems: "center" },
+  container: { flex: 1, backgroundColor: "#000", padding: 20 },
+  header: { marginTop: 60, alignItems: "center", marginBottom: 30 },
   avatar: {
-    width: 80,
-    height: 80,
-    borderRadius: 40,
-    backgroundColor: "#020617",
-    justifyContent: "center",
-    alignItems: "center",
-    marginBottom: 10,
+    width: 80, height: 80, borderRadius: 40,
+    backgroundColor: "#020617", justifyContent: "center", alignItems: "center"
   },
-  editBtn: {
-    position: "absolute",
-    top: 10,
-    right: 10,
+  editBtn: { position: "absolute", top: 10, right: 10 },
+  name: { color: "#fff", fontSize: 20, fontWeight: "600" },
+  username: { color: "#9ca3af", fontSize: 13 },
+  badges: { flexDirection: "row", gap: 8, marginTop: 8 },
+  badge: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: 12, backgroundColor: "#111827" },
+  badgeText: { fontSize: 11, color: "#6366f1" },
+  section: { marginBottom: 30 },
+  sectionTitle: { color: "#fff", fontSize: 16, fontWeight: "600", marginBottom: 12 },
+  row: { flexDirection: "row", alignItems: "center", marginBottom: 14 },
+  rowText: { marginLeft: 12 },
+  label: { color: "#9ca3af", fontSize: 12 },
+  value: { color: "#fff", fontSize: 14 },
+  childCard: {
+    flexDirection: "row", alignItems: "center",
+    backgroundColor: "#020617", padding: 14, borderRadius: 12,
+    borderWidth: 1, borderColor: "#1f2933", marginBottom: 10,
   },
-  name: {
-    color: "#fff",
-    fontSize: 20,
-    fontWeight: "600",
-  },
-  username: {
-    color: "#9ca3af",
-    fontSize: 13,
-    marginTop: 2,
-  },
-  badges: {
-    flexDirection: "row",
-    gap: 8,
-    marginTop: 8,
-  },
-  badge: {
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: 12,
-    backgroundColor: "#111827",
-  },
-  badgeText: {
-    fontSize: 11,
-    color: "#6366f1",
-    fontWeight: "500",
-  },
-  section: {
-    marginBottom: 30,
-  },
-  sectionTitle: {
-    color: "#fff",
-    fontSize: 16,
-    fontWeight: "600",
-    marginBottom: 12,
-  },
-  note: {
-    color: "#6b7280",
-    fontSize: 12,
-    marginTop: 8,
-  },
-  row: {
-    flexDirection: "row",
-    alignItems: "center",
-    marginBottom: 14,
-    borderBottomWidth: 1,
-    borderBottomColor: "#111",
-    paddingBottom: 8,
-  },
-  rowText: {
-    marginLeft: 12,
-  },
-  label: {
-    color: "#9ca3af",
-    fontSize: 12,
-  },
-  value: {
-    color: "#fff",
-    fontSize: 14,
-    marginTop: 2,
-  },
+  childName: { color: "#fff", fontSize: 15, fontWeight: "500" },
+  childSub: { color: "#9ca3af", fontSize: 12 },
+  note: { color: "#6b7280", fontSize: 12 },
   logoutBtn: {
-    marginTop: 30,
-    flexDirection: "row",
-    justifyContent: "center",
-    alignItems: "center",
-    gap: 8,
-    paddingVertical: 14,
-    borderRadius: 10,
-    backgroundColor: "#020617",
-    borderWidth: 1,
-    borderColor: "#1f2933",
+    flexDirection: "row", justifyContent: "center", alignItems: "center",
+    gap: 8, paddingVertical: 14, borderRadius: 10,
+    backgroundColor: "#020617", borderWidth: 1, borderColor: "#1f2933",
   },
-  logoutText: {
-    color: "#ef4444",
-    fontSize: 15,
-    fontWeight: "500",
-  },
+  logoutText: { color: "#ef4444", fontSize: 15, fontWeight: "500" },
 });
-
-
-
