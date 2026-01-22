@@ -10,6 +10,7 @@
   import { useFocusEffect } from "expo-router";
   import { Ionicons } from "@expo/vector-icons";
   import API from "../../../services/API";
+  import { router } from "expo-router";
 
   /* ================= DAY LABELS ================= */
   const dayLabels: any = {
@@ -116,7 +117,7 @@
             label="Timetable"
             onPress={() => setShowTimetable((p) => !p)}
           />
-          <AcademicCard icon="book-outline" label="Notes" disabled />
+          <AcademicCard icon="book-outline" label="Notes" onPress={()=>{router.push("/student/notes")}}/>
           <AcademicCard icon="clipboard-outline" label="Assignments" disabled />
           <AcademicCard icon="bar-chart-outline" label="Exams" disabled />
         </View>
