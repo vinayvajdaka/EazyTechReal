@@ -73,6 +73,20 @@ export default function TeacherTabsLayout() {
           ),
         }}
       />
+      {/* NOTES */}
+<Tabs.Screen
+  name="notes"
+  options={{
+    title: "Notes",
+    tabBarIcon: ({ color, focused }) => (
+      <Ionicons
+        name={focused ? "document-text" : "document-text-outline"}
+        size={22}
+        color={color}
+      />
+    ),
+  }}
+/>
     </Tabs>
   );
 }

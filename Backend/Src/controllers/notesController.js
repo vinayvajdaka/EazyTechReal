@@ -3,18 +3,16 @@ import path from "path";
 import Note from "../models/notes.js";
 
 /**
- * TEACHER: Upload Notes
+ * TEACHER: Upload Note
  * POST /notes
  */
 export const uploadNotes = async (req, res) => {
   try {
     console.log("📥 uploadNotes START");
+    console.log("📂 Multer files:", req.files);
 
     const teacherId = req.user.id;
     const { title, description, standard_id, subject_id } = req.body;
-
-    console.log("👨‍🏫 Teacher:", teacherId);
-    console.log("📚 Payload:", req.body);
 
     if (!title || !standard_id || !subject_id) {
       return res.status(400).json({
@@ -31,15 +29,15 @@ export const uploadNotes = async (req, res) => {
     }
 
     const files = req.files.map((file) => ({
-      filename: file.filename,
-      path: `/uploads/notes/${file.filename}`,
-      mimetype: file.mimetype,
-      size: file.size,
+      file_url: `/uploads/notes/${file.filename}`,
+      file_type: file.mimetype.startsWith("image/")
+        ? "image"
+        : "pdf",
     }));
 
-    console.log("📎 Files:", files);
+    console.log("📎 Parsed files:", files);
 
-    const note = await Notes.create({
+    const note = await Note.create({
       title,
       description,
       standard_id,
@@ -50,14 +48,14 @@ export const uploadNotes = async (req, res) => {
 
     console.log("✅ Note created:", note._id);
 
-    return res.json({
+    res.json({
       success: true,
-      message: "Notes uploaded successfully",
+      message: "Note uploaded successfully",
       note,
     });
   } catch (error) {
     console.error("❌ uploadNotes ERROR:", error);
-    return res.status(500).json({
+    res.status(500).json({
       success: false,
       message: error.message,
     });
@@ -65,7 +63,7 @@ export const uploadNotes = async (req, res) => {
 };
 
 /**
- * TEACHER: Get Own Notes
+ * TEACHER: Get Own Note
  * GET /notes/teacher
  */
 export const getTeacherNotes = async (req, res) => {
@@ -74,12 +72,12 @@ export const getTeacherNotes = async (req, res) => {
 
     const teacherId = req.user.id;
 
-    const notes = await Notes.find({ teacher_id: teacherId })
+    const notes = await Note.find({ teacher_id: teacherId })
       .populate("standard_id", "name")
       .populate("subject_id", "name")
       .sort({ createdAt: -1 });
 
-    console.log("📦 Notes count:", notes.length);
+    console.log("📦 Note count:", notes.length);
 
     return res.json({
       success: true,
@@ -96,7 +94,7 @@ export const getTeacherNotes = async (req, res) => {
 
 
 /**
- * STUDENT: View Notes
+ * STUDENT: View Note
  * GET /notes/student
  */
 export const getStudentNotes = async (req, res) => {
@@ -112,7 +110,7 @@ export const getStudentNotes = async (req, res) => {
       });
     }
 
-    const notes = await Notes.find({
+    const notes = await Note.find({
       standard_id: student.standard_id,
     })
       .populate("teacher_id", "first_name last_name")
@@ -135,7 +133,7 @@ export const getStudentNotes = async (req, res) => {
 };
 
 /**
- * PARENT: View Child Notes
+ * PARENT: View Child Note
  * GET /notes/parent/:childId
  */
 export const getParentChildNotes = async (req, res) => {
@@ -161,7 +159,7 @@ export const getParentChildNotes = async (req, res) => {
       });
     }
 
-    const notes = await Notes.find({
+    const notes = await Note.find({
       standard_id: child.standard_id,
     })
       .populate("teacher_id", "first_name last_name")
@@ -184,14 +182,14 @@ export const getParentChildNotes = async (req, res) => {
 };
 
 /**
- * ADMIN: View All Notes
+ * ADMIN: View All Note
  * GET /notes/admin
  */
 export const getAllNotesAdmin = async (req, res) => {
   try {
     console.log("🛠 Admin getAllNotes");
 
-    const notes = await Notes.find()
+    const notes = await Note.find()
       .populate("teacher_id", "first_name last_name")
       .populate("standard_id", "name")
       .populate("subject_id", "name")
@@ -221,7 +219,7 @@ export const deleteNote = async (req, res) => {
     const { id } = req.params;
     const user = req.user;
 
-    const note = await Notes.findById(id);
+    const note = await Note.findById(id);
     if (!note) {
       return res.status(404).json({
         success: false,
@@ -277,10 +275,10 @@ export const updateNote = async (req, res) => {
       });
     }
 
-    /* 🔐 AUTH CHECK */
+    /* 🔐 AUTH CHECK (FIXED) */
     if (
       role !== "admin" &&
-      note.uploaded_by.toString() !== userId
+      note.teacher_id.toString() !== userId
     ) {
       return res.status(403).json({
         success: false,
@@ -301,17 +299,20 @@ export const updateNote = async (req, res) => {
       console.log("📂 Replacing old files");
 
       // delete old files
-      for (const filePath of note.files) {
-        const fullPath = path.join(process.cwd(), filePath);
+      for (const f of note.files) {
+        const fullPath = path.join(process.cwd(), f.file_url);
         if (fs.existsSync(fullPath)) {
           fs.unlinkSync(fullPath);
         }
       }
 
-      // add new files
-      note.files = req.files.map(
-        (f) => `/uploads/notes/${f.filename}`
-      );
+      // add new files (MATCH SCHEMA)
+      note.files = req.files.map((file) => ({
+        file_url: `/uploads/notes/${file.filename}`,
+        file_type: file.mimetype.startsWith("image/")
+          ? "image"
+          : "pdf",
+      }));
     }
 
     await note.save();

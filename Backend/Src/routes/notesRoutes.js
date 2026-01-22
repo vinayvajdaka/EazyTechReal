@@ -4,7 +4,8 @@ import {
   updateNote,
   deleteNote,
   getStudentNotes,
- getAllNotesAdmin
+ getAllNotesAdmin,
+ getTeacherNotes
 } from "../controllers/notesController.js";
 
 import { authMiddleware, roleGuard } from "../middlewares/authMiddleware.js";
@@ -17,8 +18,15 @@ router.post(
   "/",
   authMiddleware,
   roleGuard("teacher"),
-  uploadNotesFiles.array("files", 5),
+  uploadNotesFiles,
   uploadNotes
+);
+
+router.get(
+  "/teacher",
+  authMiddleware,
+  roleGuard("teacher"),
+  getTeacherNotes
 );
 
 /* ================= UPDATE NOTE ================= */
@@ -26,7 +34,7 @@ router.put(
   "/:id",
   authMiddleware,
   roleGuard("teacher", "admin"),
-  uploadNotesFiles.array("files", 5),
+  uploadNotesFiles,
   updateNote
 );
 
@@ -34,7 +42,7 @@ router.put(
 router.delete(
   "/:id",
   authMiddleware,
-  roleGuard("admin"),
+  roleGuard("admin","teacher"),
   deleteNote
 );
 

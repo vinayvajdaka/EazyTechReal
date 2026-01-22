@@ -51,5 +51,5 @@ export const uploadNotesFiles = multer({
       ? cb(null, true)
       : cb(new Error("Only images & PDF allowed"));
   },
-  limits: { fileSize: 10 * 1024 * 1024 }, // 10MB
-});
+  limits: { fileSize: 10 * 1024 * 1024 },
+}).array("files", 5);
