@@ -131,6 +131,7 @@ const Sidebar = ({ open, setOpen }) => {
                 ["Subjects", "/admin/academics/subjects"],
                 ["Timetable", "/admin/academics/timetable"],
                 ["Batches", "/admin/academics/batches"],
+                ["notes","/admin/academics/notes"]
               ].map(([label, path]) => (
                 <NavLink
                   key={path}

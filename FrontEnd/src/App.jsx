@@ -35,6 +35,7 @@ import Inbox from "./pages/admin/Inbox";
 import InboxDetails from "./pages/admin/InboxDetails";
 import BatchStudents from "./pages/admin/BtachStudent";
 import AssignStudents from "./pages/admin/AssignStudents"
+import AdminNotes from "./pages/admin/AdminNotes";
 
 const App = () => {
   const location = useLocation();
@@ -145,6 +146,10 @@ const App = () => {
 <Route
   path="/admin/academics/timetable/create"
   element={<CreateTimetable />}
+/>
+<Route
+  path="/admin/academics/notes"
+  element={<AdminNotes />}
 />
 
 <Route path="/admin/profile" element={<AdminProfile />} />

@@ -966,6 +966,48 @@ const removeStudentFromBatch = async (studentId) => {
 };
 
 
+/* ================= ADMIN NOTES ================= */
+const getAllNotesAdmin = async () => {
+  try {
+    const res = await api.get("/notes", {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+
+    return {
+      success: true,
+      notes: res.data.notes,
+    };
+  } catch (err) {
+    return {
+      success: false,
+      message:
+        err.response?.data?.message ||
+        "Failed to load notes",
+    };
+  }
+};
+
+const deleteNoteAdmin = async (noteId) => {
+  try {
+    const res = await api.delete(`/notes/${noteId}`, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+
+    return {
+      success: true,
+      message: res.data.message,
+    };
+  } catch (err) {
+    return {
+      success: false,
+      message:
+        err.response?.data?.message ||
+        "Failed to delete note",
+    };
+  }
+};
+
+
 
   return (
     <AppContext.Provider
@@ -1029,6 +1071,10 @@ const removeStudentFromBatch = async (studentId) => {
         getInquiryById,
         getInboxPendingCount,
         pendingInboxCount,
+
+        //Notes
+        getAllNotesAdmin,
+        deleteNoteAdmin,
       }}
     >
       {children}
