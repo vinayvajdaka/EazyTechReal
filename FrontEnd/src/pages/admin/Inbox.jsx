@@ -9,12 +9,12 @@ const Inbox = () => {
 
   const {
     getAllInquiries,
-    getAllForgotRequests,
     getAllReports,
   } = useContext(AppContext);
 
-  const [type, setType] = useState("all");
-  const [status, setStatus] = useState("pending");
+  /* FILTER STATES */
+  const [type, setType] = useState("all"); // all | inquiry | report
+  const [status, setStatus] = useState("pending"); // pending | in_progress | resolved | all
 
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -29,8 +29,10 @@ const Inbox = () => {
     let data = [];
 
     try {
+      /* ================= INQUIRIES ================= */
       if (type === "all" || type === "inquiry") {
         const res = await getAllInquiries();
+
         if (res?.success && res.inquiries?.length) {
           data.push(
             ...res.inquiries.map((i) => ({
@@ -41,12 +43,23 @@ const Inbox = () => {
         }
       }
 
-      // keep these commented until backend ready
-      // if (type === "all" || type === "forgot") {}
-      // if (type === "all" || type === "report") {}
+      /* ================= REPORTS ================= */
+      if (type === "all" || type === "report") {
+        const res = await getAllReports();
+
+        if (res?.success && res.reports?.length) {
+          data.push(
+            ...res.reports.map((r) => ({
+              ...r,
+              __type: "report",
+            }))
+          );
+        }
+      }
 
       setItems(data);
     } catch (err) {
+      console.error("Inbox fetch error:", err);
       setItems([]);
     } finally {
       setLoading(false);
@@ -56,16 +69,19 @@ const Inbox = () => {
   /* ================= STATUS FILTER ================= */
   const filteredItems = useMemo(() => {
     if (!items.length) return [];
+
     if (status === "all") return items;
+
     return items.filter((item) => item.status === status);
   }, [items, status]);
 
   /* ================= UI ================= */
   return (
     <div className="inbox-page">
+      {/* HEADER */}
       <div className="inbox-header">
         <h1>Inbox</h1>
-        <p>All inquiries, password requests & reports</p>
+        <p>All inquiries & reports</p>
       </div>
 
       {/* FILTERS */}
@@ -73,12 +89,12 @@ const Inbox = () => {
         <select value={type} onChange={(e) => setType(e.target.value)}>
           <option value="all">All Types</option>
           <option value="inquiry">Inquiry</option>
-          <option value="forgot">Forgot Password</option>
           <option value="report">Report</option>
         </select>
 
         <select value={status} onChange={(e) => setStatus(e.target.value)}>
           <option value="pending">Pending</option>
+          <option value="in_progress">In Progress</option>
           <option value="resolved">Resolved</option>
           <option value="all">All Status</option>
         </select>
@@ -97,15 +113,25 @@ const Inbox = () => {
               className="inbox-item clickable"
               whileHover={{ scale: 1.02 }}
               onClick={() =>
-                navigate(`/admin/inbox/${item._id}`)
+                navigate(`/admin/inbox/${item.__type}/${item._id}`)
               }
             >
               <div className="inbox-text">
                 <h4>
                   {item.__type.toUpperCase()} •{" "}
-                  {item.email || item.username || "User"}
+                  {item.__type === "report"
+                    ? `${item.sender_id?.first_name || ""} ${
+                        item.sender_id?.last_name || ""
+                      } (${item.sender_role})`
+                    : item.email || item.username || "User"}
                 </h4>
-                <p>{item.message || item.reason || "-"}</p>
+
+                <p>
+                  {item.title ||
+                    item.message ||
+                    item.reason ||
+                    "-"}
+                </p>
               </div>
 
               <span className={`status ${item.status}`}>

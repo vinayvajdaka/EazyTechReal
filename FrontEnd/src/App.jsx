@@ -36,6 +36,7 @@ import InboxDetails from "./pages/admin/InboxDetails";
 import BatchStudents from "./pages/admin/BtachStudent";
 import AssignStudents from "./pages/admin/AssignStudents"
 import AdminNotes from "./pages/admin/AdminNotes";
+import ReportDetails from "./pages/admin/ReportDetails"
 
 const App = () => {
   const location = useLocation();
@@ -155,7 +156,9 @@ const App = () => {
 <Route path="/admin/profile" element={<AdminProfile />} />
 <Route path="/admin/profile/edit" element={<EditAdminProfile />} />
 <Route path="/admin/inbox" element={<Inbox />} />
-<Route path="/admin/inbox/:id" element={<InboxDetails />} />
+<Route path="/admin/inbox/inquiry/:id" element={<InboxDetails />} />
+<Route path="/admin/inbox/report/:id" element={<ReportDetails />} />
+
 
 
 

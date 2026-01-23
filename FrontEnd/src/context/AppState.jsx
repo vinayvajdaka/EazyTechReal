@@ -1007,6 +1007,49 @@ const deleteNoteAdmin = async (noteId) => {
   }
 };
 
+/* ================= REPORTS ================= */
+
+const getAllReports = async () => {
+  try {
+    const res = await api.get("/reports" ,{
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    return res.data;
+  } catch (err) {
+    return {
+      success: false,
+      message: err.response?.data?.message || "Failed to fetch reports",
+    };
+  }
+};
+
+const updateReport = async (id, payload) => {
+  try {
+    const res = await api.put(`/reports/${id}`, payload ,{
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    return res.data;
+  } catch (err) {
+    return {
+      success: false,
+      message: err.response?.data?.message || "Failed to update report",
+    };
+  }
+};
+
+const deleteReport = async (id) => {
+  try {
+    const res = await api.delete(`/reports/${id}` ,{
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    return res.data;
+  } catch (err) {
+    return {
+      success: false,
+      message: err.response?.data?.message || "Failed to delete report",
+    };
+  }
+};
 
 
   return (
@@ -1075,6 +1118,11 @@ const deleteNoteAdmin = async (noteId) => {
         //Notes
         getAllNotesAdmin,
         deleteNoteAdmin,
+
+        //Reports
+        getAllReports,
+        updateReport,
+        deleteReport
       }}
     >
       {children}

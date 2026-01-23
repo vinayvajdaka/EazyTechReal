@@ -104,28 +104,33 @@ export const getPendingInquiryCount = async (req, res) => {
 };
 
 /* ================= RESOLVE INQUIRY ================= */
-export const resolveInquiry = async (req, res) => {
+export const toggleInquiryStatus = async (req, res) => {
   try {
     const { id } = req.params;
 
     const inquiry = await Inquiry.findById(id);
 
     if (!inquiry) {
-      return res.json({
+      return res.status(404).json({
         success: false,
         message: "Inquiry not found",
       });
     }
 
-    inquiry.status = "resolved";
+    // 🔁 TOGGLE STATUS
+    inquiry.status =
+      inquiry.status === "pending" ? "resolved" : "pending";
+
     await inquiry.save();
 
     res.json({
       success: true,
-      message: "Inquiry marked as resolved",
+      message: `Inquiry marked as ${inquiry.status}`,
+      status: inquiry.status,
     });
   } catch (err) {
-    res.json({
+    console.error("❌ toggleInquiryStatus ERROR:", err);
+    res.status(500).json({
       success: false,
       message: err.message,
     });

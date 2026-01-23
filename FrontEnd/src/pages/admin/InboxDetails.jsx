@@ -28,7 +28,6 @@ const InboxDetails = () => {
     const res = await getInquiryById(id);
     if (!res?.success) {
       toast.error(res?.message || "Failed to load");
-      navigate("/admin/inbox");
       return;
     }
 
@@ -46,6 +45,7 @@ const InboxDetails = () => {
     if (res?.success) {
       toast.success(`Marked as ${nextStatus}`);
       setItem({ ...item, status: nextStatus });
+      navigate("/admin/inbox")
     } else {
       toast.error(res?.message || "Failed");
     }

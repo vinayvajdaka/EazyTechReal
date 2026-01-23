@@ -3,7 +3,7 @@ import express from "express";
 import{
   createInquiry,
   getAllInquiries,
-  resolveInquiry,
+  toggleInquiryStatus,
   deleteInquiry,
   getPendingInquiryCount,
   getInquiryById,
@@ -18,7 +18,7 @@ router.post("/", createInquiry);
 router.get("/:id", getInquiryById);
 router.get("/", getAllInquiries);
 router.get("/ic", getPendingInquiryCount);
-router.put("/:id/resolve", resolveInquiry);
+router.put("/:id/resolve", toggleInquiryStatus  );
 router.delete("/:id", deleteInquiry);
 
 export default router;
