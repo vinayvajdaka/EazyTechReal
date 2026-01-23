@@ -13,6 +13,7 @@ const ReportDetails = () => {
     getAllReports,
     updateReport,
     deleteReport,
+    getInboxPendingCount,
   } = useContext(AppContext);
 
   const [report, setReport] = useState(null);
@@ -60,6 +61,7 @@ const ReportDetails = () => {
     if (res?.success) {
       toast.success("Report updated");
       loadReport();
+      getInboxPendingCount()
       navigate("/admin/inbox")
     } else {
       toast.error(res.message);

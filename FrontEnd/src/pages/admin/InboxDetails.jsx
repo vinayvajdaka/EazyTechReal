@@ -13,6 +13,7 @@ const InboxDetails = () => {
     getInquiryById,
     updateInquiryStatus,
     deleteInquiry,
+    getInboxPendingCount,
   } = useContext(AppContext);
 
   const [item, setItem] = useState(null);
@@ -45,6 +46,7 @@ const InboxDetails = () => {
     if (res?.success) {
       toast.success(`Marked as ${nextStatus}`);
       setItem({ ...item, status: nextStatus });
+      getInboxPendingCount()
       navigate("/admin/inbox")
     } else {
       toast.error(res?.message || "Failed");

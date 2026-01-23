@@ -850,19 +850,18 @@ const deleteInquiry = async (id) => {
 
 //Get Pending Inquiry Count
 const [pendingInboxCount, setPendingInboxCount] = useState(0);
-
 const getInboxPendingCount = async () => {
   try {
-    const res = await api.get("/inquiries/count", {
-      headers: { Authorization: `Bearer ${token}` }
+    const res = await api.get("/inbox/pending-count", {
+      headers: { Authorization: `Bearer ${token}` },
     });
 
-    console.log("resone :",res)
-    if (res.data.success) {
+    if (res.data?.success) {
+      console.log(res.data)
       setPendingInboxCount(res.data.count);
     }
   } catch (err) {
-    console.error("Failed to fetch inbox count");
+    console.log("Inbox count error", err);
   }
 };
 

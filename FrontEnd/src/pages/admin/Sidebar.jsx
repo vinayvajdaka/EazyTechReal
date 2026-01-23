@@ -24,6 +24,8 @@ const Sidebar = ({ open, setOpen }) => {
     getInboxPendingCount,
   } = useContext(AppContext);
 
+  console.log(pendingInboxCount)
+
   const [academicsOpen, setAcademicsOpen] = useState(
     location.pathname.startsWith("/admin/academics")
   );
@@ -81,7 +83,7 @@ const Sidebar = ({ open, setOpen }) => {
           className="sidebar-link inbox-link"
           onClick={handleCloseOnMobile}
         >
-          <span className="inbox-label">
+          <span className="inbox-left">
             <FiInbox className="inbox-icon" />
             Inbox
           </span>

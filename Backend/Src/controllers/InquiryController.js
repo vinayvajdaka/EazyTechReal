@@ -1,4 +1,5 @@
 import Inquiry from "../models/Inquiry.js";
+import Report from "../models/report.js";
 
 /* ================= CREATE INQUIRY ================= */
 export const createInquiry = async (req, res) => {
@@ -76,27 +77,32 @@ export const getInquiryById = async (req, res) => {
 
 
 /* ================= PENDING COUNT ================= */
-export const getPendingInquiryCount = async (req, res) => {
 
-  await console.log("bhjbjkdnkj")
 
+export const getInboxPendingCount = async (req, res) => {
   try {
-
-    console.log*("kjnsackjn")
-    const count = await Inquiry.countDocuments({
-      status: "pending",
+    console.log("reached")
+    const inquiryCount = await Inquiry.countDocuments({
+      status: { $ne: "resolved" },
     });
 
-    console.log(count)
+    const reportCount = await Report.countDocuments({
+      status: { $in: ["pending", "in_progress"] },
+    });
 
-
+    const total = inquiryCount + reportCount;
 
     res.json({
       success: true,
-      count,
+      count: total,
+      breakdown: {
+        inquiries: inquiryCount,
+        reports: reportCount,
+      },
     });
   } catch (err) {
-    res.json({
+    console.error("❌ Inbox count error:", err);
+    res.status(500).json({
       success: false,
       message: err.message,
     });

@@ -132,3 +132,50 @@
   
   color: #fff;
 }
+
+/* INBOX LINK */
+.inbox-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+/* LEFT PART */
+.inbox-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* ICON */
+.inbox-icon {
+  font-size: 18px;
+}
+
+/* BADGE */
+.inbox-badge {
+  min-width: 22px;
+  height: 22px;
+  padding: 0 7px; 
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background: linear-gradient(135deg, #ef4444, #dc2626);
+  color: #fff;
+
+  font-size: 12px;
+  font-weight: 600;
+
+  border-radius: 999px;
+  box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.25);
+
+  transition: transform 0.2s ease;
+}
+
+/* HOVER FEEL */
+.sidebar-link:hover .inbox-badge {
+  transform: scale(1.05);
+}
