@@ -3,7 +3,8 @@ import {
   createReport,
   getAllReportsAdmin,
   updateReportStatus,
-  deleteReportAdmin
+  deleteReportAdmin,
+  getMyReports
 } from "../controllers/reportController.js";
 import { authMiddleware, roleGuard } from "../middlewares/authMiddleware.js";
 
@@ -37,6 +38,13 @@ router.delete(
   authMiddleware,
   roleGuard("admin"),
   deleteReportAdmin
+);
+
+router.get(
+  "/my",
+  authMiddleware,
+  roleGuard("student", "parent", "teacher"),
+  getMyReports
 );
 
 export default router;

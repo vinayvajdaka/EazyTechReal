@@ -136,6 +136,14 @@ export default function StudentProfile() {
   <Text style={styles.reportText}>Report an Issue</Text>
 </Pressable>
 
+<Pressable
+  style={styles.myReportsBtn}
+  onPress={() => router.push("/common/MyReports")}
+>
+  <Ionicons name="chatbox-ellipses-outline" size={20} color="#60a5fa" />
+  <Text style={styles.myReportsText}>My Reports</Text>
+</Pressable>
+
       {/* ================= LOGOUT ================= */}
       <Pressable style={styles.logoutBtn} onPress={handleLogout}>
         <Ionicons name="log-out-outline" size={20} color="#ef4444" />
@@ -157,6 +165,22 @@ function InfoRow({ label, value }: any) {
 
 /* ================= STYLES ================= */
 const styles = StyleSheet.create({
+   myReportsBtn: {
+  marginTop: 12,
+  padding: 14,
+  borderRadius: 10,
+  backgroundColor: "#020617",
+  flexDirection: "row",
+  justifyContent: "center",
+  gap: 8,
+  borderWidth: 1,
+  borderColor: "#1f2933",
+},
+myReportsText: {
+  color: "#60a5fa",
+  fontSize: 15,
+  fontWeight: "500",
+},
   center: {
     flex: 1,
     backgroundColor: "#000",

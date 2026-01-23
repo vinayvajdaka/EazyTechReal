@@ -115,3 +115,22 @@ export const deleteReportAdmin = async (req, res) => {
     });
   }
 };
+
+/* ================= USER: GET OWN REPORTS ================= */
+export const getMyReports = async (req, res) => {
+  try {
+    const reports = await Report.find({
+      sender_id: req.user.id,
+    }).sort({ createdAt: -1 });
+
+    res.json({
+      success: true,
+      reports,
+    });
+  } catch (err) {
+    res.status(500).json({
+      success: false,
+      message: err.message,
+    });
+  }
+};
