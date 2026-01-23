@@ -121,7 +121,7 @@ export default function StudentHome() {
       {/* 🔗 VIEW FULL TIMETABLE */}
       <Pressable
         style={styles.linkBtn}
-        onPress={() => router.push("/student/academics")}
+        onPress={() => router.push("/student/timetable")}
       >
         <Text style={styles.linkText}>View full timetable →</Text>
       </Pressable>

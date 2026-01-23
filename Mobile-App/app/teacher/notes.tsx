@@ -11,7 +11,8 @@ import {
 import { useEffect, useState } from "react";
 import { Ionicons } from "@expo/vector-icons";
 import * as DocumentPicker from "expo-document-picker";
-import API from "../../../services/API";
+import API from "../../services/API";
+import { router } from "expo-router";
 
 /* ================= TYPES ================= */
 type PickedFile = {
@@ -204,7 +205,12 @@ export default function TeacherNotes() {
   /* ================= UI ================= */
   return (
     <ScrollView style={styles.container}>
-      <Text style={styles.header}>Notes</Text>
+      <View style={styles.headerRow}>
+  <Pressable onPress={() => router.back()}>
+    <Ionicons name="arrow-back" size={24} color="#fff" />
+  </Pressable>
+  <Text style={styles.header}>Notes</Text>
+</View>
 
       <Pressable
         style={styles.addBtn}
@@ -341,10 +347,18 @@ export default function TeacherNotes() {
 
 /* ================= STYLES ================= */
 const styles = StyleSheet.create({
+  headerRow: {
+  flexDirection: "row",
+  alignItems: "center",
+  gap: 12,
+  marginTop: 50,
+
+},
   container: { flex: 1, backgroundColor: "#000", padding: 16 },
-  header: { color: "#fff", fontSize: 22, fontWeight: "700", marginBottom: 16,marginTop:70 },
+  header: { color: "#fff", fontSize: 22, fontWeight: "700", marginBottom: 16,marginTop:10 },
 
   addBtn: {
+    
     flexDirection: "row",
     gap: 6,
     backgroundColor: "#312e81",

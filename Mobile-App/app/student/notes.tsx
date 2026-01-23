@@ -14,7 +14,7 @@ import * as FileSystem from "expo-file-system/legacy";
 import * as Sharing from "expo-sharing";
 import API from "../../services/API";
 import { BACKEND_URL } from "../config/env";
-
+import { router } from "expo-router";
 /* ================= TYPES ================= */
 type NoteFile = {
   file_url: string;
@@ -111,7 +111,12 @@ export default function StudentNotes() {
 
   return (
     <ScrollView style={styles.container}>
-      <Text style={styles.header}>Notes</Text>
+      <View style={styles.headerRow}>
+  <Pressable onPress={() => router.back()}>
+    <Ionicons name="arrow-back" size={24} color="#fff" />
+  </Pressable>
+  <Text style={styles.header}>Notes</Text>
+</View>
 
       {notes.length === 0 ? (
         <Text style={styles.muted}>No notes available</Text>
@@ -164,6 +169,13 @@ export default function StudentNotes() {
 
 /* ================= STYLES ================= */
 const styles = StyleSheet.create({
+  headerRow: {
+  flexDirection: "row",
+  alignItems: "center",
+  gap: 12,
+  marginTop: 50,
+  marginBottom: 16,
+},
   center: {
     flex: 1,
     backgroundColor: "#000",
@@ -180,6 +192,7 @@ const styles = StyleSheet.create({
     fontSize: 22,
     fontWeight: "700",
     marginBottom: 16,
+    marginTop:10
   },
   muted: {
     color: "#6b7280",
