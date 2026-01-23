@@ -179,6 +179,14 @@ export default function ParentProfile() {
         )}
       </View>
 
+      <Pressable
+  style={styles.reportBtn}
+  onPress={() => router.push("/common/report")}
+>
+  <Ionicons name="alert-circle-outline" size={20} color="#facc15" />
+  <Text style={styles.reportText}>Report an Issue</Text>
+</Pressable>
+
       {/* ================= LOGOUT ================= */}
       <View style={{ paddingBottom: 40 }}>
         <Pressable style={styles.logoutBtn} onPress={handleLogout}>
@@ -217,6 +225,23 @@ function Badge({ text, active }: any) {
 /* ================= STYLES ================= */
 
 const styles = StyleSheet.create({
+  reportBtn: {
+  marginTop: 20,
+  marginBottom:20,
+  padding: 14,
+  borderRadius: 10,
+  backgroundColor: "#020617",
+  flexDirection: "row",
+  justifyContent: "center",
+  gap: 8,
+  borderWidth: 1,
+  borderColor: "#facc15",
+},
+reportText: {
+  color: "#facc15",
+  fontSize: 15,
+  fontWeight: "500",
+},
   center: { flex: 1, backgroundColor: "#000", justifyContent: "center", alignItems: "center" },
   container: { flex: 1, backgroundColor: "#000", padding: 20 },
   header: { marginTop: 60, alignItems: "center", marginBottom: 30 },

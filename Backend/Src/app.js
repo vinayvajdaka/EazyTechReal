@@ -58,7 +58,7 @@ app.use("/api/teacher", teacherRoutes);
 
 app.use("/api/notes", notesRoutes);
 
-app.use("/api/report", reportRoutes);
+app.use("/api/reports", reportRoutes);
 
 
 
