@@ -31,8 +31,6 @@ export default function ParentHome() {
     try {
       setLoading(true);
 
-      console.log("🟡 ParentHome → fetching parent");
-
       const parentRes = await API.get("/user/me");
       const parent = parentRes.data.user;
 
@@ -42,13 +40,9 @@ export default function ParentHome() {
       }
 
       const todayKey = DAY_KEYS[new Date().getDay()];
-      console.log("📆 Today:", todayKey);
-
       let collected: any[] = [];
 
       for (const childId of parent.children) {
-        console.log("👶 Fetching child:", childId);
-
         const childRes = await API.get(`/admin/users/${childId}`);
         const child = childRes.data.user;
 
@@ -84,7 +78,6 @@ export default function ParentHome() {
         });
       }
 
-      console.log("✅ Today lectures:", collected);
       setTodayLectures(collected);
     } catch (err) {
       console.log("❌ ParentHome error:", err);
@@ -104,21 +97,30 @@ export default function ParentHome() {
 
   return (
     <ScrollView style={styles.container}>
-      {/* ================= WELCOME ================= */}
-      <Text style={styles.welcome}>Welcome 👪</Text>
-      <Text style={styles.welcomeSub}>
-        Here’s what your child has today
-      </Text>
+      {/* ================= HEADER ================= */}
+      <View style={styles.header}>
+        <Text style={styles.welcome}>Welcome 👪</Text>
+        <Text style={styles.welcomeSub}>
+          Track your child’s day at a glance
+        </Text>
+      </View>
 
-      {/* ================= TODAY HEADER ================= */}
-      <Text style={styles.title}>Today’s Classes 📚</Text>
-      <Text style={styles.sub}>
-        {dayLabels[DAY_KEYS[new Date().getDay()]]}
-      </Text>
+      {/* ================= TODAY ================= */}
+      <View style={styles.sectionHeader}>
+        <Text style={styles.sectionTitle}>Today’s Classes</Text>
+        <Text style={styles.sectionSub}>
+          {dayLabels[DAY_KEYS[new Date().getDay()]]}
+        </Text>
+      </View>
 
       {/* ================= CONTENT ================= */}
       {todayLectures.length === 0 ? (
-        <Text style={styles.empty}>No classes today 🎉</Text>
+        <View style={styles.emptyCard}>
+          <Text style={styles.emptyTitle}>No classes today 🎉</Text>
+          <Text style={styles.emptySub}>
+            Your child has a free day. Enjoy!
+          </Text>
+        </View>
       ) : (
         todayLectures.map((lec, idx) => (
           <View key={idx} style={styles.card}>
@@ -141,7 +143,6 @@ export default function ParentHome() {
 }
 
 /* ================= STYLES ================= */
-
 const styles = StyleSheet.create({
   center: {
     flex: 1,
@@ -149,48 +150,72 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
   },
+
   container: {
     flex: 1,
     backgroundColor: "#000",
     padding: 20,
   },
 
-  welcome: {
+  header: {
     marginTop: 60,
+    marginBottom: 24,
+  },
+
+  welcome: {
     color: "#fff",
-    fontSize: 24,
+    fontSize: 26,
     fontWeight: "700",
   },
 
   welcomeSub: {
     color: "#9ca3af",
     fontSize: 14,
-    marginTop: 4,
-    marginBottom: 24,
+    marginTop: 6,
   },
 
-  title: {
+  sectionHeader: {
+    marginBottom: 16,
+  },
+
+  sectionTitle: {
     color: "#fff",
     fontSize: 20,
     fontWeight: "600",
   },
 
-  sub: {
+  sectionSub: {
     color: "#9ca3af",
     fontSize: 13,
-    marginBottom: 20,
+    marginTop: 4,
   },
 
-  empty: {
-    color: "#6b7280",
-    fontSize: 14,
+  emptyCard: {
+    backgroundColor: "#020617",
+    borderRadius: 16,
+    padding: 24,
+    alignItems: "center",
+    borderWidth: 1,
+    borderColor: "#111",
     marginTop: 20,
+  },
+
+  emptyTitle: {
+    color: "#fff",
+    fontSize: 16,
+    fontWeight: "600",
+  },
+
+  emptySub: {
+    color: "#6b7280",
+    fontSize: 13,
+    marginTop: 6,
     textAlign: "center",
   },
 
   card: {
     backgroundColor: "#020617",
-    borderRadius: 14,
+    borderRadius: 16,
     padding: 16,
     marginBottom: 14,
     borderWidth: 1,
