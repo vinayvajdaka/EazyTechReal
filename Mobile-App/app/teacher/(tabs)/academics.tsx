@@ -23,7 +23,7 @@ export default function TeacherAcademics() {
   const loadAcademics = async () => {
     try {
       setLoading(true);
-      await API.get("/user/me"); // just to validate session
+      await API.get("/user/me");
     } catch (err) {
       console.log("Academics error:", err);
     } finally {
@@ -45,7 +45,7 @@ export default function TeacherAcademics() {
       <View style={styles.headerCard}>
         <Text style={styles.batchName}>Teacher Academics</Text>
         <Text style={styles.subText}>
-          Manage timetable and notes
+          Manage timetable, notes & quizzes
         </Text>
       </View>
 
@@ -61,6 +61,12 @@ export default function TeacherAcademics() {
           icon="book-outline"
           label="Notes"
           onPress={() => router.push("/teacher/notes")}
+        />
+
+        <AcademicCard
+          icon="clipboard-outline"
+          label="Quiz"
+          onPress={() => router.push("/teacher/quiz")}
         />
       </View>
     </ScrollView>
@@ -94,6 +100,8 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     backgroundColor: "#020617",
     marginBottom: 20,
+    borderWidth: 1,
+    borderColor: "#111",
   },
   batchName: {
     color: "#fff",
@@ -107,6 +115,7 @@ const styles = StyleSheet.create({
   },
   grid: {
     flexDirection: "row",
+    flexWrap: "wrap",
     gap: 12,
   },
   academicCard: {
@@ -122,5 +131,6 @@ const styles = StyleSheet.create({
     color: "#fff",
     marginTop: 8,
     fontSize: 14,
+    fontWeight: "500",
   },
 });
