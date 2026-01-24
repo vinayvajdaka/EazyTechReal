@@ -64,7 +64,7 @@ app.use("/api/reports", reportRoutes);
 
 app.use("/api/inbox", inboxRoutes);
 
-app.use("/api/forgotPassword", forgotPasswordRoutes);
+app.use("/api/forgot-password", forgotPasswordRoutes);
 
 
 

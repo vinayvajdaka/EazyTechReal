@@ -1,5 +1,6 @@
 import Inquiry from "../models/Inquiry.js"
 import Report from "../models/report.js"
+import forgotPasswordRequest from "../models/forgotPasswordRequest.js";
 
 export const getInboxPendingCount = async (req, res) => {
   try {
@@ -13,9 +14,13 @@ export const getInboxPendingCount = async (req, res) => {
       status: { $in: ["pending", "in_progress"] },
     });
 
+     const forgotCount = await forgotPasswordRequest.countDocuments({
+      status: "pending",
+    });
+
     res.json({
       success: true,
-      count: inquiryCount + reportCount,
+      count: inquiryCount + reportCount + forgotCount
     });
   } catch (err) {
     console.error("❌ Inbox count error:", err);

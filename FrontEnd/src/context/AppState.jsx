@@ -603,7 +603,7 @@ const AppState = ({ children }) => {
 
   // CREATE TIMETABLE
   const createTimetable = async (payload) => {
-    console.log(payload)
+    console.log(payload);
     try {
       const res = await api.post("/timetables", payload, {
         headers: { Authorization: `Bearer ${token}` },
@@ -721,335 +721,366 @@ const AppState = ({ children }) => {
   // InQuiry
 
   //Create Inquiry
- const createInquiry = async (formData) => {
-  try {
-    const res = await api.post("/inquiries", formData);
+  const createInquiry = async (formData) => {
+    try {
+      const res = await api.post("/inquiries", formData);
 
-    if (!res.data.success) {
-      return { success: false, message: res.data.message };
-    }
-
-    return {
-      success: true,
-      inquiry: res.data.inquiry,
-    };
-  } catch (err) {
-    return {
-      success: false,
-      message: err.response?.data?.message || "Failed to send inquiry",
-    };
-  }
-};
-
-
-/* ================= GET INQUIRY BY ID ================= */
-const getInquiryById = async (id) => {
-  try {
-    const res = await api.get(`/inquiries/${id}`, {
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
-    });
-
-    if (!res.data.success) {
-      return { success: false, message: res.data.message };
-    }
-
-    return {
-      success: true,
-      inquiry: res.data.inquiry,
-    };
-  } catch (err) {
-    return {
-      success: false,
-      message: err.response?.data?.message || "Failed to load inquiry",
-    };
-  }
-};
-
-  //Get All Inquiry
- const getAllInquiries = async () => {
-  try {
-    const res = await api.get("/inquiries", {
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
-    });
-
-    if (!res.data.success) {
-      return { success: false, message: res.data.message };
-    }
-
-    return {
-      success: true,
-      inquiries: res.data.inquiries,
-    };
-  } catch (err) {
-    return {
-      success: false,
-      message: err.response?.data?.message || "Failed to load inquiries",
-    };
-  }
-};
-
-
-
-  //Update Inquiry
- const updateInquiryStatus = async (id, status) => {
-  try {
-    const res = await api.put(
-      `/inquiries/${id}/resolve`,
-      { status },
-      {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
+      if (!res.data.success) {
+        return { success: false, message: res.data.message };
       }
-    );
 
-    if (!res.data.success) {
-      return { success: false, message: res.data.message };
-    }
-
-    return {
-      success: true,
-      inquiry: res.data.inquiry,
-    };
-  } catch (err) {
-    return {
-      success: false,
-      message: err.response?.data?.message || "Failed to update status",
-    };
-  }
-};
-
-//Delete Inquiry
-const deleteInquiry = async (id) => {
-  try {
-    const res = await api.delete(`/inquiries/${id}`, {
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
-    });
-
-    if (!res.data.success) {
-      return { success: false, message: res.data.message };
-    }
-
-    return {
-      success: true,
-      message: res.data.message,
-    };
-  } catch (err) {
-    return {
-      success: false,
-      message: err.response?.data?.message || "Failed to delete inquiry",
-    };
-  }
-};
-
-//Get Pending Inquiry Count
-const [pendingInboxCount, setPendingInboxCount] = useState(0);
-const getInboxPendingCount = async () => {
-  try {
-    const res = await api.get("/inbox/pending-count", {
-      headers: { Authorization: `Bearer ${token}` },
-    });
-
-    if (res.data?.success) {
-      console.log(res.data)
-      setPendingInboxCount(res.data.count);
-    }
-  } catch (err) {
-    console.log("Inbox count error", err);
-  }
-};
-
-//Get Batch  By Id
-
-const getBatchById = async (id) => {
-  try {
-    const res = await api.get(`/batch/${id}`, {
-      headers: { Authorization: `Bearer ${token}` },
-    });
-
-    if (!res.data.success) {
-      return { success: false, message: res.data.message };
-    }
-
-    return { success: true, batch: res.data.batch };
-  } catch (err) {
-    return {
-      success: false,
-      message: err.response?.data?.message || "Failed to load batch",
-    };
-  }
-};
-
-
-//Get Studennt Of Batch
-const getStudentsOfBatch = async (batchId) => {
-  try {
-    const res = await api.get(`/batch/${batchId}/students`, {
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
-    });
-
-    if (!res.data.success) {
-      return { success: false, message: res.data.message };
-    }
-
-    return {
-      success: true,
-      students: res.data.students,
-    };
-  } catch (err) {
-    return {
-      success: false,
-      message: err.response?.data?.message || "Failed to load students",
-    };
-  }
-};
-
-const assignStudentsToBatch = async (batchId, studentIds) => {
-  try {
-    const res = await api.put(
-      `/batch/assign-students/${batchId}`,
-      { student_ids: studentIds },
-      { headers: { Authorization: `Bearer ${token}` } }
-    );
-
-    return res.data.success
-      ? { success: true, ...res.data }
-      : { success: false, message: res.data.message };
-  } catch (err) {
-    return {
-      success: false,
-      message: err.response?.data?.message || "Assign failed",
-    };
-  }
-};
-
-const removeStudentFromBatch = async (studentId) => {
-  try {
-    const res = await api.put(
-      `/batch/remove-from-batch/${studentId}`,
-      {},
-      {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      }
-    );
-
-    if (!res.data.success) {
+      return {
+        success: true,
+        inquiry: res.data.inquiry,
+      };
+    } catch (err) {
       return {
         success: false,
-        message: res.data.message,
+        message: err.response?.data?.message || "Failed to send inquiry",
       };
     }
+  };
 
-    return {
-      success: true,
-      message: res.data.message,
-    };
-  } catch (err) {
-    return {
-      success: false,
-      message:
-        err.response?.data?.message ||
-        "Failed to remove student from batch",
-    };
-  }
-};
+  /* ================= GET INQUIRY BY ID ================= */
+  const getInquiryById = async (id) => {
+    try {
+      const res = await api.get(`/inquiries/${id}`, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
 
+      if (!res.data.success) {
+        return { success: false, message: res.data.message };
+      }
 
-/* ================= ADMIN NOTES ================= */
-const getAllNotesAdmin = async () => {
+      return {
+        success: true,
+        inquiry: res.data.inquiry,
+      };
+    } catch (err) {
+      return {
+        success: false,
+        message: err.response?.data?.message || "Failed to load inquiry",
+      };
+    }
+  };
+
+  //Get All Inquiry
+  const getAllInquiries = async () => {
+    try {
+      const res = await api.get("/inquiries", {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      if (!res.data.success) {
+        return { success: false, message: res.data.message };
+      }
+
+      return {
+        success: true,
+        inquiries: res.data.inquiries,
+      };
+    } catch (err) {
+      return {
+        success: false,
+        message: err.response?.data?.message || "Failed to load inquiries",
+      };
+    }
+  };
+
+  //Update Inquiry
+  const updateInquiryStatus = async (id, status) => {
+    try {
+      const res = await api.put(
+        `/inquiries/${id}/resolve`,
+        { status },
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        },
+      );
+
+      if (!res.data.success) {
+        return { success: false, message: res.data.message };
+      }
+
+      return {
+        success: true,
+        inquiry: res.data.inquiry,
+      };
+    } catch (err) {
+      return {
+        success: false,
+        message: err.response?.data?.message || "Failed to update status",
+      };
+    }
+  };
+
+  //Delete Inquiry
+  const deleteInquiry = async (id) => {
+    try {
+      const res = await api.delete(`/inquiries/${id}`, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      if (!res.data.success) {
+        return { success: false, message: res.data.message };
+      }
+
+      return {
+        success: true,
+        message: res.data.message,
+      };
+    } catch (err) {
+      return {
+        success: false,
+        message: err.response?.data?.message || "Failed to delete inquiry",
+      };
+    }
+  };
+
+  //Get Pending Inquiry Count
+  const [pendingInboxCount, setPendingInboxCount] = useState(0);
+  const getInboxPendingCount = async () => {
+    try {
+      const res = await api.get("/inbox/pending-count", {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+
+      if (res.data?.success) {
+        console.log(res.data);
+        setPendingInboxCount(res.data.count);
+      }
+    } catch (err) {
+      console.log("Inbox count error", err);
+    }
+  };
+
+  //Get Batch  By Id
+
+  const getBatchById = async (id) => {
+    try {
+      const res = await api.get(`/batch/${id}`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+
+      if (!res.data.success) {
+        return { success: false, message: res.data.message };
+      }
+
+      return { success: true, batch: res.data.batch };
+    } catch (err) {
+      return {
+        success: false,
+        message: err.response?.data?.message || "Failed to load batch",
+      };
+    }
+  };
+
+  //Get Studennt Of Batch
+  const getStudentsOfBatch = async (batchId) => {
+    try {
+      const res = await api.get(`/batch/${batchId}/students`, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      if (!res.data.success) {
+        return { success: false, message: res.data.message };
+      }
+
+      return {
+        success: true,
+        students: res.data.students,
+      };
+    } catch (err) {
+      return {
+        success: false,
+        message: err.response?.data?.message || "Failed to load students",
+      };
+    }
+  };
+
+  const assignStudentsToBatch = async (batchId, studentIds) => {
+    try {
+      const res = await api.put(
+        `/batch/assign-students/${batchId}`,
+        { student_ids: studentIds },
+        { headers: { Authorization: `Bearer ${token}` } },
+      );
+
+      return res.data.success
+        ? { success: true, ...res.data }
+        : { success: false, message: res.data.message };
+    } catch (err) {
+      return {
+        success: false,
+        message: err.response?.data?.message || "Assign failed",
+      };
+    }
+  };
+
+  const removeStudentFromBatch = async (studentId) => {
+    try {
+      const res = await api.put(
+        `/batch/remove-from-batch/${studentId}`,
+        {},
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        },
+      );
+
+      if (!res.data.success) {
+        return {
+          success: false,
+          message: res.data.message,
+        };
+      }
+
+      return {
+        success: true,
+        message: res.data.message,
+      };
+    } catch (err) {
+      return {
+        success: false,
+        message:
+          err.response?.data?.message || "Failed to remove student from batch",
+      };
+    }
+  };
+
+  /* ================= ADMIN NOTES ================= */
+  const getAllNotesAdmin = async () => {
+    try {
+      const res = await api.get("/notes", {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+
+      return {
+        success: true,
+        notes: res.data.notes,
+      };
+    } catch (err) {
+      return {
+        success: false,
+        message: err.response?.data?.message || "Failed to load notes",
+      };
+    }
+  };
+
+  const deleteNoteAdmin = async (noteId) => {
+    try {
+      const res = await api.delete(`/notes/${noteId}`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+
+      return {
+        success: true,
+        message: res.data.message,
+      };
+    } catch (err) {
+      return {
+        success: false,
+        message: err.response?.data?.message || "Failed to delete note",
+      };
+    }
+  };
+
+  /* ================= REPORTS ================= */
+
+  const getAllReports = async () => {
+    try {
+      const res = await api.get("/reports", {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      return res.data;
+    } catch (err) {
+      return {
+        success: false,
+        message: err.response?.data?.message || "Failed to fetch reports",
+      };
+    }
+  };
+
+  const updateReport = async (id, payload) => {
+    try {
+      const res = await api.put(`/reports/${id}`, payload, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      return res.data;
+    } catch (err) {
+      return {
+        success: false,
+        message: err.response?.data?.message || "Failed to update report",
+      };
+    }
+  };
+
+  const deleteReport = async (id) => {
+    try {
+      const res = await api.delete(`/reports/${id}`, {
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      return res.data;
+    } catch (err) {
+      return {
+        success: false,
+        message: err.response?.data?.message || "Failed to delete report",
+      };
+    }
+  };
+
+ /* ================= FORGOT PASSWORD ================= */
+
+const getAllForgotRequests = async () => {
   try {
-    const res = await api.get("/notes", {
-      headers: { Authorization: `Bearer ${token}` },
-    });
-
-    return {
-      success: true,
-      notes: res.data.notes,
-    };
-  } catch (err) {
-    return {
-      success: false,
-      message:
-        err.response?.data?.message ||
-        "Failed to load notes",
-    };
-  }
-};
-
-const deleteNoteAdmin = async (noteId) => {
-  try {
-    const res = await api.delete(`/notes/${noteId}`, {
-      headers: { Authorization: `Bearer ${token}` },
-    });
-
-    return {
-      success: true,
-      message: res.data.message,
-    };
-  } catch (err) {
-    return {
-      success: false,
-      message:
-        err.response?.data?.message ||
-        "Failed to delete note",
-    };
-  }
-};
-
-/* ================= REPORTS ================= */
-
-const getAllReports = async () => {
-  try {
-    const res = await api.get("/reports" ,{
+    const res = await api.get("/forgot-password", {
       headers: { Authorization: `Bearer ${token}` },
     });
     return res.data;
   } catch (err) {
-    return {
-      success: false,
-      message: err.response?.data?.message || "Failed to fetch reports",
-    };
+    return { success: false, message: "Failed to load requests" };
   }
 };
 
-const updateReport = async (id, payload) => {
+const getForgotRequestById = async (id) => {
   try {
-    const res = await api.put(`/reports/${id}`, payload ,{
+    const res = await api.get(`/forgot-password/${id}`, {
       headers: { Authorization: `Bearer ${token}` },
     });
     return res.data;
   } catch (err) {
-    return {
-      success: false,
-      message: err.response?.data?.message || "Failed to update report",
-    };
+    return { success: false, message: "Failed to load request" };
   }
 };
 
-const deleteReport = async (id) => {
+const resetUserPassword = async (id, newPassword) => {
   try {
-    const res = await api.delete(`/reports/${id}` ,{
-      headers: { Authorization: `Bearer ${token}` },
-    });
+    const res = await api.put(
+      `/forgot-password/${id}`,
+      { newPassword },
+      {
+        headers: { Authorization: `Bearer ${token}` },
+      }
+    );
     return res.data;
   } catch (err) {
     return {
       success: false,
-      message: err.response?.data?.message || "Failed to delete report",
+      message: err.response?.data?.message || "Failed",
     };
   }
 };
-
 
   return (
     <AppContext.Provider
@@ -1121,7 +1152,12 @@ const deleteReport = async (id) => {
         //Reports
         getAllReports,
         updateReport,
-        deleteReport
+        deleteReport,
+
+        //forgotPassword
+        getAllForgotRequests,
+        getForgotRequestById,
+        resetUserPassword,
       }}
     >
       {children}

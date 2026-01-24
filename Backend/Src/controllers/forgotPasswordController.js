@@ -6,21 +6,24 @@ import sendMail from "../utils/sendMail.js";
 /* ================= CREATE REQUEST ================= */
 export const createForgotPasswordRequest = async (req, res) => {
   try {
-    const { email } = req.body;
+    const { username, email } = req.body;
 
-    if (!email)
+    if (!username || !email) {
       return res.status(400).json({
         success: false,
-        message: "Email is required",
+        message: "Username and email are required",
       });
+    }
 
-    const user = await User.findOne({ email });
+    // ✅ identity check by username ONLY
+    const user = await User.findOne({ username });
 
-    if (!user)
+    if (!user) {
       return res.status(404).json({
         success: false,
-        message: "No user found with this email",
+        message: "No user found with this username",
       });
+    }
 
     // prevent duplicate pending request
     const exists = await ForgotPasswordRequest.findOne({
@@ -28,15 +31,18 @@ export const createForgotPasswordRequest = async (req, res) => {
       status: "pending",
     });
 
-    if (exists)
+    console.log("exists :",exists)
+
+    if (exists) {
       return res.json({
-        success: true,
-        message: "Request already sent",
+        success: false,
+        message: "You already have a pending password reset request",
       });
+    }
 
     await ForgotPasswordRequest.create({
       user_id: user._id,
-      email: user.email,
+      email: email.toLowerCase().trim(), // contact email
       role: user.role,
     });
 
@@ -70,6 +76,30 @@ export const getAllForgotRequestsAdmin = async (req, res) => {
   }
 };
 
+/* ================= GET SINGLE REQUEST ================= */
+export const getForgotRequestByIdAdmin = async (req, res) => {
+  try {
+    const request = await ForgotPasswordRequest.findById(req.params.id)
+      .populate("user_id", "first_name last_name username email role");
+
+    if (!request) {
+      return res.status(404).json({
+        success: false,
+        message: "Request not found",
+      });
+    }
+
+    res.json({
+      success: true,
+      request,
+    });
+  } catch (err) {
+    res.status(500).json({
+      success: false,
+      message: err.message,
+    });
+  }
+};
 
 export const resolveForgotPassword = async (req, res) => {
   try {
@@ -99,16 +129,42 @@ export const resolveForgotPassword = async (req, res) => {
 
     // send email
     await sendMail({
-      to: request.email,
-      subject: "Your new password",
-      html: `
-        <p>Hello ${request.user_id.first_name},</p>
-        <p>Your password has been reset by admin.</p>
-        <p><b>New Password:</b> ${newPassword}</p>
-        <p>Please login and change it after login.</p>
-      `,
-    });
+  to: request.email,
+  subject: "Your Password Has Been Reset",
+  html: `
+    <div style="font-family: Arial, Helvetica, sans-serif; line-height: 1.6; color: #111;">
+      <p>Hello ${request.user_id.first_name},</p>
 
+      <p>
+        We’re writing to inform you that your password has been successfully
+        reset by the administrator, as requested.
+      </p>
+
+      <p style="margin: 16px 0;">
+        <strong>New Temporary Password:</strong><br/>
+        <span style="font-size: 16px; background: #f3f4f6; padding: 6px 10px; border-radius: 4px; display: inline-block;">
+          ${newPassword}
+        </span>
+      </p>
+
+      <p>
+        Please use this password to log in to your account.
+        For security reasons, we strongly recommend changing your password
+        immediately after logging in.
+      </p>
+
+      <p>
+        If you did not request this password reset, please contact the
+        administrator immediately.
+      </p>
+
+      <p style="margin-top: 24px;">
+        Regards,<br/>
+        <strong>EazyTech Administration</strong>
+      </p>
+    </div>
+  `,
+});
     request.status = "resolved";
     request.resolved_at = new Date();
     await request.save();

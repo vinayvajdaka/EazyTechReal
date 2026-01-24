@@ -59,6 +59,7 @@ export default function LoginScreen() {
 
 //  Save token
 await SecureStore.setItemAsync("token", token);
+console.log(SecureStore.getItemAsync("token"))
 
 // Save role
 await SecureStore.setItemAsync("role", role);
@@ -147,6 +148,21 @@ if (role === "student") {
   ) : (
     <Text style={styles.buttonText}>Login</Text>
   )}
+</Pressable>
+{/* FORGOT PASSWORD */}
+<Pressable
+  onPress={() => router.push("/forgot-password")}
+  style={{ marginTop: 14 }}
+>
+  <Text
+    style={{
+      color: "#9ca3af",
+      fontSize: 13,
+      textAlign: "center",
+    }}
+  >
+    Forgot password?
+  </Text>
 </Pressable>
 
         </Animated.View>

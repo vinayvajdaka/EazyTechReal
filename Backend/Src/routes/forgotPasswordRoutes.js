@@ -2,6 +2,7 @@ import express from "express";
 import {
   createForgotPasswordRequest,
   getAllForgotRequestsAdmin,
+  getForgotRequestByIdAdmin,
   resolveForgotPassword,
 } from "../controllers/forgotPasswordController.js";
 import { authMiddleware, roleGuard } from "../middlewares/authMiddleware.js";
@@ -17,6 +18,13 @@ router.get(
   authMiddleware,
   roleGuard("admin"),
   getAllForgotRequestsAdmin
+);
+
+router.get(
+  "/:id",
+  authMiddleware,
+  roleGuard("admin"),
+  getForgotRequestByIdAdmin
 );
 
 router.put(
