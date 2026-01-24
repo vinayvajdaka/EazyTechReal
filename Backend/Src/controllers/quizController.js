@@ -97,3 +97,66 @@
   };
 
 
+
+  export const getTeacherQuizzes = async (req, res) => {
+  try {
+    const quizzes = await Quiz.find({
+  
+      teacher_id: req.user.id,
+    })
+      .populate("standard_id", "name")
+      .populate("subject_id", "name")
+      .sort({ createdAt: -1 });
+
+    res.json({ success: true, quizzes });
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
+  }
+};
+
+export const getQuizQuestions = async (req, res) => {
+  try {
+    const questions = await QuizQuestion.find({
+      quiz_id: req.params.quizId,
+    }).sort({ createdAt: 1 });
+
+    res.json({ success: true, questions });
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
+  }
+};
+
+import QuizAttempt from "../models/quizAttempt.js";
+
+export const getQuizAttempts = async (req, res) => {
+  try {
+    const attempts = await QuizAttempt.find({
+      quiz_id: req.params.quizId,
+    })
+      .populate("student_id", "name email")
+      .sort({ createdAt: -1 });
+
+    res.json({ success: true, attempts });
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
+  }
+};
+
+export const getStudentAttemptDetail = async (req, res) => {
+  try {
+    const attempt = await QuizAttempt.findOne({
+      quiz_id: req.params.quizId,
+      student_id: req.params.studentId,
+    })
+      .populate("answers.question_id", "question_text options correct_option marks")
+      .populate("student_id", "name email");
+
+    if (!attempt) {
+      return res.status(404).json({ success: false });
+    }
+
+    res.json({ success: true, attempt });
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
+  }
+};
