@@ -160,3 +160,41 @@ export const getStudentAttemptDetail = async (req, res) => {
     res.status(500).json({ success: false, message: err.message });
   }
 };
+
+export const updateQuizQuestion = async (req, res) => {
+  try {
+    const updated = await QuizQuestion.findByIdAndUpdate(
+      req.params.questionId,
+      req.body,
+      { new: true, runValidators: true }
+    );
+
+    if (!updated) {
+      return res
+        .status(404)
+        .json({ success: false, message: "Question not found" });
+    }
+
+    res.json({ success: true, question: updated });
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
+  }
+};
+
+export const deleteQuizQuestion = async (req, res) => {
+  try {
+    const deleted = await QuizQuestion.findByIdAndDelete(
+      req.params.questionId
+    );
+
+    if (!deleted) {
+      return res
+        .status(404)
+        .json({ success: false, message: "Question not found" });
+    }
+
+    res.json({ success: true });
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
+  }
+};

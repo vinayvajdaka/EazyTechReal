@@ -245,8 +245,8 @@ export default function AddQuestions() {
     </Text>
 
     <ScrollView
-      style={{ maxHeight: 260 }}
-      showsVerticalScrollIndicator={false}
+      contentContainerStyle={{paddingBottom:12}}
+      showsVerticalScrollIndicator={true}
     >
       {questionList.map((q, idx) => (
         <View key={idx} style={styles.previewItem}>
