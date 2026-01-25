@@ -256,7 +256,7 @@ export default function AddQuestions() {
 
           <View style={styles.previewMeta}>
             <Text style={styles.previewMetaText}>
-              ✔ Correct: {q.correct_option}
+              ✔ Correct: {q.correct_option} :- {q.options[q.correct_option]}
             </Text>
             <Text style={styles.previewMetaText}>
               ⭐ Marks: {q.marks}

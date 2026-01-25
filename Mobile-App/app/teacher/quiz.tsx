@@ -6,8 +6,8 @@ import {
   ScrollView,
   ActivityIndicator,
 } from "react-native";
-import { useEffect, useState } from "react";
-import { router } from "expo-router";
+import { useState, useCallback } from "react";
+import { router, useFocusEffect } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import API from "../../services/API";
 
@@ -15,13 +15,10 @@ export default function TeacherQuiz() {
   const [quizzes, setQuizzes] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    fetchTeacherQuizzes();
-  }, []);
-
   /* ================= FETCH QUIZZES ================= */
   const fetchTeacherQuizzes = async () => {
     try {
+      setLoading(true);
       console.log("📡 Fetching teacher quizzes...");
       const res = await API.get("/quizzes/teacher/quizzes");
       console.log("✅ Teacher quizzes response:", res.data);
@@ -33,6 +30,13 @@ export default function TeacherQuiz() {
       setLoading(false);
     }
   };
+
+  /* ================= REFRESH ON FOCUS ================= */
+  useFocusEffect(
+    useCallback(() => {
+      fetchTeacherQuizzes();
+    }, [])
+  );
 
   if (loading) {
     return (
@@ -58,7 +62,6 @@ export default function TeacherQuiz() {
       <Pressable
         style={styles.createCard}
         onPress={() => {
-          console.log("➕ Navigate to create quiz");
           router.push("/teacher/quiz/create");
         }}
       >
@@ -68,9 +71,7 @@ export default function TeacherQuiz() {
 
       {/* QUIZ LIST */}
       {quizzes.length === 0 ? (
-        <Text style={styles.muted}>
-          No quizzes created yet
-        </Text>
+        <Text style={styles.muted}>No quizzes created yet</Text>
       ) : (
         quizzes.map((quiz) => (
           <View key={quiz._id} style={styles.quizCard}>
@@ -84,15 +85,11 @@ export default function TeacherQuiz() {
               {/* ADD QUESTIONS */}
               <Pressable
                 style={styles.actionBtn}
-                onPress={() => {
-                  console.log(
-                    "➕ Add questions for quiz:",
-                    quiz._id
-                  );
+                onPress={() =>
                   router.push(
                     `/teacher/quiz/add-questions?quizId=${quiz._id}`
-                  );
-                }}
+                  )
+                }
               >
                 <Ionicons
                   name="add"
@@ -105,15 +102,11 @@ export default function TeacherQuiz() {
               {/* VIEW QUESTIONS */}
               <Pressable
                 style={styles.actionBtn}
-                onPress={() => {
-                  console.log(
-                    "📄 View questions for quiz:",
-                    quiz._id
-                  );
+                onPress={() =>
                   router.push(
                     `/teacher/quiz/questions?quizId=${quiz._id}`
-                  );
-                }}
+                  )
+                }
               >
                 <Ionicons
                   name="document-text-outline"
@@ -126,15 +119,11 @@ export default function TeacherQuiz() {
               {/* VIEW ATTEMPTS */}
               <Pressable
                 style={styles.actionBtn}
-                onPress={() => {
-                  console.log(
-                    "👥 View attempts for quiz:",
-                    quiz._id
-                  );
+                onPress={() =>
                   router.push(
                     `/teacher/quiz/attempts?quizId=${quiz._id}`
-                  );
-                }}
+                  )
+                }
               >
                 <Ionicons
                   name="people-outline"
@@ -164,7 +153,6 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: "#000",
     padding: 16,
-  
   },
   header: {
     marginTop: 42,

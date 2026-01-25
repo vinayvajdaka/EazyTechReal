@@ -175,6 +175,20 @@ export const updateQuizQuestion = async (req, res) => {
         .json({ success: false, message: "Question not found" });
     }
 
+    // 🔥 RECALCULATE TOTAL MARKS
+    const questions = await QuizQuestion.find({
+      quiz_id: updated.quiz_id,
+    });
+
+    const totalMarks = questions.reduce(
+      (sum, q) => sum + q.marks,
+      0
+    );
+
+    await Quiz.findByIdAndUpdate(updated.quiz_id, {
+      total_marks: totalMarks,
+    });
+
     res.json({ success: true, question: updated });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });
@@ -192,6 +206,20 @@ export const deleteQuizQuestion = async (req, res) => {
         .status(404)
         .json({ success: false, message: "Question not found" });
     }
+
+    // 🔥 RECALCULATE TOTAL MARKS
+    const questions = await QuizQuestion.find({
+      quiz_id: deleted.quiz_id,
+    });
+
+    const totalMarks = questions.reduce(
+      (sum, q) => sum + q.marks,
+      0
+    );
+
+    await Quiz.findByIdAndUpdate(deleted.quiz_id, {
+      total_marks: totalMarks,
+    });
 
     res.json({ success: true });
   } catch (err) {
