@@ -98,8 +98,16 @@ export default function StudentAcademics() {
           label="Notes"
           onPress={() => router.push("/student/notes")}
         />
-        <AcademicCard icon="clipboard-outline" label="Assignments" disabled />
-        <AcademicCard icon="bar-chart-outline" label="Exams" disabled />
+        <AcademicCard
+          icon="clipboard-outline"
+          label="Quizzes"
+          onPress={() => router.push("/student/quizzes")}
+        />
+        <AcademicCard
+          icon="bar-chart-outline"
+          label="Results"
+          disabled
+        />
       </View>
     </ScrollView>
   );
@@ -135,6 +143,8 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     marginBottom: 20,
     borderWidth: 1,
+    borderColor: "#111",
+    backgroundColor: "#020617",
   },
   batchName: {
     color: "#fff",

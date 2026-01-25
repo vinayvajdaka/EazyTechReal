@@ -1,5 +1,6 @@
   import Quiz from "../models/quiz.js";
   import QuizQuestion from "../models/quizQuestion.js";
+  import QuizAttempt from "../models/quizAttempt.js";
 
   export const createQuiz = async (req, res) => {
     try {
@@ -86,15 +87,34 @@
     }
   };
 
+export const getStudentQuizzes = async (req, res) => {
+  try {
+    console.log("🧑 Student ID:", req.currentUser._id);
+    console.log("🎓 Student standard_id:", req.currentUser.standard_id);
 
-  export const getStudentQuizzes = async (req, res) => {
+    if (!req.currentUser.standard_id) {
+      return res.json({
+        success: true,
+        quizzes: [],
+      });
+    }
+
     const quizzes = await Quiz.find({
-      standard_id: req.user.standard_id,
+      standard_id: req.currentUser.standard_id,
       is_published: true,
     }).populate("subject_id", "name");
 
+    console.log("📚 Quizzes found:", quizzes.length);
+
     res.json({ success: true, quizzes });
-  };
+  } catch (err) {
+    console.error("❌ Student quiz error:", err);
+    res.status(500).json({
+      success: false,
+      message: err.message,
+    });
+  }
+};
 
 
 
@@ -103,6 +123,7 @@
     const quizzes = await Quiz.find({
   
       teacher_id: req.user.id,
+      is_published: true,
     })
       .populate("standard_id", "name")
       .populate("subject_id", "name")
@@ -126,7 +147,7 @@ export const getQuizQuestions = async (req, res) => {
   }
 };
 
-import QuizAttempt from "../models/quizAttempt.js";
+
 
 export const getQuizAttempts = async (req, res) => {
   try {
