@@ -226,3 +226,86 @@ export const deleteQuizQuestion = async (req, res) => {
     res.status(500).json({ success: false, message: err.message });
   }
 };
+
+
+export const updateQuiz = async (req, res) => {
+  try {
+    const { quizId } = req.params;
+    const { title, description } = req.body;
+
+    const quiz = await Quiz.findById(quizId);
+    if (!quiz) {
+      return res
+        .status(404)
+        .json({ success: false, message: "Quiz not found" });
+    }
+
+    // ✅ Allow edit even if attempted
+    quiz.title = title ?? quiz.title;
+    quiz.description = description ?? quiz.description;
+
+    await quiz.save();
+
+    res.json({ success: true, quiz });
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
+  }
+};
+
+export const deleteQuiz = async (req, res) => {
+  try {
+    const { quizId } = req.params;
+
+    const quiz = await Quiz.findById(quizId);
+    if (!quiz) {
+      return res
+        .status(404)
+        .json({ success: false, message: "Quiz not found" });
+    }
+
+    const attemptsCount = await QuizAttempt.countDocuments({
+      quiz_id: quizId,
+    });
+
+    // ❌ Block delete if attempted
+    if (attemptsCount > 0) {
+      return res.status(403).json({
+        success: false,
+        message:
+          "Quiz has student attempts and cannot be deleted",
+      });
+    }
+
+    // ✅ Safe delete
+    await Quiz.deleteOne({ _id: quizId });
+    await QuizQuestion.deleteMany({ quiz_id: quizId });
+
+    res.json({ success: true, message: "Quiz deleted" });
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
+  }
+};
+
+/* ================= GET QUIZ BY ID ================= */
+export const getQuizById = async (req, res) => {
+  try {
+    const { quizId } = req.params;
+
+    const quiz = await Quiz.findById(quizId)
+      .populate("standard_id", "name")
+      .populate("subject_id", "name");
+
+    if (!quiz) {
+      return res
+        .status(404)
+        .json({ success: false, message: "Quiz not found" });
+    }
+
+    res.json({ success: true, quiz });
+  } catch (err) {
+    res.status(500).json({
+      success: false,
+      message: err.message,
+    });
+  }
+};

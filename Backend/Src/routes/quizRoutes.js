@@ -10,7 +10,10 @@
     getQuizAttempts,
     getStudentAttemptDetail,
     updateQuizQuestion,
-    deleteQuizQuestion
+    deleteQuizQuestion,
+    updateQuiz,
+    deleteQuiz,
+    getQuizById
 
   } from "../controllers/quizController.js";
 
@@ -42,5 +45,10 @@ router.get(
 
 router.put("/questions/:questionId", updateQuizQuestion);
 router.delete("/questions/:questionId", deleteQuizQuestion);
+
+router.put("/:quizId", updateQuiz);
+router.delete("/:quizId", deleteQuiz);
+
+router.get("/:quizId", getQuizById);
 
   export default router;
