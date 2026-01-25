@@ -28,35 +28,36 @@ export const submitQuiz = async (req, res) => {
     /* ================= FETCH QUESTIONS ================= */
     const questions = await QuizQuestion.find({ quiz_id: quizId });
 
-    let totalMarks = 0;      // academic
-    let obtainedMarks = 0;   // academic
-    let correctCount = 0;    // 🎯 POINTS
+    let totalMarks = 0;        // total possible marks
+    let obtainedMarks = 0;     // marks scored
+    let pointsEarned = 0;      // 🔥 GAMIFICATION POINTS (SAME AS MARKS)
 
-    const evaluatedAnswers = answers.map((ans) => {
-      const question = questions.find(
-        (q) => q._id.toString() === ans.question_id
-      );
+    const evaluatedAnswers = answers
+      .map((ans) => {
+        const question = questions.find(
+          (q) => q._id.toString() === ans.question_id
+        );
 
-      if (!question) return null;
+        if (!question) return null;
 
-      const isCorrect =
-        question.correct_option === ans.selected_option;
+        const isCorrect =
+          question.correct_option === ans.selected_option;
 
-      totalMarks += question.marks;
+        totalMarks += question.marks;
 
-      if (isCorrect) {
-        obtainedMarks += question.marks;
-        correctCount += 1; // ✅ 1 POINT PER CORRECT
-      }
+        if (isCorrect) {
+          obtainedMarks += question.marks;
+          pointsEarned += question.marks; // ✅ POINTS = MARKS
+        }
 
-      return {
-        question_id: question._id,
-        selected_option: ans.selected_option,
-        correct_option: question.correct_option,
-        is_correct: isCorrect,
-        marks_awarded: isCorrect ? question.marks : 0,
-      };
-    }).filter(Boolean);
+        return {
+          question_id: question._id,
+          selected_option: ans.selected_option,
+          is_correct: isCorrect,
+          marks_awarded: isCorrect ? question.marks : 0,
+        };
+      })
+      .filter(Boolean);
 
     const percentage =
       totalMarks === 0 ? 0 : (obtainedMarks / totalMarks) * 100;
@@ -66,13 +67,13 @@ export const submitQuiz = async (req, res) => {
       quiz_id: quizId,
       student_id: studentId,
       answers: evaluatedAnswers,
-      score: obtainedMarks,
+      total_score: obtainedMarks,
       percentage,
     });
 
-    /* ================= ADD POINTS ================= */
+    /* ================= ADD POINTS TO USER ================= */
     await User.findByIdAndUpdate(studentId, {
-      $inc: { points: correctCount },
+      $inc: { points: pointsEarned },
     });
 
     /* ================= RESPONSE ================= */
@@ -83,7 +84,7 @@ export const submitQuiz = async (req, res) => {
         score: obtainedMarks,
         totalMarks,
         percentage,
-        pointsEarned: correctCount,
+        pointsEarned, // 🔥 REAL POINTS
       },
     });
   } catch (err) {

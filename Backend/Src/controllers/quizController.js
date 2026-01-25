@@ -167,18 +167,27 @@ export const getStudentAttemptDetail = async (req, res) => {
   try {
     const attempt = await QuizAttempt.findOne({
       quiz_id: req.params.quizId,
-      student_id: req.params.studentId,
+      student_id: req.currentUser.id, // ✅ FIXED
     })
-      .populate("answers.question_id", "question_text options correct_option marks")
+      .populate(
+        "answers.question_id",
+        "question_text options correct_option marks"
+      )
       .populate("student_id", "name email");
 
     if (!attempt) {
-      return res.status(404).json({ success: false });
+      return res.status(404).json({
+        success: false,
+        message: "No attempt found",
+      });
     }
 
     res.json({ success: true, attempt });
   } catch (err) {
-    res.status(500).json({ success: false, message: err.message });
+    res.status(500).json({
+      success: false,
+      message: err.message,
+    });
   }
 };
 
@@ -329,4 +338,17 @@ export const getQuizById = async (req, res) => {
       message: err.message,
     });
   }
+};
+
+export const getStudentQuizAttemptsMap = async (req, res) => {
+  const attempts = await QuizAttempt.find({
+    student_id: req.user.id,
+  }).select("quiz_id");
+
+  const attemptedQuizIds = attempts.map(a => a.quiz_id.toString());
+
+  res.json({
+    success: true,
+    attemptedQuizIds,
+  });
 };
