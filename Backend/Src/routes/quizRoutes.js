@@ -31,7 +31,7 @@
 router.get("/teacher/quizzes",authMiddleware, getTeacherQuizzes);
 
 // quiz
-router.get("/quizzes/:quizId/questions", getQuizQuestions);
+    router.get("/:quizId/questions", getQuizQuestions);
 router.get("/quizzes/:quizId/attempts", getQuizAttempts);
 router.get(
   "/quizzes/:quizId/attempts/:studentId",

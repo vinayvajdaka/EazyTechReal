@@ -108,7 +108,7 @@ export default function CreateQuiz() {
           text: "Continue",
           onPress: () =>
             router.replace(
-              `/teacher/quiz/questions?quizId=${quizId}`
+              `/teacher/quiz/add-questions?quizId=${quizId}`
             ),
         },
       ]);
