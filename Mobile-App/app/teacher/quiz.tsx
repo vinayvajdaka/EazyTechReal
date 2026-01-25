@@ -20,6 +20,9 @@ export default function TeacherQuiz() {
   const [standardId, setStandardId] = useState<string | null>(null);
   const [subjectId, setSubjectId] = useState<string | null>(null);
 
+  const [showStd, setShowStd] = useState(false);
+  const [showSub, setShowSub] = useState(false);
+
   /* ================= FETCH ================= */
   const fetchTeacherQuizzes = async () => {
     try {
@@ -63,7 +66,6 @@ export default function TeacherQuiz() {
 
   /* ================= FILTER DATA ================= */
 
-  // unique standards
   const standards = useMemo(() => {
     const map = new Map();
     quizzes.forEach((q) => {
@@ -74,7 +76,6 @@ export default function TeacherQuiz() {
     return Array.from(map.values());
   }, [quizzes]);
 
-  // subjects based on standard
   const subjects = useMemo(() => {
     const map = new Map();
     quizzes.forEach((q) => {
@@ -88,7 +89,6 @@ export default function TeacherQuiz() {
     return Array.from(map.values());
   }, [quizzes, standardId]);
 
-  // filtered quizzes
   const filteredQuizzes = quizzes.filter((q) => {
     if (standardId && q.standard_id?._id !== standardId) return false;
     if (subjectId && q.subject_id?._id !== subjectId) return false;
@@ -124,71 +124,95 @@ export default function TeacherQuiz() {
       </Pressable>
 
       {/* ================= FILTERS ================= */}
-      <View style={styles.filterCard}>
-        <Text style={styles.filterTitle}>Filter</Text>
+      <View style={styles.filterBox}>
+        {/* STANDARD */}
+        <Pressable
+          style={styles.dropdown}
+          onPress={() => setShowStd(!showStd)}
+        >
+          <Text style={styles.dropdownText}>
+            {standardId
+              ? standards.find((s) => s._id === standardId)?.name
+              : "All Standards"}
+          </Text>
+          <Ionicons
+            name={showStd ? "chevron-up" : "chevron-down"}
+            size={18}
+            color="#9ca3af"
+          />
+        </Pressable>
 
-        {/* STANDARD FILTER */}
-        <ScrollView horizontal showsHorizontalScrollIndicator={false}>
-          <Pressable
-            onPress={() => {
-              setStandardId(null);
-              setSubjectId(null);
-            }}
-            style={[
-              styles.filterChip,
-              !standardId && styles.filterChipActive,
-            ]}
-          >
-            <Text style={styles.filterText}>All Standards</Text>
-          </Pressable>
-
-          {standards.map((std) => (
+        {showStd && (
+          <View style={styles.dropdownList}>
             <Pressable
-              key={std._id}
+              style={styles.option}
               onPress={() => {
-                setStandardId(std._id);
+                setStandardId(null);
                 setSubjectId(null);
+                setShowStd(false);
               }}
-              style={[
-                styles.filterChip,
-                standardId === std._id && styles.filterChipActive,
-              ]}
             >
-              <Text style={styles.filterText}>{std.name}</Text>
+              <Text style={styles.optionText}>All Standards</Text>
             </Pressable>
-          ))}
-        </ScrollView>
 
-        {/* SUBJECT FILTER */}
-        {subjects.length > 0 && (
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            style={{ marginTop: 10 }}
-          >
+            {standards.map((std) => (
+              <Pressable
+                key={std._id}
+                style={styles.option}
+                onPress={() => {
+                  setStandardId(std._id);
+                  setSubjectId(null);
+                  setShowStd(false);
+                }}
+              >
+                <Text style={styles.optionText}>{std.name}</Text>
+              </Pressable>
+            ))}
+          </View>
+        )}
+
+        {/* SUBJECT */}
+        <Pressable
+          style={styles.dropdown}
+          onPress={() => setShowSub(!showSub)}
+        >
+          <Text style={styles.dropdownText}>
+            {subjectId
+              ? subjects.find((s) => s._id === subjectId)?.name
+              : "All Subjects"}
+          </Text>
+          <Ionicons
+            name={showSub ? "chevron-up" : "chevron-down"}
+            size={18}
+            color="#9ca3af"
+          />
+        </Pressable>
+
+        {showSub && (
+          <View style={styles.dropdownList}>
             <Pressable
-              onPress={() => setSubjectId(null)}
-              style={[
-                styles.filterChip,
-                !subjectId && styles.filterChipActive,
-              ]}
+              style={styles.option}
+              onPress={() => {
+                setSubjectId(null);
+                setShowSub(false);
+              }}
             >
-              <Text style={styles.filterText}>All Subjects</Text>
+              <Text style={styles.optionText}>All Subjects</Text>
             </Pressable>
 
             {subjects.map((sub) => (
               <Pressable
                 key={sub._id}
-                onPress={() => setSubjectId(sub._id)}
-                style={[
-                  styles.filterChip,
-                  subjectId === sub._id && styles.filterChipActive,
-                ]}
+                style={styles.option}
+                onPress={() => {
+                  setSubjectId(sub._id);
+                  setShowSub(false);
+                }}
               >
-                <Text style={styles.filterText}>{sub.name}</Text>
+                <Text style={styles.optionText}>{sub.name}</Text>
               </Pressable>
             ))}
-          </ScrollView>
+          </View>
         )}
       </View>
 
@@ -210,19 +234,11 @@ export default function TeacherQuiz() {
                     })
                   }
                 >
-                  <Ionicons
-                    name="create-outline"
-                    size={18}
-                    color="#60a5fa"
-                  />
+                  <Ionicons name="create-outline" size={18} color="#60a5fa" />
                 </Pressable>
 
                 <Pressable onPress={() => handleDeleteQuiz(quiz._id)}>
-                  <Ionicons
-                    name="trash-outline"
-                    size={18}
-                    color="#ef4444"
-                  />
+                  <Ionicons name="trash-outline" size={18} color="#ef4444" />
                 </Pressable>
               </View>
             </View>
@@ -259,6 +275,22 @@ export default function TeacherQuiz() {
                   color="#60a5fa"
                 />
                 <Text style={styles.actionText}>Questions</Text>
+              </Pressable>
+
+              <Pressable
+                style={styles.actionBtn}
+                onPress={() =>
+                  router.push(
+                    `/teacher/quiz/attempts?quizId=${quiz._id}`
+                  )
+                }
+              >
+                <Ionicons
+                  name="people-outline"
+                  size={16}
+                  color="#facc15"
+                />
+                <Text style={styles.actionText}>Attempts</Text>
               </Pressable>
             </View>
           </View>
@@ -298,7 +330,6 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     padding: 18,
     alignItems: "center",
-    gap: 8,
     borderWidth: 1,
     borderColor: "#22c55e",
     marginBottom: 16,
@@ -308,34 +339,43 @@ const styles = StyleSheet.create({
     fontSize: 15,
     fontWeight: "600",
   },
-  filterCard: {
+  filterBox: {
     backgroundColor: "#020617",
     borderRadius: 14,
     padding: 14,
-    marginBottom: 16,
     borderWidth: 1,
     borderColor: "#111",
+    marginBottom: 16,
   },
-  filterTitle: {
-    color: "#9ca3af",
-    fontSize: 13,
-    marginBottom: 10,
-  },
-  filterChip: {
-    paddingHorizontal: 14,
-    paddingVertical: 8,
-    borderRadius: 20,
+  dropdown: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
     borderWidth: 1,
     borderColor: "#1f2933",
-    marginRight: 8,
+    borderRadius: 10,
+    padding: 12,
+    marginBottom: 10,
   },
-  filterChipActive: {
-    backgroundColor: "#312e81",
-    borderColor: "#6366f1",
-  },
-  filterText: {
+  dropdownText: {
     color: "#fff",
-    fontSize: 13,
+    fontSize: 14,
+  },
+  dropdownList: {
+    borderWidth: 1,
+    borderColor: "#1f2933",
+    borderRadius: 10,
+    marginBottom: 10,
+    overflow: "hidden",
+  },
+  option: {
+    padding: 12,
+    borderBottomWidth: 1,
+    borderBottomColor: "#111",
+  },
+  optionText: {
+    color: "#e5e7eb",
+    fontSize: 14,
   },
   quizCard: {
     backgroundColor: "#020617",
