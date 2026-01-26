@@ -15,7 +15,9 @@
     deleteQuiz,
     getQuizById,
     getStudentQuizAttemptsMap,
-    getAttemptDetailForTeacher
+    getAttemptDetailForTeacher,
+    getChildQuizHistory,
+    getChildQuizResultDetail
 
   } from "../controllers/quizController.js";
 
@@ -61,5 +63,11 @@ router.put("/:quizId", updateQuiz);
 router.delete("/:quizId", deleteQuiz);
 
 router.get("/:quizId", getQuizById);
+
+
+router.get("/parent/:studentId",authMiddleware,roleGuard("parent"),getChildQuizHistory)
+router.get("/parent/attempt/:attemptId",authMiddleware,roleGuard("parent"),getChildQuizResultDetail)
+
+
 
   export default router;

@@ -166,10 +166,14 @@ export default function ParentAcademics() {
         />
 
         <AcademicCard
-          icon="book-outline"
-          label="Notes"
-          disabled
-        />
+    icon="help-circle-outline"
+    label="Quizzes"
+    onPress={() =>
+      router.push(
+        `/parent/quiz?studentId=${activeChild?._id}`
+      )
+    }
+  />
 
         <AcademicCard
           icon="clipboard-outline"

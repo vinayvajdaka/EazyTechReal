@@ -1,6 +1,7 @@
   import Quiz from "../models/quiz.js";
   import QuizQuestion from "../models/quizQuestion.js";
   import QuizAttempt from "../models/quizAttempt.js";
+  import User from "../models/user.js";
 
   export const createQuiz = async (req, res) => {
     try {
@@ -461,4 +462,83 @@ export const getStudentQuizAttemptsMap = async (req, res) => {
     success: true,
     attemptedQuizIds,
   });
+};
+
+
+export const getChildQuizHistory = async (req, res) => {
+  try {
+    const { studentId } = req.params;
+
+    console.log("👶 Child ID:", studentId);
+
+    const parent = await User.findById(req.currentUser.id).select("children");
+
+    if (!parent) {
+      return res.status(404).json({
+        success: false,
+        message: "Parent not found",
+      });
+    }
+
+    // ✅ FIX: ObjectId comparison
+    const ownsChild = parent.children.some(
+      (id) => id.toString() === studentId
+    );
+
+    if (!ownsChild) {
+      return res.status(403).json({
+        success: false,
+        message: "Unauthorized access to this child",
+      });
+    }
+
+    const attempts = await QuizAttempt.find({
+      student_id: studentId,
+    })
+      .populate({
+        path: "quiz_id",
+        select: "title",
+        populate: [
+          { path: "subject_id", select: "name" },
+          { path: "standard_id", select: "name" },
+        ],
+      })
+      .sort({ createdAt: -1 });
+
+    console.log("📊 Attempts found:", attempts.length);
+
+    res.json({
+      success: true,
+      attempts,
+    });
+  } catch (err) {
+    console.error("❌ Parent quiz history error:", err);
+    res.status(500).json({
+      success: false,
+      message: err.message,
+    });
+  }
+};
+
+
+export const getChildQuizResultDetail = async (req, res) => {
+  try {
+    const attempt = await QuizAttempt.findById(req.params.attemptId)
+      .populate("quiz_id", "title")
+      .populate(
+        "answers.question_id",
+        "question_text options correct_option marks"
+      );
+
+    if (!attempt) {
+      return res.status(404).json({
+        success: false,
+        message: "Result not found",
+      });
+    }
+
+    res.json({ success: true, attempt });
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
+  }
 };
