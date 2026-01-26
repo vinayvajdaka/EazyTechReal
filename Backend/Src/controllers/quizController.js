@@ -35,40 +35,65 @@
 
 
 
+export const addQuestion = async (req, res) => {
+  try {
+    const { quizId } = req.params;
+    const { question_text, options, correct_option, marks } = req.body;
 
-  export const addQuestion = async (req, res) => {
-    try {
-      const { quizId } = req.params;
-      const { question_text, options, correct_option, marks } = req.body;
-
-      console.log("📥 Incoming data:", req.body);
-
-      const question = await QuizQuestion.create({
-        quiz_id: quizId,
-        question_text,
-        options,
-        correct_option,
-        marks,
-      });
-
-      console.log("✅ Question saved:", question._id);
-
-      // update total marks in quiz
-      await Quiz.findByIdAndUpdate(
-        quizId,
-        { $inc: { total_marks: marks } },
-        { new: true }
-      );
-
-      res.json({ success: true, question });
-    } catch (err) {
-      console.error("❌ Add Question Error:", err);
-      res.status(500).json({
+    // 1️⃣ Check quiz exists
+    const quiz = await Quiz.findById(quizId);
+    if (!quiz) {
+      return res.status(404).json({
         success: false,
-        message: err.message,
+        message: "Quiz not found",
       });
     }
-  };
+
+    // 2️⃣ ❌ BLOCK if quiz already attempted
+    const attemptsCount = await QuizAttempt.countDocuments({
+      quiz_id: quizId,
+    });
+
+    if (attemptsCount > 0) {
+      return res.status(403).json({
+        success: false,
+        message:
+          "Quiz has student attempts. Cannot add new questions.",
+      });
+    }
+
+    console.log("📥 Incoming data:", req.body);
+
+    // 3️⃣ Create question
+    const question = await QuizQuestion.create({
+      quiz_id: quizId,
+      question_text,
+      options,
+      correct_option,
+      marks,
+    });
+
+    console.log("✅ Question saved:", question._id);
+
+    // 4️⃣ Update total marks
+    await Quiz.findByIdAndUpdate(
+      quizId,
+      { $inc: { total_marks: marks } },
+      { new: true }
+    );
+
+    res.json({
+      success: true,
+      question,
+    });
+  } catch (err) {
+    console.error("❌ Add Question Error:", err);
+    res.status(500).json({
+      success: false,
+      message: err.message,
+    });
+  }
+};
 
   export const publishQuiz = async (req, res) => {
     try {
@@ -154,12 +179,45 @@ export const getQuizAttempts = async (req, res) => {
     const attempts = await QuizAttempt.find({
       quiz_id: req.params.quizId,
     })
-      .populate("student_id", "name email")
+      .populate("student_id", "first_name last_name")
       .sort({ createdAt: -1 });
 
     res.json({ success: true, attempts });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });
+  }
+};
+
+export const getAttemptDetailForTeacher = async (req, res) => {
+  try {
+    const { attemptId } = req.params;
+
+    const attempt = await QuizAttempt.findById(attemptId)
+      .populate(
+        "answers.question_id",
+        "question_text options correct_option marks"
+      )
+      .populate(
+        "student_id",
+        "first_name last_name"
+      );
+
+    if (!attempt) {
+      return res.status(404).json({
+        success: false,
+        message: "Attempt not found",
+      });
+    }
+
+    res.json({
+      success: true,
+      attempt,
+    });
+  } catch (err) {
+    res.status(500).json({
+      success: false,
+      message: err.message,
+    });
   }
 };
 
@@ -173,7 +231,7 @@ export const getStudentAttemptDetail = async (req, res) => {
         "answers.question_id",
         "question_text options correct_option marks"
       )
-      .populate("student_id", "name email");
+      .populate("student_id", "first_name last_name");
 
     if (!attempt) {
       return res.status(404).json({
@@ -191,23 +249,44 @@ export const getStudentAttemptDetail = async (req, res) => {
   }
 };
 
+const hasAttempts = async (quizId) => {
+  const count = await QuizAttempt.countDocuments({
+    quiz_id: quizId,
+  });
+  console.log(count)
+  return count > 0;
+};
+
 export const updateQuizQuestion = async (req, res) => {
   try {
+    // 1️⃣ Get question first
+    const question = await QuizQuestion.findById(req.params.questionId);
+
+    if (!question) {
+      return res
+        .status(404)
+        .json({ success: false, message: "Question not found" });
+    }
+
+    // 2️⃣ BLOCK if quiz attempted
+    if (await hasAttempts(question.quiz_id)) {
+      return res.status(403).json({
+        success: false,
+        message:
+          "Quiz has student attempts. Question cannot be updated.",
+      });
+    }
+
+    // 3️⃣ Update question
     const updated = await QuizQuestion.findByIdAndUpdate(
       req.params.questionId,
       req.body,
       { new: true, runValidators: true }
     );
 
-    if (!updated) {
-      return res
-        .status(404)
-        .json({ success: false, message: "Question not found" });
-    }
-
-    // 🔥 RECALCULATE TOTAL MARKS
+    // 4️⃣ Recalculate total marks
     const questions = await QuizQuestion.find({
-      quiz_id: updated.quiz_id,
+      quiz_id: question.quiz_id,
     });
 
     const totalMarks = questions.reduce(
@@ -215,31 +294,47 @@ export const updateQuizQuestion = async (req, res) => {
       0
     );
 
-    await Quiz.findByIdAndUpdate(updated.quiz_id, {
+    await Quiz.findByIdAndUpdate(question.quiz_id, {
       total_marks: totalMarks,
     });
 
     res.json({ success: true, question: updated });
   } catch (err) {
-    res.status(500).json({ success: false, message: err.message });
+    res.status(500).json({
+      success: false,
+      message: err.message,
+    });
   }
 };
 
 export const deleteQuizQuestion = async (req, res) => {
   try {
-    const deleted = await QuizQuestion.findByIdAndDelete(
+    // 1️⃣ Get question
+    const question = await QuizQuestion.findById(
       req.params.questionId
     );
 
-    if (!deleted) {
+    if (!question) {
       return res
         .status(404)
         .json({ success: false, message: "Question not found" });
     }
 
-    // 🔥 RECALCULATE TOTAL MARKS
+    // 2️⃣ BLOCK if quiz attempted
+    if (await hasAttempts(question.quiz_id)) {
+      return res.status(403).json({
+        success: false,
+        message:
+          "Quiz has student attempts. Question cannot be deleted.",
+      });
+    }
+
+    // 3️⃣ Delete question
+    await QuizQuestion.deleteOne({ _id: question._id });
+
+    // 4️⃣ Recalculate total marks
     const questions = await QuizQuestion.find({
-      quiz_id: deleted.quiz_id,
+      quiz_id: question.quiz_id,
     });
 
     const totalMarks = questions.reduce(
@@ -247,13 +342,16 @@ export const deleteQuizQuestion = async (req, res) => {
       0
     );
 
-    await Quiz.findByIdAndUpdate(deleted.quiz_id, {
+    await Quiz.findByIdAndUpdate(question.quiz_id, {
       total_marks: totalMarks,
     });
 
     res.json({ success: true });
   } catch (err) {
-    res.status(500).json({ success: false, message: err.message });
+    res.status(500).json({
+      success: false,
+      message: err.message,
+    });
   }
 };
 
@@ -270,7 +368,15 @@ export const updateQuiz = async (req, res) => {
         .json({ success: false, message: "Quiz not found" });
     }
 
-    // ✅ Allow edit even if attempted
+    // ❌ BLOCK IF ATTEMPTED
+    if (await hasAttempts(quizId)) {
+      return res.status(403).json({
+        success: false,
+        message:
+          "Quiz has student attempts and cannot be updated",
+      });
+    }
+
     quiz.title = title ?? quiz.title;
     quiz.description = description ?? quiz.description;
 
@@ -278,7 +384,10 @@ export const updateQuiz = async (req, res) => {
 
     res.json({ success: true, quiz });
   } catch (err) {
-    res.status(500).json({ success: false, message: err.message });
+    res.status(500).json({
+      success: false,
+      message: err.message,
+    });
   }
 };
 
@@ -293,12 +402,8 @@ export const deleteQuiz = async (req, res) => {
         .json({ success: false, message: "Quiz not found" });
     }
 
-    const attemptsCount = await QuizAttempt.countDocuments({
-      quiz_id: quizId,
-    });
-
-    // ❌ Block delete if attempted
-    if (attemptsCount > 0) {
+    // ❌ BLOCK IF ATTEMPTED
+    if (await hasAttempts(quizId)) {
       return res.status(403).json({
         success: false,
         message:
@@ -306,13 +411,18 @@ export const deleteQuiz = async (req, res) => {
       });
     }
 
-    // ✅ Safe delete
     await Quiz.deleteOne({ _id: quizId });
     await QuizQuestion.deleteMany({ quiz_id: quizId });
 
-    res.json({ success: true, message: "Quiz deleted" });
+    res.json({
+      success: true,
+      message: "Quiz deleted",
+    });
   } catch (err) {
-    res.status(500).json({ success: false, message: err.message });
+    res.status(500).json({
+      success: false,
+      message: err.message,
+    });
   }
 };
 

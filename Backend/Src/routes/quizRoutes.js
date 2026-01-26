@@ -14,7 +14,8 @@
     updateQuiz,
     deleteQuiz,
     getQuizById,
-    getStudentQuizAttemptsMap
+    getStudentQuizAttemptsMap,
+    getAttemptDetailForTeacher
 
   } from "../controllers/quizController.js";
 
@@ -38,7 +39,8 @@ router.get("/teacher/quizzes",authMiddleware, getTeacherQuizzes);
 
 // quiz
     router.get("/:quizId/questions", getQuizQuestions);
-router.get("/quizzes/:quizId/attempts", getQuizAttempts);
+router.get("/:quizId/attempts", getQuizAttempts);
+router.get("/attempts/:attemptId", getAttemptDetailForTeacher);
 router.get(
   "/:quizId/attempts/self",
   authMiddleware,

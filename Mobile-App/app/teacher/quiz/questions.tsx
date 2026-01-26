@@ -22,7 +22,7 @@ export default function QuizQuestions() {
   const [editData, setEditData] = useState<any>(null);
   const [saving, setSaving] = useState(false);
 
-  /* ================= FETCH ================= */
+  /* ================= FETCH QUESTIONS ================= */
   useEffect(() => {
     const fetchQuestions = async () => {
       try {
@@ -30,8 +30,12 @@ export default function QuizQuestions() {
         if (res.data?.success) {
           setQuestions(res.data.questions || []);
         }
-      } catch (err) {
-        Alert.alert("Error", "Failed to load questions");
+      } catch (err: any) {
+        Alert.alert(
+          "Error",
+          err?.response?.data?.message ||
+            "Failed to load questions"
+        );
       } finally {
         setLoading(false);
       }
@@ -40,25 +44,39 @@ export default function QuizQuestions() {
     fetchQuestions();
   }, [quizId]);
 
-  /* ================= DELETE ================= */
+  /* ================= DELETE QUESTION ================= */
   const deleteQuestion = (id: string) => {
-    Alert.alert("Delete Question", "Are you sure?", [
-      { text: "Cancel", style: "cancel" },
-      {
-        text: "Delete",
-        style: "destructive",
-        onPress: async () => {
-          try {
-            await API.delete(`/quizzes/questions/${id}`);
-            setQuestions((prev) =>
-              prev.filter((q) => q._id !== id)
-            );
-          } catch {
-            Alert.alert("Error", "Failed to delete question");
+    Alert.alert(
+      "Delete Question",
+      "Are you sure you want to delete this question?",
+      [
+        { text: "Cancel", style: "cancel" },
+        {
+          text: "Delete",
+          style: "destructive",
+          onPress: async () => {
+            try {
+              await API.delete(`/quizzes/questions/${id}`);
+              setQuestions((prev) =>
+                prev.filter((q) => q._id !== id)
+              );
+            } catch (err: any) {
+              Alert.alert(
+                "Cannot Delete Question",
+                err?.response?.data?.message ||
+                  "Failed to delete question",
+                  [
+          {
+            text:"OK",
+            onPress:()=>router.replace("/teacher/quiz")
           }
+        ]
+              );
+            }
+          },
         },
-      },
-    ]);
+      ]
+    );
   };
 
   /* ================= START EDIT ================= */
@@ -71,6 +89,7 @@ export default function QuizQuestions() {
   const saveEdit = async () => {
     try {
       setSaving(true);
+
       const payload = {
         question_text: editData.question_text,
         options: editData.options,
@@ -91,13 +110,23 @@ export default function QuizQuestions() {
 
       setEditingId(null);
       setEditData(null);
-    } catch {
-      Alert.alert("Error", "Failed to update question");
+    } catch (err: any) {
+      Alert.alert(
+        "Cannot Update Question",
+        err?.response?.data?.message ||
+          "Failed to update question",[
+          {
+            text:"OK",
+            onPress:()=>router.replace("/teacher/quiz")
+          }
+        ]
+      );
     } finally {
       setSaving(false);
     }
   };
 
+  /* ================= UI ================= */
   return (
     <View style={styles.container}>
       {/* HEADER */}
@@ -112,7 +141,9 @@ export default function QuizQuestions() {
       {loading ? (
         <ActivityIndicator color="#6366f1" style={{ marginTop: 40 }} />
       ) : questions.length === 0 ? (
-        <Text style={styles.emptyText}>No questions added yet</Text>
+        <Text style={styles.emptyText}>
+          No questions added yet
+        </Text>
       ) : (
         <ScrollView showsVerticalScrollIndicator={false}>
           {questions.map((q, index) => {
@@ -120,9 +151,11 @@ export default function QuizQuestions() {
 
             return (
               <View key={q._id} style={styles.card}>
-                {/* HEADER */}
+                {/* QUESTION HEADER */}
                 <View style={styles.qHeader}>
-                  <Text style={styles.qNumber}>Q{index + 1}</Text>
+                  <Text style={styles.qNumber}>
+                    Q{index + 1}
+                  </Text>
 
                   <View style={styles.actions}>
                     {!isEditing && (
@@ -217,7 +250,9 @@ export default function QuizQuestions() {
                           setEditData(null);
                         }}
                       >
-                        <Text style={styles.btnText}>Cancel</Text>
+                        <Text style={styles.btnText}>
+                          Cancel
+                        </Text>
                       </Pressable>
 
                       <Pressable
@@ -227,7 +262,9 @@ export default function QuizQuestions() {
                         {saving ? (
                           <ActivityIndicator color="#fff" />
                         ) : (
-                          <Text style={styles.btnText}>Save</Text>
+                          <Text style={styles.btnText}>
+                            Save
+                          </Text>
                         )}
                       </Pressable>
                     </View>
@@ -247,7 +284,9 @@ export default function QuizQuestions() {
                             styles.correctOption,
                         ]}
                       >
-                        <Text style={styles.optionLabel}>{k}.</Text>
+                        <Text style={styles.optionLabel}>
+                          {k}.
+                        </Text>
                         <Text
                           style={[
                             styles.optionText,
@@ -261,7 +300,7 @@ export default function QuizQuestions() {
                     ))}
 
                     <Text style={styles.marks}>
-                      ⭐ {q.marks} Marks
+                      ⭐ {q.marks} Points
                     </Text>
                   </>
                 )}

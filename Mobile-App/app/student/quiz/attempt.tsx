@@ -180,6 +180,7 @@ const styles = StyleSheet.create({
   },
 
   title: {
+    marginTop:50,
     color: "#fff",
     fontSize: 18,
     fontWeight: "700",

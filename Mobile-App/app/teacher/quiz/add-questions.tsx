@@ -129,7 +129,12 @@ export default function AddQuestions() {
     } catch (err: any) {
       Alert.alert(
         "Error",
-        err?.response?.data?.message || "Failed to save questions"
+        err?.response?.data?.message || "Failed to save questions",[
+          {
+            text:"OK",
+            onPress:()=>router.replace("/teacher/quiz")
+          }
+        ]
       );
     } finally {
       setSaving(false);

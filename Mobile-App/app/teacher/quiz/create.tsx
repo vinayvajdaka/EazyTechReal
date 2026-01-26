@@ -93,36 +93,68 @@ export default function CreateQuiz() {
   };
 
   const handleSubmit = async () => {
-    if (!title) {
-      Alert.alert("Error", "Quiz title is required");
-      return;
-    }
+  if (!title) {
+    Alert.alert("Error", "Quiz title is required");
+    return;
+  }
 
-    try {
-      setSaving(true);
+  try {
+    setSaving(true);
 
-      if (isEdit && quizId) {
-        await API.put(`/quizzes/${quizId}`, { title, description });
-        Alert.alert("Updated", "Quiz updated", [{ text: "OK", onPress: router.back }]);
-      } else {
-        if (!activeStandardId || !subjectId) {
-          Alert.alert("Error", "Select standard & subject");
-          return;
-        }
+    if (isEdit && quizId) {
+      const res = await API.put(`/quizzes/${quizId}`, {
+        title,
+        description,
+      });
 
-        const res = await API.post("/quizzes", {
-          title,
-          description,
-          standard_id: activeStandardId,
-          subject_id: subjectId,
-        });
-
-        router.replace(`/teacher/quiz/add-questions?quizId=${res.data.quiz._id}`);
+      if (!res.data?.success) {
+        Alert.alert(
+          "Cannot Update Quiz",
+          res.data?.message || "Quiz cannot be updated",
+          [{ text: "OK", onPress: () => router.replace("/teacher/quiz") }]
+        );
+        return;
       }
-    } finally {
-      setSaving(false);
+
+      Alert.alert("Updated", "Quiz updated successfully", [
+        { text: "OK", onPress: () => router.replace("/teacher/quiz") },
+      ]);
+    } else {
+      if (!activeStandardId || !subjectId) {
+        Alert.alert("Error", "Select standard & subject");
+        return;
+      }
+
+      const res = await API.post("/quizzes", {
+        title,
+        description,
+        standard_id: activeStandardId,
+        subject_id: subjectId,
+      });
+
+      if (!res.data?.success) {
+        Alert.alert(
+          "Cannot Create Quiz",
+          res.data?.message || "Failed to create quiz"
+        );
+        return;
+      }
+
+      router.replace(
+        `/teacher/quiz/add-questions?quizId=${res.data.quiz._id}`
+      );
     }
-  };
+  } catch (err: any) {
+    Alert.alert(
+      "Action Not Allowed",
+      err?.response?.data?.message ||
+        "This quiz has student attempts and cannot be modified",
+      [{ text: "OK", onPress: () => router.replace("/teacher/quiz") }]
+    );
+  } finally {
+    setSaving(false);
+  }
+};
 
   if (loading) {
     return (
@@ -204,11 +236,22 @@ export default function CreateQuiz() {
           )}
         </View>
 
-        <Pressable style={styles.btn} onPress={handleSubmit}>
-          <Text style={styles.btnText}>
-            {isEdit ? "Update Quiz" : "Create Quiz"}
-          </Text>
-        </Pressable>
+       <Pressable
+  style={[
+    styles.btn,
+    saving && { opacity: 0.6 },
+  ]}
+  onPress={handleSubmit}
+  disabled={saving}
+>
+  {saving ? (
+    <ActivityIndicator color="#fff" />
+  ) : (
+    <Text style={styles.btnText}>
+      {isEdit ? "Update Quiz" : "Create Quiz"}
+    </Text>
+  )}
+</Pressable>
       </View>
     </ScrollView>
   );
