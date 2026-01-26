@@ -38,6 +38,9 @@ import AssignStudents from "./pages/admin/AssignStudents"
 import AdminNotes from "./pages/admin/AdminNotes";
 import ReportDetails from "./pages/admin/ReportDetails"
 import ForgotDetails from "./pages/admin/ForgotDetails";
+import AdminQuizzes from "./pages/admin/quizzes/AdminQuizzes";
+import AdminQuizDetail from "./pages/admin/quizzes/AdminQuizDetail";
+import AdminQuizAttemptDetail from "./pages/admin/quizzes/AdminQuizAttemptDetail";
 
 const App = () => {
   const location = useLocation();
@@ -152,6 +155,20 @@ const App = () => {
 <Route
   path="/admin/academics/notes"
   element={<AdminNotes />}
+/>
+
+<Route
+  path="/admin/academics/quizzes"
+  element={<AdminQuizzes/>}
+/>
+
+<Route
+  path="/admin/academics/quizzes/:quizId"
+  element={<AdminQuizDetail/>}
+/>
+<Route
+  path="/admin/academics/quizzes/attempt/:attemptId"
+  element={<AdminQuizAttemptDetail/>}
 />
 
 <Route path="/admin/profile" element={<AdminProfile />} />

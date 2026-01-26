@@ -250,6 +250,25 @@ export const getStudentAttemptDetail = async (req, res) => {
   }
 };
 
+// ADMIN – get all quizzes
+export const getAllQuizzesForAdmin = async (req, res) => {
+  try {
+    console.log("reached")
+    const quizzes = await Quiz.find()
+
+
+    res.json({
+      success: true,
+      quizzes,
+    });
+  } catch (err) {
+    res.status(500).json({
+      success: false,
+      message: err.message,
+    });
+  }
+};
+
 const hasAttempts = async (quizId) => {
   const count = await QuizAttempt.countDocuments({
     quiz_id: quizId,

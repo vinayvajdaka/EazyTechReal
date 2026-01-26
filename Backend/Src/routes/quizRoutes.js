@@ -17,7 +17,8 @@
     getStudentQuizAttemptsMap,
     getAttemptDetailForTeacher,
     getChildQuizHistory,
-    getChildQuizResultDetail
+    getChildQuizResultDetail,
+    getAllQuizzesForAdmin
 
   } from "../controllers/quizController.js";
 
@@ -28,27 +29,30 @@
   const router = express.Router();
 
   /* TEACHER */
-  router.post("/", authMiddleware, roleGuard("teacher"), createQuiz);
-  router.post("/:quizId/question", authMiddleware, roleGuard("teacher"), addQuestion);
-  router.put("/:id/publish", authMiddleware, roleGuard("teacher"), publishQuiz);
-
-  /* STUDENT */
-  router.get("/student", authMiddleware, roleGuard("student"), getStudentQuizzes);
-  router.post("/:quizId/attempt", authMiddleware, roleGuard("student"), submitQuiz);
-
-  // teacher
-router.get("/teacher/quizzes",authMiddleware, getTeacherQuizzes);
-
-// quiz
-    router.get("/:quizId/questions", getQuizQuestions);
-router.get("/:quizId/attempts", getQuizAttempts);
-router.get("/attempts/:attemptId", getAttemptDetailForTeacher);
+  /* ================= ADMIN ================= */
 router.get(
-  "/:quizId/attempts/self",
+  "/admin",
   authMiddleware,
-  getStudentAttemptDetail
+  roleGuard("admin"),
+  getAllQuizzesForAdmin
 );
 
+/* ================= PARENT ================= */
+router.get(
+  "/parent/:studentId",
+  authMiddleware,
+  roleGuard("parent"),
+  getChildQuizHistory
+);
+
+router.get(
+  "/parent/attempt/:attemptId",
+  authMiddleware,
+  roleGuard("parent"),
+  getChildQuizResultDetail
+);
+
+/* ================= STUDENT ================= */
 router.get(
   "/student/attempted",
   authMiddleware,
@@ -56,17 +60,27 @@ router.get(
   getStudentQuizAttemptsMap
 );
 
+router.get(
+  "/:quizId/attempts/self",
+  authMiddleware,
+  getStudentAttemptDetail
+);
+
+/* ================= TEACHER / QUIZ ================= */
+router.get("/teacher/quizzes", authMiddleware, getTeacherQuizzes);
+
+router.get("/:quizId/questions", getQuizQuestions);
+router.get("/:quizId/attempts", getQuizAttempts);
+router.get("/attempts/:attemptId", getAttemptDetailForTeacher);
+
+/* ================= MUTATIONS ================= */
 router.put("/questions/:questionId", updateQuizQuestion);
 router.delete("/questions/:questionId", deleteQuizQuestion);
-
 router.put("/:quizId", updateQuiz);
 router.delete("/:quizId", deleteQuiz);
 
+/* ================= ⚠️ LAST ================= */
 router.get("/:quizId", getQuizById);
-
-
-router.get("/parent/:studentId",authMiddleware,roleGuard("parent"),getChildQuizHistory)
-router.get("/parent/attempt/:attemptId",authMiddleware,roleGuard("parent"),getChildQuizResultDetail)
 
 
 

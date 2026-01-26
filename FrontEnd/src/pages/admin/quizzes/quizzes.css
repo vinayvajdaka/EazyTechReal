@@ -1,0 +1,147 @@
+/* ================= PAGE ================= */
+.quiz-page {
+  width: 100%;
+  color: #fff;
+}
+
+/* ================= HEADER ================= */
+.page-title {
+  margin-bottom: 16px;
+}
+
+.page-title + p {
+  color: #9fa6b2;
+  font-size: 14px;
+}
+
+/* ================= FILTERS ================= */
+.filters {
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+  padding: 16px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
+}
+
+.filters select {
+  padding: 10px 12px;
+  background: rgba(0, 0, 0, 0.6);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #fff;
+  border-radius: 10px;
+}
+
+/* ================= GRID ================= */
+.quiz-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 16px;
+}
+
+/* ================= QUIZ CARD ================= */
+.quiz-card {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 14px;
+  padding: 14px;
+  cursor: pointer;
+  transition: border-color 0.2s ease, transform 0.2s ease;
+}
+
+.quiz-card:hover {
+  border-color: #6366f1;
+  transform: translateY(-2px);
+}
+
+.quiz-card h3 {
+  font-size: 16px;
+  margin-bottom: 6px;
+}
+
+/* ================= META ================= */
+.meta {
+  font-size: 12px;
+  color: #9ca3af;
+}
+
+/* ================= TEACHER ================= */
+.teacher {
+  font-size: 12px;
+  color: #c7d2fe;
+  margin-top: 6px;
+}
+
+/* ================= STATES ================= */
+.muted {
+  color: #9ca3af;
+  font-size: 13px;
+}
+
+/* ================= BUTTONS ================= */
+.back-btn {
+  background: none;
+  border: none;
+  color: #a5b4fc;
+  margin-bottom: 12px;
+  cursor: pointer;
+}
+
+.primary-btn {
+  margin-top: 14px;
+  padding: 10px 16px;
+  background: #6366f1;
+  border: none;
+  color: #fff;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+/* ================= DETAILS / ATTEMPTS ================= */
+.detail-card,
+.attempt-card,
+.question-card {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 14px;
+  padding: 14px;
+  margin-bottom: 14px;
+}
+
+.attempt-card:hover {
+  border-color: #6366f1;
+}
+
+/* ================= GRID DETAILS ================= */
+.detail-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  margin: 12px 0;
+}
+
+/* ================= SCORE ================= */
+.score {
+  color: #22c55e;
+  font-weight: 600;
+}
+
+/* ================= OPTIONS ================= */
+.option {
+  padding: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 8px;
+  margin-top: 6px;
+}
+
+.correct {
+  background: #022c22;
+  border-color: #22c55e;
+}
+
+.wrong {
+  background: #3f1d1d;
+  border-color: #ef4444;
+}

@@ -1082,6 +1082,134 @@ const resetUserPassword = async (id, newPassword) => {
   }
 };
 
+// ======================= ADMIN QUIZZES =======================
+
+const [adminQuizzes, setAdminQuizzes] = useState([]);
+const [adminQuizAttempts, setAdminQuizAttempts] = useState([]);
+const [adminAttemptDetail, setAdminAttemptDetail] = useState(null);
+const [quizLoading, setQuizLoading] = useState(false);
+
+// GET ALL QUIZZES (ADMIN)
+const getAllQuizzesForAdmin = async () => {
+  try {
+    setQuizLoading(true);
+
+    const res = await api.get("/quizzes/admin/", {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+console.log(res)
+    if (!res.data.success) {
+      return { success: false };
+    }
+
+    setAdminQuizzes(res.data.quizzes || []);
+
+    return {
+      success: true,
+      quizzes: res.data.quizzes,
+    };
+  } catch (err) {
+    console.log("err",err)
+    return {
+     
+      success: false,
+      message:
+        err.response?.data?.message || "Failed to fetch quizzes",
+    };
+  } finally {
+    setQuizLoading(false);
+  }
+};
+
+// GET QUIZ BY ID (ADMIN)
+const getQuizByIdAdmin = async (quizId) => {
+  try {
+    setQuizLoading(true);
+
+    const res = await api.get(`/quizzes/${quizId}`, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+
+    if (!res.data.success) {
+      return { success: false };
+    }
+
+    return {
+      success: true,
+      quiz: res.data.quiz,
+    };
+  } catch (err) {
+    return {
+      success: false,
+      message:
+        err.response?.data?.message || "Failed to load quiz",
+    };
+  } finally {
+    setQuizLoading(false);
+  }
+};
+
+// GET QUIZ ATTEMPTS (ADMIN)
+const getQuizAttemptsAdmin = async (quizId) => {
+  try {
+    setQuizLoading(true);
+
+    const res = await api.get(`/quizzes/${quizId}/attempts`, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+
+    if (!res.data.success) {
+      return { success: false };
+    }
+
+    setAdminQuizAttempts(res.data.attempts || []);
+
+    return {
+      success: true,
+      attempts: res.data.attempts,
+    };
+  } catch (err) {
+    return {
+      success: false,
+      message:
+        err.response?.data?.message || "Failed to load attempts",
+    };
+  } finally {
+    setQuizLoading(false);
+  }
+}
+
+// GET ATTEMPT DETAIL (ADMIN)
+const getAttemptDetailAdmin = async (attemptId) => {
+  try {
+    setQuizLoading(true);
+
+    const res = await api.get(`/quizzes/attempts/${attemptId}`, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+
+    if (!res.data.success) {
+      return { success: false };
+    }
+
+    setAdminAttemptDetail(res.data.attempt);
+
+    return {
+      success: true,
+      attempt: res.data.attempt,
+    };
+  } catch (err) {
+    return {
+      success: false,
+      message:
+        err.response?.data?.message ||
+        "Failed to load attempt detail",
+    };
+  } finally {
+    setQuizLoading(false);
+  }
+};
+
   return (
     <AppContext.Provider
       value={{
@@ -1158,6 +1286,17 @@ const resetUserPassword = async (id, newPassword) => {
         getAllForgotRequests,
         getForgotRequestById,
         resetUserPassword,
+
+        // ===== ADMIN QUIZZES =====
+    adminQuizzes,
+    adminQuizAttempts,
+    adminAttemptDetail,
+    quizLoading,
+
+    getAllQuizzesForAdmin,
+    getQuizByIdAdmin,
+    getQuizAttemptsAdmin,
+    getAttemptDetailAdmin,
       }}
     >
       {children}
