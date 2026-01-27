@@ -41,6 +41,7 @@ import ForgotDetails from "./pages/admin/ForgotDetails";
 import AdminQuizzes from "./pages/admin/quizzes/AdminQuizzes";
 import AdminQuizDetail from "./pages/admin/quizzes/AdminQuizDetail";
 import AdminQuizAttemptDetail from "./pages/admin/quizzes/AdminQuizAttemptDetail";
+import AdminChangePassword from "./pages/admin/AdminChangePassword";
 
 const App = () => {
   const location = useLocation();
@@ -172,6 +173,7 @@ const App = () => {
 />
 
 <Route path="/admin/profile" element={<AdminProfile />} />
+<Route path="/admin/profile/change-password" element={<AdminChangePassword />} />
 <Route path="/admin/profile/edit" element={<EditAdminProfile />} />
 <Route path="/admin/inbox" element={<Inbox />} />
 <Route path="/admin/inbox/inquiry/:id" element={<InboxDetails />} />

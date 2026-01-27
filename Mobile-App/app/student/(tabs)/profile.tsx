@@ -144,6 +144,17 @@ export default function StudentProfile() {
   <Text style={styles.myReportsText}>My Reports</Text>
 </Pressable>
 
+{/* ================= CHANGE PASSWORD ================= */}
+<Pressable
+  style={styles.changePasswordBtn}
+  onPress={() => router.push("/common/change-password")}
+>
+  <Ionicons name="key-outline" size={20} color="#a5b4fc" />
+  <Text style={styles.changePasswordText}>
+    Change Password
+  </Text>
+</Pressable>
+
       {/* ================= LOGOUT ================= */}
       <Pressable style={styles.logoutBtn} onPress={handleLogout}>
         <Ionicons name="log-out-outline" size={20} color="#ef4444" />
@@ -165,6 +176,22 @@ function InfoRow({ label, value }: any) {
 
 /* ================= STYLES ================= */
 const styles = StyleSheet.create({
+  changePasswordBtn: {
+  marginTop: 16,
+  padding: 14,
+  borderRadius: 10,
+  backgroundColor: "#020617",
+  flexDirection: "row",
+  justifyContent: "center",
+  gap: 8,
+  borderWidth: 1,
+  borderColor: "#6366f1",
+},
+changePasswordText: {
+  color: "#a5b4fc",
+  fontSize: 15,
+  fontWeight: "500",
+},
    myReportsBtn: {
   marginTop: 12,
   padding: 14,

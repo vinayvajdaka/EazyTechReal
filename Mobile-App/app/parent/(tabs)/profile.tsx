@@ -195,6 +195,16 @@ export default function ParentProfile() {
   <Text style={styles.myReportsText}>My Reports</Text>
 </Pressable>
 
+<Pressable
+  style={styles.changePasswordBtn}
+  onPress={() => router.push("/common/change-password")}
+>
+  <Ionicons name="key-outline" size={20} color="#a5b4fc" />
+  <Text style={styles.changePasswordText}>
+    Change Password
+  </Text>
+</Pressable>
+
 
       {/* ================= LOGOUT ================= */}
       <View style={{ paddingBottom: 40 }}>
@@ -234,9 +244,25 @@ function Badge({ text, active }: any) {
 /* ================= STYLES ================= */
 
 const styles = StyleSheet.create({
+  changePasswordBtn: {
+    marginBottom:20,
+  marginTop: 16,
+  padding: 14,
+  borderRadius: 10,
+  backgroundColor: "#020617",
+  flexDirection: "row",
+  justifyContent: "center",
+  gap: 8,
+  borderWidth: 1,
+  borderColor: "#6366f1",
+},
+changePasswordText: {
+  color: "#a5b4fc",
+  fontSize: 15,
+  fontWeight: "500",
+},
    myReportsBtn: {
   marginTop: 5,
-  marginBottom:20,
   padding: 14,
   borderRadius: 10,
   backgroundColor: "#020617",

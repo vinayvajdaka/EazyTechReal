@@ -1,4 +1,4 @@
-/* PAGE WRAPPER */
+/* ================= PAGE WRAPPER ================= */
 .admin-profile-wrapper {
   min-height: 100vh;
   display: flex;
@@ -7,7 +7,7 @@
   background: #000;
 }
 
-/* CARD */
+/* ================= CARD ================= */
 .admin-profile-card {
   width: 360px;
   background: linear-gradient(180deg, #020617, #000);
@@ -19,12 +19,15 @@
   transition: transform 0.3s ease, box-shadow 0.3s ease;
 }
 
+.admin-profile-card h2{
+  margin-bottom: 20px;
+}
 .admin-profile-card:hover {
   transform: translateY(-4px);
   box-shadow: 0 0 60px rgba(255, 255, 255, 0.05);
 }
 
-/* AVATAR */
+/* ================= AVATAR ================= */
 .admin-avatar {
   width: 90px;
   height: 90px;
@@ -50,7 +53,7 @@
   color: #9ca3af;
 }
 
-/* NAME */
+/* ================= NAME ================= */
 .admin-name {
   color: #fff;
   font-size: 20px;
@@ -63,7 +66,7 @@
   margin-top: 4px;
 }
 
-/* TAGS */
+/* ================= TAGS ================= */
 .admin-tags {
   display: flex;
   justify-content: center;
@@ -93,14 +96,14 @@
   color: #ef4444;
 }
 
-/* DIVIDER */
+/* ================= DIVIDER ================= */
 .admin-divider {
   height: 1px;
   background: #111;
   margin: 20px 0;
 }
 
-/* DETAILS */
+/* ================= DETAILS ================= */
 .admin-details {
   display: flex;
   flex-direction: column;
@@ -122,48 +125,95 @@
   font-weight: 500;
 }
 
-/* ACTIONS */
+/* ================= INPUTS (CHANGE PASSWORD) ================= */
+.admin-profile-card input {
+  width: 100%;
+  padding: 12px 14px;
+  margin-bottom: 12px;
+  background: #020617;
+  border: 1px solid #1f2933;
+  border-radius: 10px;
+  color: #fff;
+  font-size: 14px;
+}
+
+.admin-profile-card input::placeholder {
+  color: #6b7280;
+}
+
+.admin-profile-card input:focus {
+  outline: none;
+  border-color: #6366f1;
+  box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.25);
+}
+
+/* ================= ACTION BUTTONS ================= */
 .admin-actions {
   display: flex;
   gap: 12px;
   margin-top: 24px;
 }
 
-.btn-edit,
-.btn-logout {
+/* Primary / Edit */
+.btn-edit {
   flex: 1;
   padding: 10px 0;
   border-radius: 10px;
   font-size: 14px;
   cursor: pointer;
-  transition: all 0.25s ease;
-}
-
-.btn-edit {
   background: #020617;
   color: #e5e7eb;
   border: 1px solid #1f2933;
+  transition: all 0.25s ease;
+  
 }
+
+.update-btn{
+  margin-right: 40px;
+  padding: 10px;
+}
+
 
 .btn-edit:hover {
   background: #030712;
   border-color: #374151;
 }
 
+/* Secondary */
+.btn-secondary {
+  flex: 1;
+  padding: 10px;
+  border-radius: 10px;
+  font-size: 14px;
+  cursor: pointer;
+  background: transparent;
+  color: #a5b4fc;
+  border: 1px solid rgba(165, 180, 252, 0.4);
+  transition: all 0.25s ease;
+}
+
+.btn-secondary:hover {
+  background: rgba(165, 180, 252, 0.1);
+}
+
+/* Logout */
 .btn-logout {
+  flex: 1;
+  padding: 10px 0;
+  border-radius: 10px;
+  font-size: 14px;
+  cursor: pointer;
   background: transparent;
   color: #ef4444;
   border: 1px solid rgba(239, 68, 68, 0.4);
+  transition: all 0.25s ease;
 }
 
 .btn-logout:hover {
   background: rgba(239, 68, 68, 0.1);
 }
 
-/* ================================
-   RESPONSIVE – ADMIN PROFILE
-   (MATCHES CURRENT CLASS NAMES)
-================================ */
+/* ================= RESPONSIVE ================= */
 
 /* TABLET */
 @media (max-width: 1024px) {
@@ -182,7 +232,6 @@
 
   .admin-profile-card {
     width: 100%;
-    max-width: 100%;
     padding: 22px 18px;
     border-radius: 14px;
   }
@@ -204,29 +253,16 @@
     font-size: 12px;
   }
 
-  .admin-tags {
-    flex-wrap: wrap;
-    gap: 6px;
-  }
-
-  .admin-details {
-    gap: 10px;
-  }
-
-  .admin-detail-row {
-    font-size: 12px;
-  }
-
   .admin-actions {
     flex-direction: column;
     gap: 10px;
   }
 
   .btn-edit,
+  .btn-secondary,
   .btn-logout {
     width: 100%;
     padding: 12px 0;
-    font-size: 14px;
   }
 }
 

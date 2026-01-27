@@ -12,7 +12,6 @@ export default function AdminProfile() {
   return (
     <div className="admin-profile-wrapper">
       <div className="admin-profile-card">
-
         {/* AVATAR */}
         <div className="admin-avatar">
           {admin.avatar ? (
@@ -52,6 +51,14 @@ export default function AdminProfile() {
             onClick={() => navigate("/admin/profile/edit")}
           >
             Edit Profile
+          </button>
+
+          {/* 🔐 CHANGE PASSWORD */}
+          <button
+            className="btn-secondary"
+            onClick={() => navigate("/admin/profile/change-password")}
+          >
+            Change Password
           </button>
 
           <button className="btn-logout" onClick={logout}>

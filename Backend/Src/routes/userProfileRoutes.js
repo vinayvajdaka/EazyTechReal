@@ -2,6 +2,7 @@ import express from "express";
 import {
   getMyProfile,
   updateMyProfile,
+  changePassword
 } from "../controllers/profiileController.js";
 import { authMiddleware, } from "../middlewares/authMiddleware.js";
 import {uploadAvatar} from "../middlewares/upload.js"
@@ -19,3 +20,11 @@ router.put(
   updateMyProfile
 );
 export default router;
+
+
+/* CHANGE PASSWORD */
+router.put(
+  "/change-password",
+  authMiddleware,
+  changePassword
+);

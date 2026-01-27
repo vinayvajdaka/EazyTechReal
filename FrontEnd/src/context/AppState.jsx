@@ -1210,6 +1210,40 @@ const getAttemptDetailAdmin = async (attemptId) => {
   }
 };
 
+
+// ======================= CHANGE PASSWORD =======================
+const changeMyPassword = async (old_password, new_password) => {
+  try {
+    const res = await api.put(
+      "/user/change-password",
+      { old_password, new_password },
+      {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      }
+    );
+
+    if (!res.data.success) {
+      return {
+        success: false,
+        message: res.data.message || "Failed to change password",
+      };
+    }
+
+    return {
+      success: true,
+      message: "Password changed successfully",
+    };
+  } catch (err) {
+    return {
+      success: false,
+      message:
+        err.response?.data?.message || "Something went wrong",
+    };
+  }
+};
+
   return (
     <AppContext.Provider
       value={{
@@ -1263,6 +1297,7 @@ const getAttemptDetailAdmin = async (attemptId) => {
         setAdmin,
         getAdminProfile,
         updateMyProfile,
+        changeMyPassword,
 
         //Inquiry
         createInquiry,
