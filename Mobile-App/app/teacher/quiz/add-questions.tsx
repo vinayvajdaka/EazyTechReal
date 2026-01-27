@@ -113,7 +113,7 @@ export default function AddQuestions() {
         const payload = { ...q };
         delete payload.__local;
 
-        await API.post(`/quizzes/${quizId}/question`, payload);
+        await API.post(`/quizzes/add-que/${quizId}`, payload);
       }
 
       Alert.alert("Success", "Questions saved");
@@ -132,7 +132,8 @@ export default function AddQuestions() {
         err?.response?.data?.message || "Failed to save questions",[
           {
             text:"OK",
-            onPress:()=>router.replace("/teacher/quiz")
+             onPress: () => router.replace("/teacher/quiz"),
+           
           }
         ]
       );
@@ -144,7 +145,7 @@ export default function AddQuestions() {
   /* ================= PUBLISH ================= */
   const publishQuiz = async () => {
     try {
-      await API.put(`/quizzes/${quizId}/publish`);
+      await API.put(`/quizzes/publish/${quizId}`);
       Alert.alert("Published", "Quiz is now live", [
         {
           text: "OK",

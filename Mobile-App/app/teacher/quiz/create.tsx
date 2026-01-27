@@ -125,7 +125,7 @@ export default function CreateQuiz() {
         return;
       }
 
-      const res = await API.post("/quizzes", {
+      const res = await API.post("/quizzes/", {
         title,
         description,
         standard_id: activeStandardId,

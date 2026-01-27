@@ -53,6 +53,12 @@ router.get(
 );
 
 /* ================= STUDENT ================= */
+
+router.get(
+  "/student/",authMiddleware,getStudentQuizzes
+)
+
+router.post("/:quizId/attempt/",authMiddleware,submitQuiz)
 router.get(
   "/student/attempted",
   authMiddleware,
@@ -67,7 +73,11 @@ router.get(
 );
 
 /* ================= TEACHER / QUIZ ================= */
+router.post('/',authMiddleware,createQuiz)
 router.get("/teacher/quizzes", authMiddleware, getTeacherQuizzes);
+router.post("/add-que/:quizId", authMiddleware, addQuestion);
+router.put("/publish/:quizId", authMiddleware, publishQuiz);
+
 
 router.get("/:quizId/questions", getQuizQuestions);
 router.get("/:quizId/attempts", getQuizAttempts);

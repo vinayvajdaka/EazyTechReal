@@ -17,6 +17,7 @@ import reportRoutes from "./routes/reportRoutes.js"
 import inboxRoutes from "./routes/inboxRoutes.js"
 import forgotPasswordRoutes from './routes/forgotPasswordRoutes.js'
 import quizRoutes from "./routes/quizRoutes.js"
+import leaderboardRoutes from "./routes/leaderboardRoutes.js"
 
 import path from "path"
 
@@ -68,6 +69,8 @@ app.use("/api/inbox", inboxRoutes);
 app.use("/api/forgot-password", forgotPasswordRoutes);
 
 app.use("/api/quizzes", quizRoutes);
+
+app.use("/api/leaderboard", leaderboardRoutes);
 
 
 

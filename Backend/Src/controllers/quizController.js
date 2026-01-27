@@ -41,6 +41,8 @@ export const addQuestion = async (req, res) => {
     const { quizId } = req.params;
     const { question_text, options, correct_option, marks } = req.body;
 
+    console.log(req.body)
+
     // 1️⃣ Check quiz exists
     const quiz = await Quiz.findById(quizId);
     if (!quiz) {
@@ -98,7 +100,8 @@ export const addQuestion = async (req, res) => {
 
   export const publishQuiz = async (req, res) => {
     try {
-      const quiz = await Quiz.findById(req.params.id);
+      
+      const quiz = await Quiz.findById(req.params.quizId);
 
       if (!quiz) {
         return res.status(404).json({ success: false });
