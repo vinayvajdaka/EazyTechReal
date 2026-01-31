@@ -1,0 +1,180 @@
+/* ================= ROOT PAGE ================= */
+.leaderboard-page {
+  min-height: 100vh;
+  padding: 28px 36px;
+  background: #000000;
+  color: #ffffff;
+}
+
+/* ================= HEADER ================= */
+.leaderboard-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 34px;
+}
+
+.leaderboard-header h1 {
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: 0.3px;
+}
+
+.leaderboard-header p {
+  margin-top: 4px;
+  font-size: 13px;
+  color: #9ca3af;
+}
+
+/* ================= SELECT ================= */
+.leaderboard-header select {
+  background: #050505;
+  border: 1px solid #1a1a1a;
+  color: #ffffff;
+  padding: 10px 16px;
+  border-radius: 12px;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.leaderboard-header select:focus {
+  outline: none;
+  border-color: #6366f1;
+}
+
+/* ================= LOADING / EMPTY ================= */
+.loading-text,
+.no-data {
+  text-align: center;
+  margin-top: 100px;
+  color: #6b7280;
+  font-size: 14px;
+}
+
+/* ================= PODIUM ================= */
+.podium {
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  gap: 20px;
+  margin: 40px 0 48px;
+}
+
+/* ================= PODIUM CARD ================= */
+.podium-card {
+  width: 160px;
+  height: 210px;
+  background: #050505;
+  border: 1px solid #1a1a1a;
+  border-radius: 20px;
+  padding: 18px 14px;
+  text-align: center;
+  transition: all 0.25s ease;
+}
+
+/* 🥇 FIRST */
+.podium-card.first {
+  height: 245px;
+  border-color: #facc15;
+  box-shadow:
+    0 0 0 2px rgba(250, 204, 21, 0.25),
+    0 18px 50px rgba(250, 204, 21, 0.15);
+  transform: translateY(-14px);
+}
+
+/* ================= AVATAR ================= */
+.podium-card .avatar {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  background: #0a0a0a;
+  border: 1px solid #1f2933;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 14px;
+  font-size: 22px;
+  font-weight: 700;
+  color: #a5b4fc;
+}
+
+/* ================= PODIUM TEXT ================= */
+.podium-card .rank {
+  display: block;
+  font-size: 13px;
+  font-weight: 700;
+  color: #facc15;
+  margin-bottom: 6px;
+}
+
+.podium-card h4 {
+  font-size: 14px;
+  font-weight: 600;
+  margin: 6px 0;
+}
+
+.podium-card p {
+  font-size: 13px;
+  font-weight: 700;
+  color: #22c55e;
+}
+
+/* ================= TABLE ================= */
+.leaderboard-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0 12px;
+}
+
+/* TABLE HEADER */
+.leaderboard-table thead th {
+  text-align: left;
+  font-size: 12px;
+  color: #9ca3af;
+  padding: 6px 16px;
+}
+
+/* TABLE ROW */
+.leaderboard-table tbody tr {
+  background: #050505;
+  border: 1px solid #1a1a1a;
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease,
+    transform 0.15s ease,
+    box-shadow 0.15s ease;
+  cursor: pointer;
+}
+
+/* TABLE CELL */
+.leaderboard-table td {
+  padding: 16px;
+  font-size: 14px;
+}
+
+/* RANK COLUMN */
+.leaderboard-table td:first-child {
+  width: 90px;
+  color: #a5b4fc;
+  font-weight: 700;
+}
+
+/* NAME */
+.leaderboard-table td:nth-child(2) {
+  font-weight: 600;
+}
+
+/* POINTS */
+.leaderboard-table td:last-child {
+  text-align: right;
+  font-weight: 700;
+  color: #22c55e;
+}
+
+/* 🖤 HOVER EFFECT (PURE BLACK PREMIUM) */
+.leaderboard-table tbody tr:hover {
+  background: #0a0a0a;
+  border-color: #2a2a2a;
+  transform: scale(1.01);
+  box-shadow: 0 0 0 1px rgba(99, 102, 241, 0.12);
+}

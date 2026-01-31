@@ -42,6 +42,7 @@ import AdminQuizzes from "./pages/admin/quizzes/AdminQuizzes";
 import AdminQuizDetail from "./pages/admin/quizzes/AdminQuizDetail";
 import AdminQuizAttemptDetail from "./pages/admin/quizzes/AdminQuizAttemptDetail";
 import AdminChangePassword from "./pages/admin/AdminChangePassword";
+import LeaderBoard from "./pages/admin/LeaderBoard/LeaderBoard";
 
 const App = () => {
   const location = useLocation();
@@ -170,6 +171,10 @@ const App = () => {
 <Route
   path="/admin/academics/quizzes/attempt/:attemptId"
   element={<AdminQuizAttemptDetail/>}
+/>
+<Route
+  path="/admin/academics/leaderboard"
+  element={<LeaderBoard/>}
 />
 
 <Route path="/admin/profile" element={<AdminProfile />} />

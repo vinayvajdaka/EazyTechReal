@@ -1244,6 +1244,31 @@ const changeMyPassword = async (old_password, new_password) => {
   }
 };
 
+// ================= ADMIN LEADERBOARD =================
+// AppContext.jsx
+const getLeaderboard = async ({ standardId, childId } = {}) => {
+  try {
+    let query = "";
+
+    if (childId) {
+      query = `?child_id=${childId}`;
+    } 
+    else if (standardId) {
+      query = `?standard_id=${standardId}`;
+    }
+
+    const res = await api.get(`/leaderboard${query}`, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+    return res.data;
+  } catch (err) {
+    console.error("Leaderboard error", err);
+    return { success: false };
+  }
+};
+
   return (
     <AppContext.Provider
       value={{
@@ -1332,6 +1357,9 @@ const changeMyPassword = async (old_password, new_password) => {
     getQuizByIdAdmin,
     getQuizAttemptsAdmin,
     getAttemptDetailAdmin,
+
+    /* leaderboard */
+    getLeaderboard,
       }}
     >
       {children}
