@@ -42,6 +42,21 @@ export default function ParentTabsLayout() {
         }}
       />
 
+      {/* 🏆 NEW LEADERBOARD TAB */}
+      <Tabs.Screen
+        name="leaderboard"
+        options={{
+          title: "Leaderboard",
+          tabBarIcon: ({ color, focused }) => (
+            <Ionicons
+              name={focused ? "trophy" : "trophy-outline"}
+              size={22}
+              color={color}
+            />
+          ),
+        }}
+      />
+
       <Tabs.Screen
         name="profile"
         options={{
