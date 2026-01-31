@@ -12,6 +12,8 @@ import { useFocusEffect } from "@react-navigation/native";
 import API from "../../../services/API";
 import { BACKEND_URL } from "@/app/config/env";
 
+
+
 export default function ParentLeaderboard() {
   const [loading, setLoading] = useState(true);
 
@@ -92,6 +94,8 @@ export default function ParentLeaderboard() {
 
   return (
     <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>
+        {/* ================= BACK ================= */}
+
       <Text style={styles.title}>🏆 Leaderboard</Text>
 
       {/* ================= CHILD SWITCH ================= */}
@@ -191,6 +195,8 @@ export default function ParentLeaderboard() {
 }
 
 const styles = StyleSheet.create({
+
+    
   center: {
     flex: 1,
     backgroundColor: "#000",

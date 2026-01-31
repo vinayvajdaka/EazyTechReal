@@ -1,40 +1,64 @@
 // controllers/leaderboardController.js
 import User from "../models/user.js";
 
-// controllers/leaderboardController.js
+
+
 export const getLeaderboard = async (req, res) => {
   try {
     const currentUser = req.currentUser;
     let allowedStandards = [];
     let targetStudentId = null;
 
+    /* ================= STUDENT ================= */
     if (currentUser.role === "student") {
       allowedStandards = [currentUser.standard_id];
       targetStudentId = currentUser._id;
     }
 
+    /* ================= PARENT ================= */
     else if (currentUser.role === "parent") {
       const childId = req.query.child_id || currentUser.children[0];
       const child = await User.findById(childId);
 
       if (!child) {
-        return res.status(404).json({ success: false });
+        return res.status(404).json({
+          success: false,
+          message: "Child not found",
+        });
       }
 
       allowedStandards = [child.standard_id];
       targetStudentId = child._id;
     }
 
+    /* ================= TEACHER ================= */
     else if (currentUser.role === "teacher") {
-      allowedStandards = currentUser.assigned_standards || [];
+      // 🔥 FIX HERE
+      if (req.query.standard_id) {
+        allowedStandards = [req.query.standard_id];
+      } else {
+        allowedStandards = currentUser.assigned_standards || [];
+      }
     }
 
+    /* ================= ADMIN ================= */
     else if (currentUser.role === "admin") {
       if (req.query.standard_id) {
         allowedStandards = [req.query.standard_id];
       }
     }
 
+    /* ================= NO STANDARD ================= */
+    if (!allowedStandards.length) {
+      return res.json({
+        success: true,
+        top3: [],
+        rest: [],
+        myRank: null,
+      });
+    }
+
+    /* ================= FETCH STUDENTS ================= */
     const students = await User.find({
       role: "student",
       status: "active",
@@ -69,6 +93,10 @@ export const getLeaderboard = async (req, res) => {
       myRank,
     });
   } catch (err) {
-    res.status(500).json({ success: false });
+    console.error("Leaderboard Error:", err);
+    res.status(500).json({
+      success: false,
+      message: err.message,
+    });
   }
 };

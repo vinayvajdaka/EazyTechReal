@@ -52,6 +52,7 @@ export default function Leaderboard() {
 
   return (
     <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>
+      
       <Text style={styles.title}>🏆 Leaderboard</Text>
 
       {/* ================= TOP 3 PODIUM ================= */}

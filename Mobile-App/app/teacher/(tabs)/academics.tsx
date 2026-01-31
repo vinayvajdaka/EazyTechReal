@@ -17,7 +17,7 @@ export default function TeacherAcademics() {
   useFocusEffect(
     useCallback(() => {
       loadAcademics();
-    }, [])
+    }, []),
   );
 
   const loadAcademics = async () => {
@@ -44,9 +44,7 @@ export default function TeacherAcademics() {
       {/* HEADER */}
       <View style={styles.headerCard}>
         <Text style={styles.batchName}>Teacher Academics</Text>
-        <Text style={styles.subText}>
-          Manage timetable, notes & quizzes
-        </Text>
+        <Text style={styles.subText}>Manage timetable, notes & quizzes</Text>
       </View>
 
       {/* CARDS */}
@@ -67,6 +65,12 @@ export default function TeacherAcademics() {
           icon="clipboard-outline"
           label="Quiz"
           onPress={() => router.push("/teacher/quiz")}
+        />
+
+        <AcademicCard
+          icon="trophy-outline"
+          label="Leaderboard"
+          onPress={() => router.push("/teacher/leaderboard")}
         />
       </View>
     </ScrollView>
