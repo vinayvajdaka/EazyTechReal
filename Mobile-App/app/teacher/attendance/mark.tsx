@@ -5,6 +5,7 @@ import {
   ActivityIndicator,
   Pressable,
   ScrollView,
+  Alert,
 } from "react-native";
 import { useState, useCallback } from "react";
 import { useLocalSearchParams, useFocusEffect, router } from "expo-router";
@@ -19,25 +20,12 @@ export default function MarkAttendance() {
 
   const [loading, setLoading] = useState(true);
   const [students, setStudents] = useState<any[]>([]);
-  const [records, setRecords] = useState<Record<string, Status>>(
-    {}
-  );
+  const [records, setRecords] = useState<Record<string, Status>>({});
+  const [saving, setSaving] = useState(false);
 
-  /* ================= DEBUG PARAMS ================= */
-  console.log("🟡 MarkAttendance params:", {
-    date,
-    standard_id,
-    batch_id,
-    subject_id,
-  });
-
-  /* ================= LOAD DATA ================= */
   useFocusEffect(
     useCallback(() => {
-      if (!batch_id || !subject_id || !date) {
-        console.log("❌ Missing required params");
-        return;
-      }
+      if (!batch_id || !subject_id || !date) return;
       loadAll();
     }, [batch_id, subject_id, date])
   );
@@ -45,43 +33,20 @@ export default function MarkAttendance() {
   const loadAll = async () => {
     try {
       setLoading(true);
-      console.log("📥 Loading students + existing attendance");
 
-      /* 1️⃣ LOAD STUDENTS */
       const studentsRes = await API.get(
         `/attendance/students?batch_id=${batch_id}`
       );
-
-      if (!studentsRes.data?.success) {
-        console.log("❌ Students API failed");
-        setStudents([]);
-        return;
-      }
-
       const studentList = studentsRes.data.students || [];
       setStudents(studentList);
 
-      console.log("👨‍🎓 Students:", studentList.length);
-
-      /* 2️⃣ LOAD EXISTING ATTENDANCE */
       const attRes = await API.get("/attendance/lecture", {
-        params: {
-          date,
-          subject_id,
-          batch_id,
-        },
+        params: { date, subject_id, batch_id },
       });
-
-      console.log(
-        "📦 Existing attendance:",
-        attRes.data
-      );
 
       const existing = attRes.data.attendance || [];
 
-      /* 3️⃣ MERGE */
       const map: Record<string, Status> = {};
-
       studentList.forEach((s: any) => {
         const found = existing.find(
           (a: any) => a.student_id === s._id
@@ -90,68 +55,56 @@ export default function MarkAttendance() {
       });
 
       setRecords(map);
-      console.log("✅ Attendance merged (edit mode)");
-
     } catch (err) {
-      console.log("❌ Load error:", err);
+      console.log("Load error:", err);
     } finally {
       setLoading(false);
     }
   };
 
-  /* ================= TOGGLE ================= */
-  const toggleStatus = (studentId: string) => {
-    setRecords((prev) => {
-      const updated = {
-        ...prev,
-        [studentId]:
-          prev[studentId] === "present"
-            ? "absent"
-            : "present",
-      };
-
-      console.log(
-        `🔁 Toggle ${studentId}:`,
-        updated[studentId]
-      );
-
-      return updated;
-    });
+  const toggleStatus = (id: string) => {
+    setRecords((prev) => ({
+      ...prev,
+      [id]: prev[id] === "present" ? "absent" : "present",
+    }));
   };
 
-  /* ================= SAVE ================= */
-  const saveAttendance = async () => {
-    try {
-      const payload = {
-        date,
-        standard_id,
-        batch_id,
-        subject_id,
-        records: Object.keys(records).map((id) => ({
-          student_id: id,
-          status: records[id],
-        })),
-      };
+ const saveAttendance = async () => {
+    setSaving(true)
+  try {
+    const payload = {
+      date,
+      standard_id,
+      batch_id,
+      subject_id,
+      records: Object.keys(records).map((id) => ({
+        student_id: id,
+        status: records[id],
+      })),
+    };
 
-      console.log("📤 Saving attendance payload:", payload);
+    await API.post("/attendance", payload);
 
-      const res = await API.post(
-        "/attendance",
-        payload
-      );
+    setSaving(false)
 
-      console.log("✅ Attendance saved:", res.data);
-
-      router.back();
-    } catch (err: any) {
-      console.log(
-        "❌ Save attendance error:",
-        err?.response?.data || err
-      );
-    }
-  };
-
-  /* ================= LOADING ================= */
+    Alert.alert(
+      "Attendance Saved ✅",
+      "Attendance has been saved successfully.",
+      [
+        {
+          text: "OK",
+          onPress: () => router.back(),
+        },
+      ]
+    );
+  } catch (err: any) {
+    Alert.alert(
+      "Error ❌",
+      err?.response?.data?.message ||
+        "Failed to save attendance. Please try again."
+    );
+  }
+};
   if (loading) {
     return (
       <View style={styles.center}>
@@ -161,151 +114,203 @@ export default function MarkAttendance() {
   }
 
   return (
-    <ScrollView style={styles.container}>
-      {/* BACK */}
-      <Pressable
-        style={styles.backRow}
-        onPress={() => router.back()}
-      >
-        <Ionicons
-          name="arrow-back"
-          size={20}
-          color="#a5b4fc"
-        />
-        <Text style={styles.backText}>Back</Text>
-      </Pressable>
-
+    <View style={styles.wrapper}>
       {/* HEADER */}
-      <Text style={styles.title}>Mark Attendance</Text>
-      <Text style={styles.sub}>
-        Tap a student to toggle present / absent
-      </Text>
+      <View style={styles.header}>
+        <Pressable onPress={() => router.back()}>
+          <Ionicons name="arrow-back" size={22} color="#fff" />
+        </Pressable>
+        <Text style={styles.headerTitle}>Mark Attendance</Text>
+      </View>
 
-      {/* STUDENTS */}
-      {students.length === 0 ? (
-        <Text style={styles.empty}>
-          No students found
-        </Text>
-      ) : (
-        students.map((s) => {
-          const present =
-            records[s._id] === "present";
+      <ScrollView contentContainerStyle={styles.container}>
+        {/* INFO CARD */}
+        <View style={styles.infoCard}>
+          <Text style={styles.infoTitle}>Today’s Class</Text>
+          <Text style={styles.infoSub}>
+            Tap on a student to mark Present / Absent
+          </Text>
+        </View>
 
-          return (
-            <Pressable
-              key={s._id}
-              onPress={() => toggleStatus(s._id)}
-              style={[
-                styles.studentCard,
-                present
-                  ? styles.present
-                  : styles.absent,
-              ]}
-            >
-              <Text style={styles.name}>
-                {s.first_name} {s.last_name}
-              </Text>
+        {/* STUDENT LIST */}
+        {students.length === 0 ? (
+          <Text style={styles.empty}>No students found</Text>
+        ) : (
+          students.map((s, index) => {
+            const present = records[s._id] === "present";
 
-              <Ionicons
-                name={
-                  present
-                    ? "checkmark-circle"
-                    : "close-circle"
-                }
-                size={22}
-                color={
-                  present ? "#22c55e" : "#ef4444"
-                }
-              />
-            </Pressable>
-          );
-        })
-      )}
+            return (
+              <Pressable
+                key={s._id}
+                onPress={() => toggleStatus(s._id)}
+                style={styles.studentRow}
+              >
+                <View>
+                  <Text style={styles.studentName}>
+                    {index + 1}. {s.first_name} {s.last_name}
+                  </Text>
+                </View>
 
-      {/* SAVE */}
+                <View
+                  style={[
+                    styles.statusPill,
+                    present
+                      ? styles.presentPill
+                      : styles.absentPill,
+                  ]}
+                >
+                  <Ionicons
+                    name={
+                      present
+                        ? "checkmark"
+                        : "close"
+                    }
+                    size={14}
+                    color="#fff"
+                  />
+                  <Text style={styles.statusText}>
+                    {present ? "Present" : "Absent"}
+                  </Text>
+                </View>
+              </Pressable>
+            );
+          })
+        )}
+      </ScrollView>
+
+      {/* SAVE BUTTON */}
       <Pressable
-        style={styles.saveBtn}
-        onPress={saveAttendance}
-      >
-        <Text style={styles.saveText}>
-          Save / Update Attendance
-        </Text>
-      </Pressable>
-    </ScrollView>
+  style={[
+    styles.saveBtn,
+    saving && { opacity: 0.6 },
+  ]}
+  disabled={saving}
+  onPress={saveAttendance}
+>
+  <Text style={styles.saveText}>
+    {saving ? "Saving..." : "Save / Update Attendance"}
+  </Text>
+</Pressable>
+    </View>
   );
 }
 
 /* ================= STYLES ================= */
 
 const styles = StyleSheet.create({
+  wrapper: {
+    flex: 1,
+    backgroundColor: "#000",
+  },
+
   center: {
     flex: 1,
-    backgroundColor: "#000",
     justifyContent: "center",
     alignItems: "center",
-  },
-  container: {
-    flex: 1,
     backgroundColor: "#000",
-    padding: 20,
   },
-  backRow: {
+
+  header: {
+    marginTop: 50,
+    paddingHorizontal: 20,
     flexDirection: "row",
     alignItems: "center",
-    gap: 6,
-    marginTop: 50,
-    marginBottom: 10,
+    gap: 12,
   },
-  backText: {
-    color: "#a5b4fc",
-  },
-  title: {
+
+  headerTitle: {
     color: "#fff",
     fontSize: 20,
     fontWeight: "700",
   },
-  sub: {
-    color: "#9ca3af",
-    fontSize: 13,
+
+  container: {
+    padding: 20,
+    paddingBottom: 120,
+  },
+
+  infoCard: {
+    backgroundColor: "#020617",
+    borderRadius: 14,
+    padding: 16,
+    borderWidth: 1,
+    borderColor: "#111",
     marginBottom: 20,
   },
+
+  infoTitle: {
+    color: "#fff",
+    fontSize: 15,
+    fontWeight: "600",
+  },
+
+  infoSub: {
+    color: "#9ca3af",
+    fontSize: 12,
+    marginTop: 4,
+  },
+
   empty: {
     color: "#9ca3af",
     textAlign: "center",
     marginTop: 40,
   },
-  studentCard: {
-    padding: 16,
+
+  studentRow: {
+    backgroundColor: "#020617",
     borderRadius: 14,
+    padding: 16,
+    marginBottom: 12,
     borderWidth: 1,
-    marginBottom: 10,
+    borderColor: "#111",
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
   },
-  present: {
-    backgroundColor: "#022c22",
-    borderColor: "#22c55e",
-  },
-  absent: {
-    backgroundColor: "#3f1d1d",
-    borderColor: "#ef4444",
-  },
-  name: {
+
+  studentName: {
     color: "#fff",
     fontSize: 14,
     fontWeight: "500",
   },
+
+  statusPill: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: 20,
+  },
+
+  presentPill: {
+    backgroundColor: "#14532d",
+  },
+
+  absentPill: {
+    backgroundColor: "#7f1d1d",
+  },
+
+  statusText: {
+    color: "#fff",
+    fontSize: 12,
+    fontWeight: "600",
+  },
+
   saveBtn: {
-    marginTop: 20,
-    padding: 16,
-    borderRadius: 14,
-    backgroundColor: "#312e81",
+    position: "absolute",
+    bottom: 20,
+    left: 20,
+    right: 20,
+    backgroundColor: "#4f46e5",
+    paddingVertical: 16,
+    borderRadius: 16,
     alignItems: "center",
   },
+
   saveText: {
     color: "#fff",
-    fontWeight: "600",
     fontSize: 15,
+    fontWeight: "700",
   },
 });
