@@ -7,6 +7,9 @@ import {
   getChildAttendance,
   getAttendanceAdmin,
   getAttendanceSummary,
+  getTeacherTodayLectures,
+  getAttendanceStudents,
+  getLectureAttendance,
 } from "../controllers/attendanceController.js";
 
 const router = express.Router();
@@ -18,6 +21,20 @@ router.post(
   authMiddleware,
   takeAttendance
 );
+
+router.get(
+  "/students",               // 
+  authMiddleware,
+  getAttendanceStudents
+);
+
+router.get(
+  "/lecture",
+  authMiddleware,
+  getLectureAttendance
+);
+
+router.get("/teacher/today",authMiddleware,getTeacherTodayLectures)
 
 /* ================= STUDENT ================= */
 /* View own attendance */

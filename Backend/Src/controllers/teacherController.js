@@ -89,14 +89,19 @@ export const getTeacherTimetable = async (req, res) => {
           console.log("    ✅ Lecture matched");
 
           result.push({
-            standard_id: tt.standard_id._id,
-            standard_name: tt.standard_id.name,
-            batch_name: tt.batch_id.name,
-            day: dayObj.day,
-            start_time: lec.start_time,
-            end_time: lec.end_time,
-            subject: lec.subject_id?.name || "—",
-          });
+  standard_id: tt.standard_id._id,
+  standard_name: tt.standard_id.name,
+
+  batch_id: tt.batch_id._id,        // ✅ FIX
+  batch_name: tt.batch_id.name,
+
+  subject_id: lec.subject_id?._id,  // ✅ FIX
+  subject: lec.subject_id?.name || "—",
+
+  day: dayObj.day,
+  start_time: lec.start_time,
+  end_time: lec.end_time,
+});
         });
       });
     });

@@ -17,6 +17,13 @@ export const takeAttendance = async (req, res) => {
       records, // [{ student_id, status }]
     } = req.body;
 
+    if (!date || !standard_id || !batch_id || !subject_id) {
+      return res.status(400).json({
+        success: false,
+        message: "Missing required fields",
+      });
+    }
+
     if (!records || records.length === 0) {
       return res.status(400).json({
         success: false,
@@ -24,11 +31,38 @@ export const takeAttendance = async (req, res) => {
       });
     }
 
-    /* ===== 1️⃣ CHECK TIMETABLE ===== */
-    const dayName = new Date(date).toLocaleDateString("en-US", {
+    /* ================= DAY FIX ================= */
+    const DAY_MAP = {
+      Sunday: "sun",
+      Monday: "mon",
+      Tuesday: "tue",
+      Wednesday: "wed",
+      Thursday: "thu",
+      Friday: "fri",
+      Saturday: "sat",
+    };
+
+    const fullDay = new Date(date).toLocaleDateString("en-US", {
       weekday: "long",
     });
 
+    const dayName = DAY_MAP[fullDay];
+
+    /* ================= DATE NORMALIZATION ================= */
+    const normalizedDate = new Date(date);
+    normalizedDate.setHours(0, 0, 0, 0);
+
+    console.log("🧪 Attendance validation:", {
+      fullDay,
+      dayName,
+      normalizedDate,
+      standard_id,
+      batch_id,
+      subject_id,
+      teacher: teacher._id,
+    });
+
+    /* ================= 1️⃣ TIMETABLE CHECK ================= */
     const timetable = await Timetable.findOne({
       standard_id,
       batch_id,
@@ -39,13 +73,16 @@ export const takeAttendance = async (req, res) => {
     });
 
     if (!timetable) {
+      console.log("❌ Timetable not found");
       return res.status(403).json({
         success: false,
         message: "No timetable lecture found for today",
       });
     }
 
-    /* ===== 2️⃣ VALIDATE STUDENTS ===== */
+    console.log("✅ Timetable verified");
+
+    /* ================= 2️⃣ VALIDATE STUDENTS ================= */
     const studentIds = records.map((r) => r.student_id);
 
     const validStudents = await User.find({
@@ -57,22 +94,25 @@ export const takeAttendance = async (req, res) => {
     }).select("_id");
 
     if (validStudents.length !== records.length) {
+      console.log("❌ Student validation failed");
       return res.status(400).json({
         success: false,
         message: "Invalid students in attendance list",
       });
     }
 
-    /* ===== 3️⃣ UPSERT ATTENDANCE ===== */
+    console.log("✅ Students validated:", validStudents.length);
+
+    /* ================= 3️⃣ UPSERT ATTENDANCE ================= */
     const ops = records.map((r) => ({
       updateOne: {
         filter: {
-          date,
+          date: normalizedDate,
           student_id: r.student_id,
           subject_id,
         },
         update: {
-          date,
+          date: normalizedDate,
           standard_id,
           batch_id,
           subject_id,
@@ -86,16 +126,141 @@ export const takeAttendance = async (req, res) => {
 
     await Attendance.bulkWrite(ops);
 
-    res.json({
+    console.log("✅ Attendance upsert completed");
+
+    return res.json({
       success: true,
       message: "Attendance saved successfully",
     });
   } catch (err) {
-    console.error("Take attendance error:", err);
+    console.error("❌ Take attendance error:", err);
+    return res.status(500).json({
+      success: false,
+      message: err.message,
+    });
+  }
+};
+
+/* =========================================
+   TEACHER → GET STUDENTS BY BATCH
+   ========================================= */
+export const getAttendanceStudents = async (req, res) => {
+  try {
+    const teacher = req.currentUser;
+    const { batch_id } = req.query;
+
+    if (!batch_id) {
+      return res.status(400).json({
+        success: false,
+        message: "batch_id required",
+      });
+    }
+
+    const students = await User.find({
+      role: "student",
+      status: "active",
+      batch_id,
+    }).select("first_name last_name");
+
+    res.json({
+      success: true,
+      students,
+    });
+  } catch (err) {
+    console.error("Load students error:", err);
+    res.status(500).json({ success: false });
+  }
+};
+
+export const getLectureAttendance = async (req, res) => {
+  try {
+    const { date, subject_id, batch_id } = req.query;
+
+    if (!date || !subject_id || !batch_id) {
+      return res.status(400).json({
+        success: false,
+        message: "Missing required params",
+      });
+    }
+
+    /* 🔥 NORMALIZE DAY RANGE */
+    const start = new Date(date);
+    start.setHours(0, 0, 0, 0);
+
+    const end = new Date(date);
+    end.setHours(23, 59, 59, 999);
+
+    console.log("🗓️ Attendance date range:", start, end);
+
+    const attendance = await Attendance.find({
+      batch_id,
+      subject_id,
+      date: { $gte: start, $lte: end },
+    }).select("student_id status");
+
+    console.log(
+      "📦 Existing attendance records:",
+      attendance.length
+    );
+
+    res.json({
+      success: true,
+      attendance,
+    });
+  } catch (err) {
+    console.error("❌ getLectureAttendance error:", err);
     res.status(500).json({
       success: false,
       message: err.message,
     });
+  }
+};
+
+/* =========================================
+   TEACHER → TODAY'S LECTURES (FROM TIMETABLE)
+   ========================================= */
+export const getTeacherTodayLectures = async (req, res) => {
+  try {
+    const teacher = req.currentUser;
+
+    const today = new Date().toLocaleDateString("en-US", {
+      weekday: "long",
+    });
+
+    const timetables = await Timetable.find({
+      is_active: true,
+      "days.day": today,
+      "days.lectures.teacher_id": teacher._id,
+    })
+      .populate("standard_id")
+      .populate("batch_id")
+      .populate("days.lectures.subject_id");
+
+    const lectures = [];
+
+    timetables.forEach((tt) => {
+      tt.days.forEach((d) => {
+        if (d.day !== today) return;
+
+        d.lectures.forEach((lec) => {
+          if (String(lec.teacher_id) === String(teacher._id)) {
+            lectures.push({
+              standard_id: tt.standard_id,
+              batch_id: tt.batch_id,
+              lecture: lec,
+            });
+          }
+        });
+      });
+    });
+
+    res.json({
+      success: true,
+      lectures,
+    });
+  } catch (err) {
+    console.error("Today lectures error:", err);
+    res.status(500).json({ success: false });
   }
 };
 
