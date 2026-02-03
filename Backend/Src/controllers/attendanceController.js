@@ -337,11 +337,27 @@ export const getAttendanceAdmin = async (req, res) => {
 
 export const getAttendanceSummary = async (req, res) => {
   try {
-    const { student_id } = req.query;
+    let studentId;
 
-    const total = await Attendance.countDocuments({ student_id });
+    if (req.currentUser.role === "student") {
+      studentId = req.currentUser._id;
+    } else {
+      studentId = req.query.student_id;
+    }
+
+    if (!studentId) {
+      return res.status(400).json({
+        success: false,
+        message: "student_id required",
+      });
+    }
+
+    const total = await Attendance.countDocuments({
+      student_id: studentId,
+    });
+
     const present = await Attendance.countDocuments({
-      student_id,
+      student_id: studentId,
       status: "present",
     });
 

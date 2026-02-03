@@ -104,10 +104,10 @@ export default function StudentAcademics() {
           onPress={() => router.push("/student/quizzes")}
         />
         <AcademicCard
-          icon="bar-chart-outline"
-          label="Results"
-          disabled
-        />
+  icon="checkmark-done-outline"
+  label="Attendance"
+  onPress={() => router.push("/student/attendance")}
+/>
       </View>
     </ScrollView>
   );
