@@ -1269,6 +1269,63 @@ const getLeaderboard = async ({ standardId, childId } = {}) => {
   }
 };
 
+
+const getAdminAttendance = async ({
+  standardId,
+  batchId,
+  studentId,
+} = {}) => {
+  try {
+    let query = "";
+
+    if (studentId) {
+      query = `?student_id=${studentId}`;
+    } else if (batchId) {
+      query = `?batch_id=${batchId}`;
+    } else if (standardId) {
+      query = `?standard_id=${standardId}`;
+    }
+
+    const res = await api.get(`/attendance/admin${query}`, {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    });
+
+    return res.data;
+  } catch (err) {
+    console.error("Admin attendance error", err);
+    return { success: false, attendance: [] };
+  }
+};
+
+const groupAttendanceByStudent = (attendance = []) => {
+  return attendance.reduce((acc, item) => {
+    const id = item.student_id._id;
+
+    if (!acc[id]) {
+      acc[id] = {
+        student: item.student_id,
+        records: [],
+      };
+    }
+
+    acc[id].records.push(item);
+    return acc;
+  }, {});
+};
+
+const calculateAttendancePercentage = (records = []) => {
+  const total = records.length;
+  const present = records.filter(
+    (r) => r.status === "present"
+  ).length;
+
+  return total > 0
+    ? Math.round((present / total) * 100)
+    : 0;
+};
+
   return (
     <AppContext.Provider
       value={{
@@ -1360,6 +1417,11 @@ const getLeaderboard = async ({ standardId, childId } = {}) => {
 
     /* leaderboard */
     getLeaderboard,
+
+    /* Attendance */
+    getAdminAttendance,
+  calculateAttendancePercentage,
+  groupAttendanceByStudent,
       }}
     >
       {children}

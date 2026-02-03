@@ -52,13 +52,13 @@ router.get(
   getChildAttendance
 );
 
-/* ================= ADMIN ================= */
-/* Filtered attendance */
-router.get(
-  "/admin",
-  authMiddleware,
-  getAttendanceAdmin
-);
+  /* ================= ADMIN ================= */
+  /* Filtered attendance */
+  router.get(
+    "/admin",
+    authMiddleware,
+    getAttendanceAdmin
+  );
 
 /* ================= COMMON ================= */
 /* Attendance percentage */
