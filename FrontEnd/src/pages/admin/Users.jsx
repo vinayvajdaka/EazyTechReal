@@ -4,6 +4,7 @@ import { toast } from "react-toastify";
 import AppContext from "../../context/Appcontext";
 import "../../Styles/admin/Users.css";
 
+
 const Users = () => {
   const navigate = useNavigate();
 
@@ -180,10 +181,12 @@ const Users = () => {
       {/* TABLE */}
       <div className="users-table">
         {loading ? (
-          <p className="loading-text">Loading users...</p>
-        ) : filteredUsers.length === 0 ? (
-          <p className="no-data">No users found</p>
-        ) : (
+  <div className="table-loader">
+    <div className="loader" />
+  </div>
+) : filteredUsers.length === 0 ? (
+  <p className="no-data">No users found</p>
+) : (
           <table>
             <thead>
               <tr>
@@ -249,34 +252,32 @@ const Users = () => {
                   </td>
 
                   {/* ACTIONS */}
-                  <td className="actions">
-                    {u.status === "active" && (
-                      <button
-                        className="link-btn"
-                        onClick={() =>
-                          navigate(`/admin/users/update/${u._id}`)
-                        }
-                      >
-                        Edit
-                      </button>
-                    )}
+                 <td className="actions">
+  {u.status === "active" && (
+    <button
+      className="action-link edit"
+      onClick={() => navigate(`/admin/users/update/${u._id}`)}
+    >
+      Edit
+    </button>
+  )}
 
-                    {u.status === "active" ? (
-                      <button
-                        className="danger-btn"
-                        onClick={() => handleToggleStatus(u)}
-                      >
-                        Deactivate
-                      </button>
-                    ) : (
-                      <button
-                        className="success-btn"
-                        onClick={() => handleToggleStatus(u)}
-                      >
-                        Activate
-                      </button>
-                    )}
-                  </td>
+  {u.status === "active" ? (
+    <button
+      className="action-link danger"
+      onClick={() => handleToggleStatus(u)}
+    >
+      Deactivate
+    </button>
+  ) : (
+    <button
+      className="action-link success"
+      onClick={() => handleToggleStatus(u)}
+    >
+      Activate
+    </button>
+  )}
+</td>
                 </tr>
               ))}
             </tbody>

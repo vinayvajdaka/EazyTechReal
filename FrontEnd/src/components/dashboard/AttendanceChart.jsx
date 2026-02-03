@@ -5,20 +5,23 @@ import {
   CategoryScale,
   LinearScale,
   Tooltip,
+  Legend,
 } from "chart.js";
 
 ChartJS.register(
   BarElement,
   CategoryScale,
   LinearScale,
-  Tooltip
+  Tooltip,
+  Legend
 );
 
-const AttendanceChart = ({ avg, below75 }) => {
+const AttendanceChart = ({ avg = 0, below75 = 0 }) => {
   const data = {
     labels: ["Average %", "Below 75%"],
     datasets: [
       {
+        label: "Attendance Health", // ✅ THIS FIXES `undefined`
         data: [avg, below75],
         backgroundColor: ["#22c55e", "#ef4444"],
         borderRadius: 8,
@@ -26,7 +29,27 @@ const AttendanceChart = ({ avg, below75 }) => {
     ],
   };
 
-  return <Bar data={data} />;
+  const options = {
+    plugins: {
+      legend: {
+        labels: {
+          color: "#9ca3af", // matches your dark UI
+        },
+      },
+    },
+    scales: {
+      x: {
+        ticks: { color: "#9ca3af" },
+      
+      },
+      y: {
+        ticks: { color: "#9ca3af" },
+        
+      },
+    },
+  };
+
+  return <Bar data={data} options={options} />;
 };
 
 export default AttendanceChart;
