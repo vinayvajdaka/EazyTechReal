@@ -176,10 +176,14 @@ export default function ParentAcademics() {
   />
 
         <AcademicCard
-          icon="clipboard-outline"
-          label="Assignments"
-          disabled
-        />
+  icon="checkmark-done-outline"
+  label="Attendance"
+  onPress={() =>
+    router.push(
+      `/parent/attendance?studentId=${activeChild?._id}`
+    )
+  }
+/>
 
         <AcademicCard
           icon="bar-chart-outline"
