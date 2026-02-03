@@ -44,7 +44,7 @@ import AdminQuizAttemptDetail from "./pages/admin/quizzes/AdminQuizAttemptDetail
 import AdminChangePassword from "./pages/admin/AdminChangePassword";
 import LeaderBoard from "./pages/admin/LeaderBoard/LeaderBoard";
 import AdminAttendance from "./pages/admin/attendance/AdminAttendance";
-import AdminAttendanceDetail from "./pages/admin/attendance/AdminAttendanceDetails";
+import AdminAttendanceDetail from "./pages/admin/attendance/AdminAttendanceDetail";
 
 const App = () => {
   const location = useLocation();
