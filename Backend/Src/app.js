@@ -19,6 +19,7 @@ import forgotPasswordRoutes from './routes/forgotPasswordRoutes.js'
 import quizRoutes from "./routes/quizRoutes.js"
 import leaderboardRoutes from "./routes/leaderboardRoutes.js"
 import attendanceRoutes from "./routes/attendanceRoutes.js"
+import feesRoutes from "./routes/feesRoutes.js"
 
 import path from "path"
 
@@ -74,6 +75,8 @@ app.use("/api/quizzes", quizRoutes);
 app.use("/api/leaderboard", leaderboardRoutes);
 
 app.use("/api/attendance/",attendanceRoutes)
+
+app.use("/api/fees",feesRoutes)
 
 
 

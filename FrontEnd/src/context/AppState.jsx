@@ -1326,6 +1326,107 @@ const calculateAttendancePercentage = (records = []) => {
     : 0;
 };
 
+const createFeesStructure = async ({
+  standardId,
+  totalAmount,
+  dueDate,
+  note,
+}) => {
+  try {
+    const res = await api.post(
+      "/fees/structure",
+      {
+        standard_id: standardId,
+        total_amount: totalAmount,
+        due_date: dueDate,
+        note,
+      },
+      {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      }
+    );
+
+    return res.data;
+  } catch (err) {
+    console.error("Create fees structure error", err);
+    return { success: false };
+  }
+};
+
+const getAdminFeesReport = async ({ standardId } = {}) => {
+  try {
+    let query = "";
+
+    if (standardId) {
+      query = `?standard_id=${standardId}`;
+    }
+
+    const res = await api.get(`/fees/admin/report${query}`, {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    });
+
+    return res.data;
+  } catch (err) {
+    console.error("Admin fees report error", err);
+    return { success: false };
+  }
+};
+
+const addOfflineFeePayment = async ({
+  studentFeeId,
+  amount,
+  method,
+}) => {
+  try {
+    const res = await api.post(
+      "/fees/offline-payment",
+      {
+        student_fee_id: studentFeeId,
+        amount,
+        method, // cash | upi | manual
+      },
+      {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      }
+    );
+
+    return res.data;
+  } catch (err) {
+    console.error("Offline payment error", err);
+    return { success: false };
+  }
+};
+
+const updateFeeStatusManually = async ({
+  studentFeeId,
+  status,
+}) => {
+  try {
+    const res = await api.patch(
+      "/fees/update-status",
+      {
+        student_fee_id: studentFeeId,
+        status, // paid | unpaid | partial
+      },
+      {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      }
+    );
+
+    return res.data;
+  } catch (err) {
+    console.error("Update fee status error", err);
+    return { success: false };
+  }
+};
   return (
     <AppContext.Provider
       value={{
@@ -1422,6 +1523,13 @@ const calculateAttendancePercentage = (records = []) => {
     getAdminAttendance,
   calculateAttendancePercentage,
   groupAttendanceByStudent,
+
+/* ===== FEES ===== */
+createFeesStructure,
+getAdminFeesReport,
+addOfflineFeePayment,
+updateFeeStatusManually,
+
       }}
     >
       {children}
