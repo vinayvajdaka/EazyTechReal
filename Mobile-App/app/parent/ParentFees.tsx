@@ -76,14 +76,11 @@ export default function ParentFees() {
 
     try {
       setPaying(true);
-      console.log("🟡 Creating Razorpay order");
 
       const orderRes = await API.post("/fees/razorpay/order", {
         student_fee_id: fee._id,
         amount: remaining,
       });
-
-      console.log("🟢 Order created:", orderRes.data);
 
       if (!orderRes.data?.order?.id) {
         throw new Error("Order ID missing");
@@ -96,13 +93,13 @@ export default function ParentFees() {
 
       setShowRazorpay(true);
     } catch (err) {
-      console.log("❌ Payment init error:", err);
       Alert.alert("Error", "Unable to initiate payment");
     } finally {
       setPaying(false);
     }
   };
 
+  /* ================= LOADING ================= */
   if (loading) {
     return (
       <View style={styles.center}>
@@ -113,6 +110,14 @@ export default function ParentFees() {
 
   return (
     <ScrollView style={styles.container}>
+      {/* HEADER */}
+      <View style={styles.header}>
+        <Text style={styles.title}>Fees & Payments</Text>
+        <Text style={styles.subtitle}>
+          View and manage your child’s fees
+        </Text>
+      </View>
+
       {/* CHILD SWITCH */}
       <View style={styles.childSwitch}>
         {children.map((c) => (
@@ -143,12 +148,23 @@ export default function ParentFees() {
             color="#ef4444"
           />
 
-          <View style={[styles.status, fee.status === "paid" ? styles.paid : styles.unpaid]}>
-            <Text style={styles.statusText}>{fee.status.toUpperCase()}</Text>
+          <View
+            style={[
+              styles.status,
+              fee.status === "paid" ? styles.paid : styles.unpaid,
+            ]}
+          >
+            <Text style={styles.statusText}>
+              {fee.status.toUpperCase()}
+            </Text>
           </View>
 
           {fee.status !== "paid" && (
-            <Pressable style={styles.payBtn} onPress={payFees} disabled={paying}>
+            <Pressable
+              style={styles.payBtn}
+              onPress={payFees}
+              disabled={paying}
+            >
               {paying ? (
                 <ActivityIndicator color="#fff" />
               ) : (
@@ -159,7 +175,7 @@ export default function ParentFees() {
         </View>
       )}
 
-      {/* 🔥 RAZORPAY */}
+      {/* RAZORPAY */}
       {showRazorpay && razorpayOrder && (
         <RazorpayWebView
           visible={showRazorpay}
@@ -167,8 +183,6 @@ export default function ParentFees() {
           amount={razorpayOrder.amount}
           onClose={() => setShowRazorpay(false)}
           onSuccess={async (data) => {
-            console.log("✅ Payment success:", data);
-
             await API.post("/fees/razorpay/verify", {
               razorpay_order_id: razorpayOrder.id,
               razorpay_payment_id: data.razorpay_payment_id,
@@ -184,131 +198,149 @@ export default function ParentFees() {
   );
 }
 
-/* ================= SMALL ================= */
+/* ================= SMALL ROW ================= */
 const Row = ({ label, value, color = "#fff" }) => (
   <View style={styles.row}>
-    <Text>{label}</Text>
-    <Text style={{ color }}>{value}</Text>
+    <Text style={styles.rowLabel}>{label}</Text>
+    <Text style={[styles.rowValue, { color }]}>{value}</Text>
   </View>
 );
 
-    const styles = StyleSheet.create({
-    /* ================= BASE ================= */
-    center: {
-        flex: 1,
-        backgroundColor: "#000",
-        justifyContent: "center",
-        alignItems: "center",
-    },
+/* ================= STYLES ================= */
+const styles = StyleSheet.create({
+  center: {
+    flex: 1,
+    backgroundColor: "#000",
+    justifyContent: "center",
+    alignItems: "center",
+  },
 
-    container: {
-        flex: 1,
-        backgroundColor: "#000",
-        paddingHorizontal: 18,
-        paddingTop: 16,
-    },
+  container: {
+    flex: 1,
+    backgroundColor: "#000",
+    paddingHorizontal: 18,
+  },
 
-    /* ================= CHILD SWITCH ================= */
-    childSwitch: {
-        flexDirection: "row",
-        gap: 10,
-        marginTop: 42,
-        marginBottom: 18,
-    },
+  header: {
+    marginTop: 54,
+    marginBottom: 18,
+  },
 
-    childChip: {
-        paddingHorizontal: 16,
-        paddingVertical: 9,
-        borderRadius: 22,
-        borderWidth: 1,
-        borderColor: "#1f2933",
-        backgroundColor: "rgba(255,255,255,0.03)",
-    },
+  title: {
+    color: "#fff",
+    fontSize: 26,
+    fontWeight: "700",
+  },
 
-    childChipActive: {
-        backgroundColor: "#312e81",
-        borderColor: "#6366f1",
-    },
+  subtitle: {
+    color: "#9ca3af",
+    fontSize: 14,
+    marginTop: 6,
+  },
 
-    childText: {
-        color: "#fff",
-        fontSize: 13,
-        fontWeight: "500",
-    },
+  childSwitch: {
+    flexDirection: "row",
+    gap: 10,
+    marginBottom: 20,
+    flexWrap: "wrap",
+  },
 
-    /* ================= CARD ================= */
-    card: {
-        backgroundColor: "#020617",
-        borderRadius: 18,
-        padding: 20,
-        borderWidth: 1,
-        borderColor: "#111",
-        marginBottom: 30,
-    },
+  childChip: {
+    paddingHorizontal: 18,
+    paddingVertical: 9,
+    borderRadius: 999,
+    borderWidth: 1,
+    borderColor: "#1f2933",
+    backgroundColor: "#020617",
+  },
 
-    std: {
-        color: "#a5b4fc",
-        fontSize: 14,
-        fontWeight: "600",
-        marginBottom: 12,
-    },
+  childChipActive: {
+    backgroundColor: "#312e81",
+    borderColor: "#6366f1",
+  },
 
-    /* ================= ROW ================= */
-    row: {
-        flexDirection: "row",
-        justifyContent: "space-between",
-        marginVertical: 7,
-    },
+  childText: {
+    color: "#fff",
+    fontSize: 13,
+    fontWeight: "500",
+  },
 
-    /* ================= STATUS ================= */
-    status: {
-        marginTop: 14,
-        paddingVertical: 6,
-        paddingHorizontal: 14,
-        borderRadius: 999,
-        alignSelf: "flex-start",
-    },
+  card: {
+    backgroundColor: "#020617",
+    borderRadius: 20,
+    padding: 20,
+    borderWidth: 1,
+    borderColor: "#111",
+    marginBottom: 30,
+  },
 
-    paid: {
-        backgroundColor: "rgba(34,197,94,0.18)",
-    },
+  std: {
+    color: "#a5b4fc",
+    fontSize: 14,
+    fontWeight: "600",
+    marginBottom: 14,
+  },
 
-    unpaid: {
-        backgroundColor: "rgba(239,68,68,0.18)",
-    },
+  row: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    marginVertical: 8,
+  },
 
-    statusText: {
-        color: "#fff",
-        fontSize: 12,
-        fontWeight: "600",
-        letterSpacing: 0.5,
-    },
+  rowLabel: {
+    color: "#9ca3af",
+    fontSize: 13,
+  },
 
-    /* ================= PAY BUTTON ================= */
-    payBtn: {
-        marginTop: 20,
-        backgroundColor: "#6366f1",
-        paddingVertical: 14,
-        borderRadius: 14,
-        alignItems: "center",
-        shadowColor: "#6366f1",
-        shadowOpacity: 0.35,
-        shadowRadius: 10,
-        elevation: 5,
-    },
+  rowValue: {
+    fontSize: 14,
+    fontWeight: "600",
+  },
 
-    payText: {
-        color: "#fff",
-        fontSize: 15,
-        fontWeight: "600",
-        letterSpacing: 0.3,
-    },
+  status: {
+    marginTop: 16,
+    paddingVertical: 6,
+    paddingHorizontal: 14,
+    borderRadius: 999,
+    alignSelf: "flex-start",
+  },
 
-    /* ================= EMPTY ================= */
-    empty: {
-        color: "#9ca3af",
-        textAlign: "center",
-        marginTop: 60,
-        fontSize: 14,
-    },
-    });
+  paid: {
+    backgroundColor: "rgba(34,197,94,0.18)",
+  },
+
+  unpaid: {
+    backgroundColor: "rgba(239,68,68,0.18)",
+  },
+
+  statusText: {
+    color: "#fff",
+    fontSize: 12,
+    fontWeight: "600",
+  },
+
+  payBtn: {
+    marginTop: 22,
+    backgroundColor: "#6366f1",
+    paddingVertical: 14,
+    borderRadius: 16,
+    alignItems: "center",
+    shadowColor: "#6366f1",
+    shadowOpacity: 0.35,
+    shadowRadius: 12,
+    elevation: 6,
+  },
+
+  payText: {
+    color: "#fff",
+    fontSize: 15,
+    fontWeight: "700",
+  },
+
+  empty: {
+    color: "#9ca3af",
+    textAlign: "center",
+    marginTop: 60,
+    fontSize: 14,
+  },
+});
