@@ -45,6 +45,8 @@ import AdminChangePassword from "./pages/admin/AdminChangePassword";
 import LeaderBoard from "./pages/admin/LeaderBoard/LeaderBoard";
 import AdminAttendance from "./pages/admin/attendance/AdminAttendance";
 import AdminAttendanceDetail from "./pages/admin/attendance/AdminAttendanceDetail";
+import Fees from "./pages/admin/Fees/fees";
+import CreateFeesStructure from "./pages/admin/Fees/CreateFeesStructure";
 
 const App = () => {
   const location = useLocation();
@@ -118,6 +120,9 @@ const App = () => {
   path="/admin/academics/subjects"
   element={<Subjects />}
 />
+
+<Route path="/admin/fees" element={<Fees />} />
+<Route path="/admin/fees/create" element={<CreateFeesStructure />} />
 
 <Route
   path="/admin/academics/batches/create"

@@ -1,0 +1,137 @@
+/* ================= PAGE ================= */
+.fees-create-page {
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 24px;
+  background: transparent;
+}
+
+/* ================= CARD ================= */
+.fees-create-card {
+  width: 380px;
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 16px;
+  padding: 28px;
+  text-align: center;
+  transition: transform 0.25s ease, border-color 0.25s ease;
+}
+
+.fees-create-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(99, 102, 241, 0.35);
+}
+
+/* ================= TITLE ================= */
+.fees-create-card h2 {
+  font-size: 20px;
+  font-weight: 600;
+  color: #fff;
+  margin-bottom: 6px;
+}
+
+.fees-create-card .muted {
+  font-size: 13px;
+  color: #9ca3af;
+  margin-bottom: 22px;
+}
+
+/* ================= INPUTS ================= */
+.fees-create-card select,
+.fees-create-card input {
+  width: 100%;
+  margin-bottom: 14px;
+  padding: 11px 14px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 10px;
+  color: #fff;
+  font-size: 14px;
+  transition: all 0.25s ease;
+}
+
+.fees-create-card select option {
+  background: #020617;
+}
+
+/* Focus */
+.fees-create-card select:focus,
+.fees-create-card input:focus {
+  outline: none;
+  border-color: #6366f1;
+  box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.25);
+}
+
+/* ================= ACTIONS ================= */
+.form-actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 22px;
+}
+
+/* PRIMARY */
+.form-actions .primary-btn {
+  flex: 1;
+  padding: 11px 0;
+  background: rgba(99, 102, 241, 0.14);
+  border: 1px solid rgba(99, 102, 241, 0.45);
+  color: #fff;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
+
+.form-actions .primary-btn:hover {
+  background: rgba(99, 102, 241, 0.22);
+}
+
+/* SECONDARY */
+.form-actions .secondary-btn {
+  flex: 1;
+  padding: 11px 0;
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: #9ca3af;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
+
+.form-actions .secondary-btn:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+/* ================= LOADER ================= */
+.fees-create-card .loader {
+  width: 34px;
+  height: 34px;
+  margin: 30px auto;
+  border: 4px solid rgba(255,255,255,0.15);
+  border-top: 4px solid #6366f1;
+  border-radius: 50%;
+  animation: spin 0.9s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* ================= RESPONSIVE ================= */
+@media (max-width: 768px) {
+  .fees-create-card {
+    width: 100%;
+    max-width: 420px;
+    padding: 22px;
+  }
+
+  .form-actions {
+    flex-direction: column;
+  }
+
+  .primary-btn,
+  .secondary-btn {
+    width: 100%;
+  }
+}

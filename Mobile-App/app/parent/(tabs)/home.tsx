@@ -7,7 +7,8 @@ import {
 } from "react-native";
 import { useEffect, useState } from "react";
 import API from "../../../services/API";
-
+import { router } from "expo-router";
+import { Pressable } from "react-native";
 /* ================= DAY MAP ================= */
 const DAY_KEYS = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
 const dayLabels: any = {
@@ -105,6 +106,20 @@ export default function ParentHome() {
         </Text>
       </View>
 
+{/* ================= FEES QUICK ACTION ================= */}
+<Pressable
+  style={styles.feesCard}
+  onPress={() => router.push("/parent/ParentFees")}
+>
+  <View>
+    <Text style={styles.feesTitle}>Fees & Payments</Text>
+    <Text style={styles.feesSub}>
+      View dues and pay fees for your child
+    </Text>
+  </View>
+
+  <Text style={styles.feesArrow}>›</Text>
+</Pressable>
       {/* ================= TODAY ================= */}
       <View style={styles.sectionHeader}>
         <Text style={styles.sectionTitle}>Today’s Classes</Text>
@@ -144,6 +159,35 @@ export default function ParentHome() {
 
 /* ================= STYLES ================= */
 const styles = StyleSheet.create({
+  feesCard: {
+  backgroundColor: "#020617",
+  borderRadius: 18,
+  padding: 18,
+  borderWidth: 1,
+  borderColor: "#1f2933",
+  flexDirection: "row",
+  alignItems: "center",
+  justifyContent: "space-between",
+  marginBottom: 26,
+},
+
+feesTitle: {
+  color: "#fff",
+  fontSize: 16,
+  fontWeight: "600",
+},
+
+feesSub: {
+  color: "#9ca3af",
+  fontSize: 13,
+  marginTop: 4,
+},
+
+feesArrow: {
+  color: "#6366f1",
+  fontSize: 28,
+  fontWeight: "600",
+},
   center: {
     flex: 1,
     backgroundColor: "#000",
