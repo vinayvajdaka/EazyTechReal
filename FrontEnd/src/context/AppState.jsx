@@ -1439,6 +1439,8 @@ const updateFeeStatusManually = async ({
         // Streams
         createStream,
         getStreams,
+        deleteStream,
+        updateStream,
 
         // Standards
         createStandard,
