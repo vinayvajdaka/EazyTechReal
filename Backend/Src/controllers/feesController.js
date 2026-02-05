@@ -60,6 +60,176 @@ export const getAdminFeesReport = async (req, res) => {
   }
 };
 
+export const getFeesStructureById = async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    const fee = await FeesStructure.findById(id)
+      .populate("standard_id", "name");
+
+    if (!fee) {
+      return res.status(404).json({
+        success: false,
+        message: "Fees structure not found",
+      });
+    }
+
+    res.json({
+      success: true,
+      data: fee,
+    });
+  } catch (err) {
+    console.error("Get fees structure by id error", err);
+    res.status(500).json({
+      success: false,
+      message: "Server error",
+    });
+  }
+};
+
+export const getStudentFeeDetailsAdmin = async (req, res) => {
+  try {
+    const { studentFeeId } = req.params;
+
+    const studentFee = await StudentFees.findById(studentFeeId)
+      .populate("student_id", "first_name last_name")
+      .populate("standard_id", "name");
+
+    if (!studentFee) {
+      return res.status(404).json({
+        success: false,
+        message: "Student fee record not found",
+      });
+    }
+
+    res.json({
+      success: true,
+      data: {
+        student_name: `${studentFee.student_id.first_name} ${studentFee.student_id.last_name}`,
+        standard: studentFee.standard_id.name,
+        total_amount: studentFee.total_amount,
+        paid_amount: studentFee.paid_amount,
+        pending_amount:
+          studentFee.total_amount - studentFee.paid_amount,
+        status: studentFee.status,
+        createdAt: studentFee.createdAt,
+      },
+    });
+  } catch (err) {
+    console.error("Student fee details error", err);
+    res.status(500).json({
+      success: false,
+      message: "Server error",
+    });
+  }
+};
+
+export const updateFeesStructure = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { standard_id, total_amount, status } = req.body;
+
+    // 1️⃣ Check existing structure
+    const existing = await FeesStructure.findById(id);
+
+    if (!existing) {
+      return res.status(404).json({
+        success: false,
+        message: "Fees structure not found",
+      });
+    }
+
+    // 2️⃣ Prevent duplicate standard fee (important)
+    if (standard_id) {
+      const duplicate = await FeesStructure.findOne({
+        standard_id,
+        _id: { $ne: id },
+      });
+
+      if (duplicate) {
+        return res.status(400).json({
+          success: false,
+          message: "Fees structure already exists for this standard",
+        });
+      }
+    }
+
+    // 3️⃣ Update fields
+    if (standard_id) existing.standard_id = standard_id;
+    if (total_amount !== undefined)
+      existing.total_amount = total_amount;
+    if (status) existing.status = status;
+
+    await existing.save();
+
+    res.json({
+      success: true,
+      message: "Fees structure updated successfully",
+      data: existing,
+    });
+  } catch (err) {
+    console.error("Update fees structure error", err);
+    res.status(500).json({
+      success: false,
+      message: "Server error",
+    });
+  }
+};
+export const getFeesStructureStudents = async (req, res) => {
+  try {
+    const { id } = req.params; // feesStructureId
+
+    // 1️⃣ Get fees structure
+    const feeStructure = await FeesStructure.findById(id);
+
+    if (!feeStructure) {
+      return res.status(404).json({
+        success: false,
+        message: "Fees structure not found",
+      });
+    }
+
+    // 2️⃣ Get all student fees for this standard
+    const studentFees = await StudentFees.find({
+      standard_id: feeStructure.standard_id,
+    })
+      .populate("student_id", "first_name last_name")
+      .sort({ createdAt: -1 });
+
+    res.json({
+      success: true,
+      standard_id: feeStructure.standard_id,
+      total_amount: feeStructure.total_amount,
+      students: studentFees,
+    });
+  } catch (err) {
+    console.error("Fees structure students error", err);
+    res.status(500).json({
+      success: false,
+      message: "Server error",
+    });
+  }
+};
+
+export const getAdminFeesStructure = async (req, res) => {
+  try {
+    const fees = await FeesStructure.find()
+      .populate("standard_id", "name")
+      .sort({ createdAt: -1 });
+
+    res.json({
+      success: true,
+      data: fees,
+    });
+  } catch (err) {
+    console.error("Fees structure error", err);
+    res.status(500).json({
+      success: false,
+      message: "Failed to fetch fees structure",
+    });
+  }
+};
+
 /* Admin add offline payment */
 export const addOfflinePayment = async (req, res) => {
   try {

@@ -1355,6 +1355,20 @@ const createFeesStructure = async ({
   }
 };
 
+const getAdminFeesStructure = async () => {
+  try {
+    const res = await api.get("/fees/admin/structure", {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    });
+    return res.data;
+  } catch (err) {
+    console.error(err);
+    return { success: false };
+  }
+};
+
 const getAdminFeesReport = async ({ standardId } = {}) => {
   try {
     let query = "";
@@ -1424,6 +1438,69 @@ const updateFeeStatusManually = async ({
     return res.data;
   } catch (err) {
     console.error("Update fee status error", err);
+    return { success: false };
+  }
+};
+
+const getAdminFeesStructureById = async (id) => {
+  try {
+    const res = await api.get(`/fees/admin/structure/${id}`, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    return res.data;
+  } catch (err) {
+    console.error(err);
+    return { success: false };
+  }
+};
+const updateFeesStructure = async (id, data) => {
+  try {
+    const res = await api.put(
+      `/fees/admin/structure/${id}`,
+      data,
+      {
+        headers: { Authorization: `Bearer ${token}` },
+      }
+    );
+    return res.data;
+  } catch (err) {
+    console.error(err);
+    return { success: false };
+  }
+};
+
+/* ================= FEES STRUCTURE → STUDENTS ================= */
+const getFeesStructureStudents = async (feesStructureId) => {
+  try {
+    const res = await api.get(
+      `/fees/admin/structure/${feesStructureId}/students`,
+      {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      }
+    );
+    return res.data;
+  } catch (err) {
+    console.error("Get fees structure students error", err);
+    return { success: false };
+  }
+};
+
+/* ================= STUDENT FEE DETAILS ================= */
+const getStudentFeeDetailsAdmin = async (studentFeeId) => {
+  try {
+    const res = await api.get(
+      `/fees/admin/student/${studentFeeId}`,
+      {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      }
+    );
+    return res.data;
+  } catch (err) {
+    console.error("Get student fee details error", err);
     return { success: false };
   }
 };
@@ -1531,6 +1608,11 @@ createFeesStructure,
 getAdminFeesReport,
 addOfflineFeePayment,
 updateFeeStatusManually,
+getAdminFeesStructure,
+getAdminFeesStructureById,
+updateFeesStructure,
+getFeesStructureStudents,
+getStudentFeeDetailsAdmin,
 
       }}
     >

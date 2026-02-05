@@ -109,3 +109,38 @@ tbody tr:hover {
 @keyframes spin {
   to { transform: rotate(360deg); }
 }
+
+
+
+/* Small action button */
+.small-btn {
+  padding: 6px 12px;
+  font-size: 12px;
+  border-radius: 6px;
+  border: none;
+  cursor: pointer;
+  font-weight: 500;
+}
+
+.small-btn.success {
+  background: rgba(34, 197, 94, 0.2);
+  color: #22c55e;
+}
+
+.small-btn.success:hover {
+  background: rgba(34, 197, 94, 0.35);
+}
+
+.small-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.small-btn.danger {
+  background: rgba(239, 68, 68, 0.2);
+  color: #ef4444;
+}
+
+.small-btn.danger:hover {
+  background: rgba(239, 68, 68, 0.35);
+}

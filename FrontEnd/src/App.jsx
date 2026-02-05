@@ -47,6 +47,9 @@ import AdminAttendance from "./pages/admin/attendance/AdminAttendance";
 import AdminAttendanceDetail from "./pages/admin/attendance/AdminAttendanceDetail";
 import Fees from "./pages/admin/Fees/fees";
 import CreateFeesStructure from "./pages/admin/Fees/CreateFeesStructure";
+import EditFeesStructure from "./pages/admin/Fees/EditFeesStructure";
+import FeesStructureStudents from "./pages/admin/Fees/FeesStructureStudents";
+import StudentFeeDetails from "./pages/admin/Fees/StudentFeesDetails";
 
 const App = () => {
   const location = useLocation();
@@ -122,7 +125,17 @@ const App = () => {
 />
 
 <Route path="/admin/fees" element={<Fees />} />
+<Route path="/admin/fees/edit/:id" element={<EditFeesStructure />} />
 <Route path="/admin/fees/create" element={<CreateFeesStructure />} />
+<Route
+  path="/admin/fees/:id/students"
+  element={<FeesStructureStudents />}
+/>
+
+<Route
+  path="/admin/fees/student/:studentFeeId"
+  element={<StudentFeeDetails />}
+/>
 
 <Route
   path="/admin/academics/batches/create"
