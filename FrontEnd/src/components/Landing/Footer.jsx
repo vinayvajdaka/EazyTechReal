@@ -53,14 +53,16 @@ const Footer = () => {
           <a href="#features">Features</a>
           <a href="#about">About</a>
           <a href="#contact">Contact</a>
-          <a href="#">Admin Panel</a>
+          
         </div>
 
         {/* CONTACT */}
         <div className="footer-contact">
           <h4>Contact</h4>
-          <span>Email: support@eazytech.com</span>
-          <span>India</span>
+          <span> Email: support@eazytech.com</span>
+            <span>📍 Ambawadi, Sardarnagar Airport </span>
+  <span>Near G-Traffic Police Station, Ahmedabad – 382475</span>
+  <span>📞 +91 97271 59269</span>
         </div>
 
       </div>
