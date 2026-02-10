@@ -116,7 +116,7 @@
 .download-btn {
   margin-left: auto;
   padding: 10px 16px;
- background: rgba(255,255,255,0.06);
+background: #2563eb;
   border: 1px solid rgba(255,255,255,0.14);
   color: #e5e7eb;
   border-radius: 10px;
@@ -126,8 +126,7 @@
 }
 
 .download-btn:hover {
-  background: rgba(99, 102, 241, 0.25);
-  border-color: #6366f1;
+ background: #1d4ed8;
 }
 
 .download-btn:disabled {

@@ -185,7 +185,7 @@ const InboxDetails = () => {
             {item.status}
           </span>
           
-              <button className="info-secondary-btn" onClick={handleDownloadPDF}>
+              <button className="info-primary-btn" onClick={handleDownloadPDF}>
             Download PDF
           </button>
         </div>
@@ -209,7 +209,7 @@ const InboxDetails = () => {
           </button>
 
           <button
-            className="info-secondary-btn"
+            className="info-primary-btn"
             onClick={() => navigate("/admin/inbox")}
           >
             Back

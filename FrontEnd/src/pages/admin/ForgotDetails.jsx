@@ -206,7 +206,7 @@ const ForgotDetails = () => {
           )}
 
           <button
-            className="secondary-btn"
+            className="primary-btn"
             onClick={() => navigate("/admin/inbox")}
           >
             Back
