@@ -32,38 +32,44 @@ const About = () => {
           transition={{ duration: 0.6, ease: "easeOut" }}
         >
           <h2>
-            Built for the <span>Future of Education</span>
-          </h2>
+  About <span>Jacky Group Tuition Classes</span>
+</h2>
 
-          <p>
-            EazyTech is designed to simplify and modernize the way educational
-            institutions operate. From managing students and teachers to
-            tracking performance and communication — everything lives in one
-            powerful system.
-          </p>
+         <p>
+  Jacky Group Tuition Classes has been guiding students with
+  dedicated teaching, clear concepts, and personal attention.
+  We focus on understanding  not rote learning.
+</p>
 
-          <p>
-            We focus on clarity, efficiency, and scalability so institutions
-            can spend less time on administration and more time on education.
-          </p>
+<p>
+  From school students to college courses like B.Com, M.Com,
+  BBA and MBA, we help learners build strong academic foundations
+  and confidence in every subject.
+</p>
+
+<p>
+  Along with classroom teaching, we support students and parents
+  through our mobile app  making attendance, fees, and progress
+  simple, transparent, and stress-free.
+</p>
         </motion.div>
 
         {/* RIGHT STATS */}
         <div className="about-stats">
           {[
-            {
-              title: "All-in-One",
-              desc: "Single platform for students, teachers & admins"
-            },
-            {
-              title: "Secure",
-              desc: "Role-based access & protected data handling"
-            },
-            {
-              title: "Scalable",
-              desc: "Built to grow with institutions of any size"
-            }
-          ].map((item, i) => (
+  {
+    title: "Personal Attention",
+    desc: "Small batches and focused guidance so no student is left behind."
+  },
+  {
+    title: "Strong Academic Results",
+    desc: "Concept clarity, regular practice, and continuous improvement."
+  },
+  {
+    title: "Experienced Teaching",
+    desc: "Clear explanations, exam-oriented teaching, and doubt-solving support."
+  }
+].map((item, i) => (
             <StatCard
               key={i}
               index={i}
