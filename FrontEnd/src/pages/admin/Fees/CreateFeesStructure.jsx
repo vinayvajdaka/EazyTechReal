@@ -66,7 +66,10 @@ const CreateFeesStructure = () => {
 
   return (
     <div className="fees-create-page">
+      
+      
       <form className="fees-create-card" onSubmit={handleSubmit}>
+        
         <h2>Create Fees Structure</h2>
         <p className="muted">
           Set standard-wise fee amount
