@@ -3,6 +3,8 @@
     import { useNavigate } from "react-router-dom";
     import AppContext from "../../context/Appcontext";
     import "../../Styles/admin/Inbox.css";
+    import jsPDF from "jspdf";
+    import autoTable from "jspdf-autotable";
 
     const Inbox = () => {
       const navigate = useNavigate();
@@ -81,23 +83,46 @@
       };
 
     
-      const downloadInboxSummary = (data) => {
+     const downloadInboxPDF = (data) => {
   if (!data.length) return;
 
+  const doc = new jsPDF("p", "mm", "a4");
+
+  const pageWidth = doc.internal.pageSize.getWidth();
   const today = new Date().toLocaleDateString();
 
-  const headers = [
-    "Type",
-    "Sender",
-    "Message",
-    "Status",
-    "Date",
-  ];
+  /* ================= HEADER ================= */
+  doc.setFillColor(15, 23, 42); // dark slate
+  doc.rect(0, 0, pageWidth, 28, "F");
 
-  const rows = data.map((item) => {
+  doc.setTextColor(255, 255, 255);
+  doc.setFontSize(16);
+  doc.text("Jacky Group Tuition Classes", 14, 18);
+
+  doc.setFontSize(10);
+  doc.text("Inbox Summary Report", pageWidth - 14, 18, {
+    align: "right",
+  });
+
+  /* ================= SUB INFO ================= */
+  doc.setTextColor(55, 65, 81);
+  doc.setFontSize(10);
+  doc.text(`Date: ${today}`, 14, 38);
+ const filterText =
+  type === "all" && status === "all"
+    ? "Showing: All Types & All Statuses"
+    : type === "all"
+    ? `Showing: All Types · ${status.replace("_", " ")}`
+    : status === "all"
+    ? `Showing: ${type.replace("_", " ")} · All Status`
+    : `Showing: ${type.replace("_", " ")} · ${status.replace("_", " ")}`;
+
+doc.text(filterText, 14, 44);
+  /* ================= TABLE ================= */
+  const tableData = data.map((item) => {
     const sender =
       item.__type === "report"
-        ? `${item.sender_id?.first_name || ""} ${item.sender_id?.last_name || ""} (${item.sender_role})`
+        ? `${item.sender_id?.first_name || ""} ${item.sender_id?.last_name || ""}`
         : item.__type === "forgot"
         ? item.user_id?.first_name
           ? `${item.user_id.first_name} ${item.user_id.last_name}`
@@ -107,27 +132,50 @@
     return [
       item.__type.toUpperCase(),
       sender,
-      (item.message || item.reason || item.title || "-")
-        .replace(/\n/g, " ")
-        .replace(/,/g, " "),
-      item.status,
+      item.message || item.reason || item.title || "-",
+      item.status.toUpperCase(),
       new Date(item.createdAt).toLocaleDateString(),
     ];
   });
 
-  const csvContent =
-    `Inbox Summary - Jacky Group Tuition Classes\nDate: ${today}\n\n` +
-    [headers, ...rows].map((e) => e.join(",")).join("\n");
+  autoTable(doc, {
+    startY: 52,
+    head: [["Type", "Sender", "Message", "Status", "Date"]],
+    body: tableData,
+    theme: "grid",
+    styles: {
+      fontSize: 9,
+      textColor: [31, 41, 55],
+      cellPadding: 4,
+    },
+    headStyles: {
+      fillColor: [99, 102, 241],
+      textColor: 255,
+      fontStyle: "bold",
+    },
+    alternateRowStyles: {
+      fillColor: [243, 244, 246],
+    },
+    columnStyles: {
+      2: { cellWidth: 70 }, // message column
+    },
+  });
 
-  const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
-  const url = URL.createObjectURL(blob);
+  /* ================= FOOTER ================= */
+  const pageCount = doc.internal.getNumberOfPages();
+  for (let i = 1; i <= pageCount; i++) {
+    doc.setPage(i);
+    doc.setFontSize(9);
+    doc.setTextColor(107, 114, 128);
+    doc.text(
+      `Page ${i} of ${pageCount}`,
+      pageWidth / 2,
+      290,
+      { align: "center" }
+    );
+  }
 
-  const link = document.createElement("a");
-  link.href = url;
-  link.setAttribute("download", `Inbox_Summary_${today}.csv`);
-  document.body.appendChild(link);
-  link.click();
-  document.body.removeChild(link);
+  doc.save(`Inbox_Report_${today}.pdf`);
 };
 
       /* ================= STATUS FILTER ================= */
@@ -164,12 +212,12 @@
               <option value="resolved">Resolved</option>
               <option value="all">All Status</option>
             </select>
-              <button
+           <button
   className="download-btn"
-  onClick={() => downloadInboxSummary(filteredItems)}
+  onClick={() => downloadInboxPDF(filteredItems)}
   disabled={!filteredItems.length}
 >
-  Download Summary
+  Download PDF
 </button>
 
           </div>

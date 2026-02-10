@@ -87,6 +87,7 @@ tbody tr:hover {
 }
 
 .primary-btn:hover {
+ background: rgba(99, 102, 241, 0.25);
   border-color: #6366f1;
 }
 
