@@ -4,6 +4,9 @@ import { toast } from "react-toastify";
 import AppContext from "../../../context/Appcontext";
 import "../../../Styles/admin/AdminAttendance.css";
 
+import jsPDF from "jspdf";
+import autoTable from "jspdf-autotable";
+
 const AdminAttendance = () => {
   const navigate = useNavigate();
 
@@ -22,7 +25,6 @@ const AdminAttendance = () => {
   const [users, setUsers] = useState([]);
   const [loading, setLoading] = useState(false);
 
-  /* FILTER STATES */
   const [standardFilter, setStandardFilter] = useState("all");
   const [batchFilter, setBatchFilter] = useState("all");
 
@@ -70,7 +72,6 @@ const AdminAttendance = () => {
   };
 
   /* ================= MAPS ================= */
-
   const studentMap = useMemo(() => {
     const map = {};
     users
@@ -81,14 +82,10 @@ const AdminAttendance = () => {
     return map;
   }, [users]);
 
-  /* ================= BATCHES BY STANDARD (FIXED) ================= */
   const standardBatches = useMemo(() => {
     if (standardFilter === "all") return [];
 
     return batches.filter((b) => {
-      if (!b.standard_id) return false;
-
-      // 🔑 SAME FIX AS TIMETABLE
       const stdId =
         typeof b.standard_id === "object"
           ? String(b.standard_id._id)
@@ -98,18 +95,114 @@ const AdminAttendance = () => {
     });
   }, [standardFilter, batches]);
 
-  /* ================= GROUPED STUDENTS ================= */
   const groupedStudents = useMemo(() => {
     return groupAttendanceByStudent(attendance);
   }, [attendance, groupAttendanceByStudent]);
 
+  /* ================= DOWNLOAD PDF ================= */
+  const handleDownloadPDF = () => {
+    if (!attendance.length) return;
+
+    const standardName =
+      standards.find((s) => s._id === standardFilter)?.name ||
+      "-";
+
+    const batchName =
+      batchFilter === "all"
+        ? "All Batches"
+        : batches.find((b) => b._id === batchFilter)?.name ||
+          "-";
+
+    const doc = new jsPDF("p", "mm", "a4");
+    const pageWidth = doc.internal.pageSize.getWidth();
+    const today = new Date().toLocaleDateString();
+
+    /* HEADER */
+    doc.setFillColor(15, 23, 42);
+    doc.rect(0, 0, pageWidth, 28, "F");
+
+    doc.setTextColor(255);
+    doc.setFontSize(16);
+    doc.text("Jacky Group Tuition Classes", 14, 18);
+
+    doc.setFontSize(10);
+    doc.text("Attendance Report", pageWidth - 14, 18, {
+      align: "right",
+    });
+
+    /* META */
+    doc.setTextColor(55, 65, 81);
+    doc.setFontSize(10);
+    doc.text(`Date: ${today}`, 14, 38);
+    doc.text(`Standard: ${standardName}`, 14, 44);
+    doc.text(`Batch: ${batchName}`, 14, 50);
+
+    /* TABLE */
+    const rows = Object.values(groupedStudents).map(
+      ({ student, records }) => [
+        studentMap[student._id] || "Student",
+        records.length,
+        `${calculateAttendancePercentage(records)}%`,
+      ]
+    );
+
+    autoTable(doc, {
+      startY: 60,
+      head: [["Student", "Lectures", "Attendance %"]],
+      body: rows,
+      theme: "grid",
+      headStyles: {
+        fillColor: [99, 102, 241],
+        textColor: 255,
+      },
+      styles: {
+        fontSize: 10,
+        cellPadding: 5,
+      },
+    });
+
+    /* FOOTER */
+    const pageCount = doc.internal.getNumberOfPages();
+    for (let i = 1; i <= pageCount; i++) {
+      doc.setPage(i);
+      doc.setFontSize(9);
+      doc.setTextColor(107, 114, 128);
+      doc.text(
+        `Page ${i} of ${pageCount}`,
+        pageWidth / 2,
+        290,
+        { align: "center" }
+      );
+    }
+
+    doc.save(
+      `Attendance_${standardName}_${batchName}_${today}.pdf`
+    );
+  };
+
   return (
     <div className="attendance-page">
-      <h2 className="page-title">Attendance</h2>
+      <div
+        style={{
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "center",
+        }}
+      >
+        <h2 className="page-title">Attendance</h2>
+
+        {standardFilter !== "all" && attendance.length > 0 && (
+          <button
+            className="secondary-btn"
+            onClick={handleDownloadPDF}
+          >
+            Download PDF
+          </button>
+        )}
+      </div>
 
       {/* FILTERS */}
       <div className="filters">
-        {/* STANDARD */}
         <select
           value={standardFilter}
           onChange={(e) => {
@@ -126,7 +219,6 @@ const AdminAttendance = () => {
           ))}
         </select>
 
-        {/* BATCH */}
         <select
           value={batchFilter}
           onChange={(e) => setBatchFilter(e.target.value)}

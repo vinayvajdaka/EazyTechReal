@@ -5,6 +5,9 @@ import AppContext from "../../context/Appcontext";
 import "../../Styles/admin/Streams.css";
 import TimetableView from "./Timetableview";
 
+import jsPDF from "jspdf";
+import autoTable from "jspdf-autotable";
+
 const Timetable = () => {
   const navigate = useNavigate();
 
@@ -13,13 +16,12 @@ const Timetable = () => {
     getAllBatches,
     getTimetableByBatch,
     deleteTimetable,
-    getAllUsers, // ✅ REQUIRED
+    getAllUsers,
   } = useContext(AppContext);
 
-  /* ---------------- STATE ---------------- */
   const [standards, setStandards] = useState([]);
   const [batches, setBatches] = useState([]);
-  const [teachers, setTeachers] = useState([]); // ✅ ADD THIS
+  const [teachers, setTeachers] = useState([]);
 
   const [standardId, setStandardId] = useState("");
   const [batchId, setBatchId] = useState("");
@@ -31,12 +33,12 @@ const Timetable = () => {
 
   /* ---------------- TEACHER MAP ---------------- */
   const teacherMap = useMemo(() => {
-  const map = {};
-  teachers.forEach((t) => {
-    map[t._id] = `${t.first_name} ${t.last_name}`;
-  });
-  return map;
-}, [teachers]);
+    const map = {};
+    teachers.forEach((t) => {
+      map[t._id] = `${t.first_name} ${t.last_name}`;
+    });
+    return map;
+  }, [teachers]);
 
   /* ---------------- LOAD STANDARDS + TEACHERS ---------------- */
   useEffect(() => {
@@ -75,11 +77,7 @@ const Timetable = () => {
 
   const fetchBatchesForStandard = async () => {
     const res = await getAllBatches();
-
-    if (!res.success) {
-      toast.error("Failed to load batches");
-      return;
-    }
+    if (!res.success) return;
 
     const standardBatches = res.batches.filter((b) => {
       const stdId =
@@ -138,31 +136,132 @@ const Timetable = () => {
       toast.success(res.message);
       setTimetable(null);
       setNotFound(true);
-    } else {
-      toast.error(res.message);
     }
+  };
+
+  /* ---------------- DOWNLOAD PDF ---------------- */
+  const handleDownloadPDF = () => {
+    if (!timetable) return;
+
+    const standardName =
+      standards.find((s) => s._id === standardId)?.name || "-";
+
+    const batchName =
+      batches.find((b) => b._id === batchId)?.name || "-";
+
+    const dayLabels = {
+      mon: "Monday",
+      tue: "Tuesday",
+      wed: "Wednesday",
+      thu: "Thursday",
+      fri: "Friday",
+      sat: "Saturday",
+    };
+
+    const doc = new jsPDF("p", "mm", "a4");
+    const pageWidth = doc.internal.pageSize.getWidth();
+    const today = new Date().toLocaleDateString();
+
+    doc.setFillColor(15, 23, 42);
+    doc.rect(0, 0, pageWidth, 28, "F");
+
+    doc.setTextColor(255);
+    doc.setFontSize(16);
+    doc.text("Jacky Group Tuition Classes", 14, 18);
+
+    doc.setFontSize(10);
+    doc.text("Timetable Report", pageWidth - 14, 18, {
+      align: "right",
+    });
+
+    doc.setTextColor(55, 65, 81);
+    doc.setFontSize(10);
+    doc.text(`Date: ${today}`, 14, 38);
+    doc.text(`Standard: ${standardName}`, 14, 44);
+    doc.text(`Batch: ${batchName}`, 14, 50);
+
+    let y = 60;
+
+    timetable.days.forEach((day) => {
+      doc.setFontSize(12);
+      doc.setTextColor(17, 24, 39);
+      doc.text(dayLabels[day.day], 14, y);
+      y += 4;
+
+      if (!day.lectures.length) {
+        doc.setFontSize(10);
+        doc.setTextColor(107, 114, 128);
+        doc.text("No lectures scheduled", 14, y + 4);
+        y += 12;
+        return;
+      }
+
+      const rows = day.lectures.map((lec) => {
+        const subject =
+          typeof lec.subject_id === "object"
+            ? lec.subject_id.name
+            : "-";
+
+        let teacher = "Not assigned";
+        if (lec.teacher_id) {
+          teacher =
+            typeof lec.teacher_id === "object"
+              ? `${lec.teacher_id.first_name} ${lec.teacher_id.last_name}`
+              : teacherMap[lec.teacher_id] || "Not assigned";
+        }
+
+        return [
+          `${lec.start_time} - ${lec.end_time}`,
+          subject,
+          teacher,
+        ];
+      });
+
+      autoTable(doc, {
+        startY: y + 6,
+        head: [["Time", "Subject", "Teacher"]],
+        body: rows,
+        theme: "grid",
+        headStyles: { fillColor: [99, 102, 241], textColor: 255 },
+        styles: { fontSize: 9, cellPadding: 4 },
+      });
+
+      y = doc.lastAutoTable.finalY + 10;
+    });
+
+    const pageCount = doc.internal.getNumberOfPages();
+    for (let i = 1; i <= pageCount; i++) {
+      doc.setPage(i);
+      doc.setFontSize(9);
+      doc.setTextColor(107, 114, 128);
+      doc.text(
+        `Page ${i} of ${pageCount}`,
+        pageWidth / 2,
+        290,
+        { align: "center" }
+      );
+    }
+
+    doc.save(
+      `Timetable_${standardName}_${batchName}_${today}.pdf`
+    );
   };
 
   /* ---------------- UI ---------------- */
   return (
     <div className="streams-page">
-      {/* HEADER */}
       <div className="streams-header">
         <div>
           <h1>Timetable</h1>
           <p>Manage batch-wise class schedules</p>
         </div>
 
-        {notFound && batchId && (
+        {timetable && (
           <button
-            className="primary-btn"
-            onClick={() =>
-              navigate("/admin/academics/timetable/create", {
-                state: { standardId, batchId },
-              })
-            }
+            className="secondary-btn"
+            onClick={handleDownloadPDF}
           >
-            + Create Timetable
+            Download PDF
           </button>
         )}
       </div>
@@ -189,7 +288,6 @@ const Timetable = () => {
           <option value="">
             {noUsableBatch ? "No active batches" : "Select Batch"}
           </option>
-
           {batches.map((b) => (
             <option key={b._id} value={b._id}>
               {b.name}
@@ -198,11 +296,7 @@ const Timetable = () => {
         </select>
       </div>
 
-      {/* STATES */}
-      {!standardId && (
-        <p className="no-data">Select a standard and batch to view timetable</p>
-      )}
-
+      {/* 👇 RESTORED BLOCK */}
       {standardId && noUsableBatch && (
         <div className="info-box">
           <p>
@@ -225,21 +319,12 @@ const Timetable = () => {
         </div>
       )}
 
-      {loading && <p className="loading-text">Loading timetable...</p>}
-
-      {notFound && batchId && (
-        <p className="no-data">No timetable created for this batch</p>
-      )}
-
-      {/* TIMETABLE */}
       {timetable && (
         <div className="streams-table timetable-container">
           <TimetableView
             days={timetable.days}
             teacherMap={teacherMap}
           />
-
-          {console.log(timetable.days)}
 
           <div className="actions timetable-actions">
             <button
@@ -253,7 +338,10 @@ const Timetable = () => {
               Edit
             </button>
 
-            <button className="danger-btn" onClick={handleDelete}>
+            <button
+              className="danger-btn"
+              onClick={handleDelete}
+            >
               Delete
             </button>
           </div>
