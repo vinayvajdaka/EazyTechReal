@@ -78,14 +78,14 @@ const Contact = () => {
             Get in <span>Touch</span>
           </h2>
 
-          <p>
-            Have questions, ideas, or want to collaborate? Reach out and let’s
-            build the future of education together.
-          </p>
+            <p>
+    Looking for the right guidance for your studies?  
+    Contact us to know more about admissions, batches, and fees.
+  </p>
 
           <div className="contact-info">
             <span>Email: support@eazytech.com</span>
-            <span>Location: India</span>
+            <span>Location: Ahemdabad</span>
           </div>
         </motion.div>
 
