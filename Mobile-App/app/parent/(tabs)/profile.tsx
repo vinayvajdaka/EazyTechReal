@@ -23,12 +23,8 @@ export default function ParentProfile() {
   /* ================= FETCH PROFILE ================= */
   const fetchProfile = async () => {
     try {
-      console.log("🟡 ParentProfile → fetching /user/me");
-
       const res = await API.get("/user/me");
       const parent = res.data.user;
-
-      console.log("🧑 Parent object:", parent);
       setProfile(parent);
 
       if (!Array.isArray(parent.children) || parent.children.length === 0) {
@@ -38,9 +34,7 @@ export default function ParentProfile() {
 
       const fetchedChildren: any[] = [];
 
-      for (let i = 0; i < parent.children.length; i++) {
-        const childId = parent.children[i];
-
+      for (const childId of parent.children) {
         try {
           const childRes = await API.get(`/admin/users/${childId}`);
           const child = childRes.data?.user;
@@ -61,20 +55,15 @@ export default function ParentProfile() {
             ...child,
             standard_name: standardName,
           });
-        } catch (err) {
-          console.log("❌ Failed child fetch", err);
-        }
+        } catch {}
       }
 
       setChildren(fetchedChildren);
-    } catch (err) {
-      console.log("❌ ParentProfile error:", err);
     } finally {
       setLoading(false);
     }
   };
 
-  /* ================= REFRESH ON FOCUS ================= */
   useFocusEffect(
     useCallback(() => {
       setLoading(true);
@@ -107,22 +96,17 @@ export default function ParentProfile() {
   }
 
   return (
-    <ScrollView
-      style={styles.container}
-      contentContainerStyle={{ paddingBottom: 120 }} // 🔥 FIX
-    >
-      {/* ================= HEADER ================= */}
-      <View style={styles.header}>
-        <View style={styles.avatar}>
-          {profile.avatar ? (
-            <Image
-              source={{ uri: `${BACKEND_URL}${profile.avatar}?t=${Date.now()}` }}
-              style={styles.avatar}
-            />
-          ) : (
-            <Ionicons name="person" size={36} color="#6366f1" />
-          )}
-        </View>
+    <ScrollView style={styles.container}>
+      {/* ================= PROFILE CARD ================= */}
+      <View style={styles.profileCard}>
+        {profile.avatar ? (
+          <Image
+            source={{ uri: `${BACKEND_URL}${profile.avatar}?t=${Date.now()}` }}
+            style={styles.avatar}
+          />
+        ) : (
+          <Ionicons name="person-circle" size={90} color="#4b5563" />
+        )}
 
         <Pressable
           style={styles.editBtn}
@@ -133,7 +117,7 @@ export default function ParentProfile() {
             })
           }
         >
-          <Ionicons name="create-outline" size={20} color="#6366f1" />
+          <Ionicons name="create-outline" size={18} color="#6366f1" />
         </Pressable>
 
         <Text style={styles.name}>
@@ -143,98 +127,120 @@ export default function ParentProfile() {
 
         <View style={styles.badges}>
           <Badge text="PARENT" />
-          <Badge text={profile.status} active={profile.status === "active"} />
+          <Badge
+            text={profile.status}
+            active={profile.status === "active"}
+          />
         </View>
       </View>
 
-      {/* ================= PARENT DETAILS ================= */}
-      <View style={styles.section}>
-        <Text style={styles.sectionTitle}>Parent Details</Text>
-
-        <InfoRow icon="mail-outline" label="Email" value={profile.email || "Not provided"} />
-        <InfoRow icon="call-outline" label="Phone" value={profile.phone || "Not provided"} />
+      {/* ================= INFO CARD ================= */}
+      <View style={styles.sectionCard}>
+        <InfoRow label="Email" value={profile.email || "Not provided"} />
+        <InfoRow label="Phone" value={profile.phone || "Not provided"} />
       </View>
 
       {/* ================= CHILDREN ================= */}
-      <View style={styles.section}>
+      <View style={styles.sectionCard}>
         <Text style={styles.sectionTitle}>Children</Text>
 
         {children.length === 0 ? (
-          <Text style={styles.note}>No children linked</Text>
+          <Text style={styles.muted}>No children linked</Text>
         ) : (
           children.map((child) => (
             <View key={child._id} style={styles.childCard}>
-              <Ionicons name="person-circle-outline" size={36} color="#a5b4fc" />
+              <Ionicons
+                name="person-circle-outline"
+                size={36}
+                color="#a5b4fc"
+              />
 
               <View style={{ marginLeft: 12 }}>
                 <Text style={styles.childName}>
                   {child.first_name} {child.last_name}
                 </Text>
-                <Text style={styles.childSub}>Username: {child.username}</Text>
-                <Text style={styles.childSub}>Standard: {child.standard_name}</Text>
-                <Text style={styles.childSub}>Status: {child.status}</Text>
+                <Text style={styles.childSub}>
+                  Username: {child.username}
+                </Text>
+                <Text style={styles.childSub}>
+                  Standard: {child.standard_name}
+                </Text>
+                <Text style={styles.childSub}>
+                  Status: {child.status}
+                </Text>
               </View>
             </View>
           ))
         )}
       </View>
 
-      <Pressable
-  style={styles.reportBtn}
-  onPress={() => router.push("/common/report")}
->
-  <Ionicons name="alert-circle-outline" size={20} color="#facc15" />
-  <Text style={styles.reportText}>Report an Issue</Text>
-</Pressable>
+      {/* ================= ACTIONS ================= */}
+      <View style={styles.sectionCard}>
+        <ActionBtn
+          icon="alert-circle-outline"
+          color="#facc15"
+          text="Report an Issue"
+          onPress={() => router.push("/common/report")}
+        />
 
-<Pressable
-  style={styles.myReportsBtn}
-  onPress={() => router.push("/common/MyReports")}
->
-  <Ionicons name="chatbox-ellipses-outline" size={20} color="#60a5fa" />
-  <Text style={styles.myReportsText}>My Reports</Text>
-</Pressable>
+        <ActionBtn
+          icon="chatbox-ellipses-outline"
+          color="#60a5fa"
+          text="My Reports"
+          onPress={() => router.push("/common/MyReports")}
+        />
 
-<Pressable
-  style={styles.changePasswordBtn}
-  onPress={() => router.push("/common/change-password")}
->
-  <Ionicons name="key-outline" size={20} color="#a5b4fc" />
-  <Text style={styles.changePasswordText}>
-    Change Password
-  </Text>
-</Pressable>
-
+        <ActionBtn
+          icon="key-outline"
+          color="#a5b4fc"
+          text="Change Password"
+          onPress={() => router.push("/common/change-password")}
+        />
+      </View>
 
       {/* ================= LOGOUT ================= */}
-      <View style={{ paddingBottom: 40 }}>
-        <Pressable style={styles.logoutBtn} onPress={handleLogout}>
-          <Ionicons name="log-out-outline" size={20} color="#ef4444" />
-          <Text style={styles.logoutText}>Logout</Text>
-        </Pressable>
-      </View>
+      <Pressable style={styles.logoutBtn} onPress={handleLogout}>
+        <Ionicons name="log-out-outline" size={20} color="#ef4444" />
+        <Text style={styles.logoutText}>Logout</Text>
+      </Pressable>
     </ScrollView>
   );
 }
 
 /* ================= SMALL COMPONENTS ================= */
 
-function InfoRow({ icon, label, value }: any) {
+function InfoRow({ label, value }: any) {
   return (
-    <View style={styles.row}>
-      <Ionicons name={icon} size={18} color="#9ca3af" />
-      <View style={styles.rowText}>
-        <Text style={styles.label}>{label}</Text>
-        <Text style={styles.value}>{value}</Text>
-      </View>
+    <View style={styles.infoRow}>
+      <Text style={styles.label}>{label}</Text>
+      <Text style={styles.value}>{value}</Text>
     </View>
+  );
+}
+
+function ActionBtn({ icon, text, color, onPress }: any) {
+  return (
+    <Pressable style={styles.actionBtn} onPress={onPress}>
+      <Ionicons name={icon} size={20} color={color} />
+      <Text style={[styles.actionText, { color }]}>{text}</Text>
+    </Pressable>
   );
 }
 
 function Badge({ text, active }: any) {
   return (
-    <View style={[styles.badge, active && { backgroundColor: "#022c22" }]}>
-      <Text style={[styles.badgeText, active && { color: "#22c55e" }]}>
+    <View
+      style={[
+        styles.badge,
+        active && { backgroundColor: "#022c22" },
+      ]}
+    >
+      <Text
+        style={[
+          styles.badgeText,
+          active && { color: "#22c55e" },
+        ]}
+      >
         {text}
       </Text>
     </View>
@@ -244,87 +250,144 @@ function Badge({ text, active }: any) {
 /* ================= STYLES ================= */
 
 const styles = StyleSheet.create({
-  changePasswordBtn: {
-    marginBottom:20,
-  marginTop: 16,
-  padding: 14,
-  borderRadius: 10,
-  backgroundColor: "#020617",
-  flexDirection: "row",
-  justifyContent: "center",
-  gap: 8,
-  borderWidth: 1,
-  borderColor: "#6366f1",
-},
-changePasswordText: {
-  color: "#a5b4fc",
-  fontSize: 15,
-  fontWeight: "500",
-},
-   myReportsBtn: {
-  marginTop: 5,
-  padding: 14,
-  borderRadius: 10,
-  backgroundColor: "#020617",
-  flexDirection: "row",
-  justifyContent: "center",
-  gap: 8,
-  borderWidth: 1,
-  borderColor: "#1f2933",
-},
-myReportsText: {
-  color: "#60a5fa",
-  fontSize: 15,
-  fontWeight: "500",
-},
-  reportBtn: {
-  marginTop: 20,
-  marginBottom:20,
-  padding: 14,
-  borderRadius: 10,
-  backgroundColor: "#020617",
-  flexDirection: "row",
-  justifyContent: "center",
-  gap: 8,
-  borderWidth: 1,
-  borderColor: "#facc15",
-},
-reportText: {
-  color: "#facc15",
-  fontSize: 15,
-  fontWeight: "500",
-},
-  center: { flex: 1, backgroundColor: "#000", justifyContent: "center", alignItems: "center" },
-  container: { flex: 1, backgroundColor: "#000", padding: 20 },
-  header: { marginTop: 60, alignItems: "center", marginBottom: 30 },
+  center: {
+    flex: 1,
+    backgroundColor: "#000",
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  container: {
+    flex: 1,
+    backgroundColor: "#000",
+    padding: 16,
+  },
+
+  profileCard: {
+    backgroundColor: "#000",
+    borderRadius: 18,
+    padding: 20,
+    alignItems: "center",
+    marginTop: 50,
+    marginBottom: 20,
+  },
   avatar: {
-    width: 80, height: 80, borderRadius: 40,
-    backgroundColor: "#020617", justifyContent: "center", alignItems: "center"
+    width: 90,
+    height: 90,
+    borderRadius: 45,
+    marginBottom: 8,
   },
-  editBtn: { position: "absolute", top: 10, right: 10 },
-  name: { color: "#fff", fontSize: 20, fontWeight: "600" },
-  username: { color: "#9ca3af", fontSize: 13 },
-  badges: { flexDirection: "row", gap: 8, marginTop: 8 },
-  badge: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: 12, backgroundColor: "#111827" },
-  badgeText: { fontSize: 11, color: "#6366f1" },
-  section: { marginBottom: 30 },
-  sectionTitle: { color: "#fff", fontSize: 16, fontWeight: "600", marginBottom: 12 },
-  row: { flexDirection: "row", alignItems: "center", marginBottom: 14 },
-  rowText: { marginLeft: 12 },
-  label: { color: "#9ca3af", fontSize: 12 },
-  value: { color: "#fff", fontSize: 14 },
+  editBtn: {
+    position: "absolute",
+    top: 14,
+    right: 14,
+  },
+  name: {
+    color: "#fff",
+    fontSize: 20,
+    fontWeight: "600",
+  },
+  username: {
+    color: "#9ca3af",
+    fontSize: 13,
+  },
+
+  badges: {
+    flexDirection: "row",
+    gap: 8,
+    marginTop: 8,
+  },
+  badge: {
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 12,
+    backgroundColor: "#111827",
+  },
+  badgeText: {
+    fontSize: 11,
+    color: "#6366f1",
+    fontWeight: "500",
+  },
+
+  sectionCard: {
+    backgroundColor: "#000",
+    borderRadius: 16,
+    padding: 16,
+    marginBottom: 16,
+  },
+
+  sectionTitle: {
+    color: "#fff",
+    fontSize: 16,
+    fontWeight: "600",
+    marginBottom: 12,
+  },
+
+  infoRow: {
+    marginBottom: 12,
+  },
+  label: {
+    color: "#9ca3af",
+    fontSize: 12,
+  },
+  value: {
+    color: "#fff",
+    fontSize: 14,
+    marginTop: 2,
+  },
+
+  muted: {
+    color: "#6b7280",
+    fontSize: 13,
+  },
+
   childCard: {
-    flexDirection: "row", alignItems: "center",
-    backgroundColor: "#020617", padding: 14, borderRadius: 12,
-    borderWidth: 1, borderColor: "#1f2933", marginBottom: 10,
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: "#020617",
+    padding: 14,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: "#1f2933",
+    marginBottom: 10,
   },
-  childName: { color: "#fff", fontSize: 15, fontWeight: "500" },
-  childSub: { color: "#9ca3af", fontSize: 12 },
-  note: { color: "#6b7280", fontSize: 12 },
+  childName: {
+    color: "#fff",
+    fontSize: 15,
+    fontWeight: "500",
+  },
+  childSub: {
+    color: "#9ca3af",
+    fontSize: 12,
+  },
+
+  actionBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+    paddingVertical: 12,
+    borderBottomWidth: 1,
+    borderBottomColor: "#111",
+  },
+  actionText: {
+    fontSize: 15,
+    fontWeight: "500",
+  },
+
   logoutBtn: {
-    flexDirection: "row", justifyContent: "center", alignItems: "center",
-    gap: 8, paddingVertical: 14, borderRadius: 10,
-    backgroundColor: "#020617", borderWidth: 1, borderColor: "#1f2933",
+    marginTop: 10,
+    marginBottom:70,
+    padding: 14,
+    borderRadius: 12,
+    backgroundColor: "#020617",
+    flexDirection: "row",
+    justifyContent: "center",
+    gap: 8,
+    borderWidth: 1,
+    borderColor: "#ef4444",
   },
-  logoutText: { color: "#ef4444", fontSize: 15, fontWeight: "500" },
+  logoutText: {
+    color: "#ef4444",
+    fontSize: 15,
+    fontWeight: "600",
+  },
 });

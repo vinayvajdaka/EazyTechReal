@@ -185,11 +185,7 @@ export default function ParentAcademics() {
   }
 />
 
-        <AcademicCard
-          icon="bar-chart-outline"
-          label="Exams"
-          disabled
-        />
+        
       </View>
     </ScrollView>
   );
