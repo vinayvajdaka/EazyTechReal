@@ -238,3 +238,18 @@
     font-size: 18px;
   }
 }
+
+/* ================= DATE ICON FIX ================= */
+.edit-field input[type="date"] {
+  color-scheme: white;
+}
+
+.edit-field input[type="date"]::-webkit-calendar-picker-indicator {
+  filter: invert(1);
+  opacity: 0.85;
+  cursor: pointer;
+}
+
+.edit-field input[type="date"]::-moz-calendar-picker-indicator {
+  filter: invert(1);
+}

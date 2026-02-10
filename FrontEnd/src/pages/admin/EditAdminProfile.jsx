@@ -20,6 +20,7 @@ export default function EditAdminProfile() {
   const [preview, setPreview] = useState(null);
   const [loading, setLoading] = useState(false);
 
+  /* ================= PREFILL ================= */
   useEffect(() => {
     if (!admin) return;
     setForm({
@@ -31,6 +32,7 @@ export default function EditAdminProfile() {
     });
   }, [admin]);
 
+  /* ================= AVATAR ================= */
   const handleAvatar = (e) => {
     const file = e.target.files[0];
     if (!file) return;
@@ -38,8 +40,16 @@ export default function EditAdminProfile() {
     setPreview(URL.createObjectURL(file));
   };
 
+  /* ================= SUBMIT ================= */
   const handleSubmit = async (e) => {
     e.preventDefault();
+
+    // 📱 Phone validation (India)
+    const phoneRegex = /^[6-9]\d{9}$/;
+    if (!phoneRegex.test(form.phone)) {
+      toast.error("Enter a valid 10-digit mobile number");
+      return;
+    }
 
     if (!window.confirm("Update profile?")) return;
 
@@ -92,20 +102,51 @@ export default function EditAdminProfile() {
 
         {/* FORM */}
         <div className="edit-form-grid">
-          <Input label="First Name" value={form.first_name}
-            onChange={(e) => setForm({ ...form, first_name: e.target.value })}
+          <Input
+            label="First Name"
+            value={form.first_name}
+            onChange={(e) =>
+              setForm({ ...form, first_name: e.target.value })
+            }
           />
-          <Input label="Last Name" value={form.last_name}
-            onChange={(e) => setForm({ ...form, last_name: e.target.value })}
+
+          <Input
+            label="Last Name"
+            value={form.last_name}
+            onChange={(e) =>
+              setForm({ ...form, last_name: e.target.value })
+            }
           />
-          <Input label="Phone" value={form.phone}
-            onChange={(e) => setForm({ ...form, phone: e.target.value })}
+
+          {/* 📱 PHONE (digits only, max 10) */}
+          <Input
+            label="Phone"
+            placeholder="10-digit mobile number"
+            value={form.phone}
+            onChange={(e) => {
+              const value = e.target.value.replace(/\D/g, "");
+              if (value.length <= 10) {
+                setForm({ ...form, phone: value });
+              }
+            }}
           />
-          <Input label="Address" value={form.address}
-            onChange={(e) => setForm({ ...form, address: e.target.value })}
+
+          <Input
+            label="Address"
+            value={form.address}
+            onChange={(e) =>
+              setForm({ ...form, address: e.target.value })
+            }
           />
-          <Input label="Date of Birth" type="date" value={form.dob}
-            onChange={(e) => setForm({ ...form, dob: e.target.value })}
+
+          {/* 🎂 DOB */}
+          <Input
+            label="Date of Birth"
+            type="date"
+            value={form.dob}
+            onChange={(e) =>
+              setForm({ ...form, dob: e.target.value })
+            }
           />
         </div>
 
@@ -128,6 +169,7 @@ export default function EditAdminProfile() {
   );
 }
 
+/* ================= INPUT ================= */
 function Input({ label, ...props }) {
   return (
     <div className="edit-field">
