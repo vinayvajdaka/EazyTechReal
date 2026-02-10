@@ -55,7 +55,7 @@ export default function AdminProfile() {
 
           {/* 🔐 CHANGE PASSWORD */}
           <button
-            className="btn-secondary"
+            className="profile-btn-secondary"
             onClick={() => navigate("/admin/profile/change-password")}
           >
             Change Password

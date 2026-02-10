@@ -87,7 +87,7 @@
 }
 
 /* BUTTONS */
-.primary-btn {
+.info-primary-btn {
   background: #2563eb;
   color: #fff;
   padding: 10px 18px;
@@ -97,11 +97,11 @@
   transition: all 0.25s ease;
 }
 
-.primary-btn:hover {
+.info-primary-btn:hover {
   background: #1d4ed8;
 }
 
-.danger-btn {
+.info-danger-btn {
   background: transparent;
   color: #ef4444;
   padding: 10px 18px;
@@ -110,11 +110,11 @@
   cursor: pointer;
 }
 
-.danger-btn:hover {
+.info-danger-btn:hover {
   background: rgba(239, 68, 68, 0.12);
 }
 
-.secondary-btn {
+.info-secondary-btn {
   background: transparent;
   color: #9ca3af;
   padding: 10px 18px;
@@ -123,7 +123,7 @@
   cursor: pointer;
 }
 
-.secondary-btn:hover {
+.info-secondary-btn:hover {
   background: rgba(255, 255, 255, 0.06);
   color: #fff;
 }

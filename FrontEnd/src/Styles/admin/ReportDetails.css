@@ -1,3 +1,4 @@
+/* PAGE */
 .report-details-page {
   padding: 28px;
   color: #fff;
@@ -8,14 +9,14 @@
 /* HEADER */
 .report-header {
   display: flex;
-  justify-content: space-between;
+  gap: 12px;
   align-items: center;
   margin-bottom: 16px;
 }
 
 .report-header h1 {
   font-size: 24px;
-  margin: 0;
+  flex: 1;
 }
 
 /* META */
@@ -41,12 +42,6 @@
   margin-bottom: 18px;
 }
 
-.report-card h3 {
-  margin-bottom: 10px;
-  font-size: 16px;
-}
-
-/* TEXTAREA */
 textarea {
   width: 100%;
   background: rgba(0, 0, 0, 0.5);
@@ -54,7 +49,6 @@ textarea {
   color: #fff;
   padding: 12px;
   border-radius: 10px;
-  resize: vertical;
 }
 
 /* ACTIONS */
@@ -65,15 +59,7 @@ textarea {
   flex-wrap: wrap;
 }
 
-.report-actions select {
-  background: rgba(0, 0, 0, 0.6);
-  border: 1px solid rgba(255, 255, 255, 0.15);
-  color: #fff;
-  padding: 10px 14px;
-  border-radius: 10px;
-}
-
-/* STATUS BADGE */
+/* STATUS */
 .status {
   padding: 6px 12px;
   border-radius: 999px;
@@ -97,30 +83,48 @@ textarea {
 }
 
 /* BUTTONS */
-.primary-btn {
+.btn-primary,
+.btn-secondary,
+.btn-danger {
   padding: 10px 18px;
-  background: #1f2937;
-  border: 1px solid rgba(255, 255, 255, 0.15);
   border-radius: 10px;
-  color: #fff;
   cursor: pointer;
+  font-size: 14px;
 }
 
-.primary-btn:hover {
-  background: #273244;
+/* PRIMARY */
+.btn-primary {
+  background: rgba(255,255,255,0.06);
+  border: 1px solid rgba(255,255,255,0.14);
+  color: #fff;
 }
 
-.danger-btn {
-  padding: 10px 18px;
+.btn-primary:hover {
+  background: rgba(99, 102, 241, 0.25);
+  border-color: #6366f1;
+}
+
+
+/* SECONDARY */
+.btn-secondary {
   background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: #fff;
+}
+
+.btn-secondary:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+/* DANGER */
+.btn-danger {
+  background: rgba(239, 68, 68, 0.15);
   border: 1px solid rgba(239, 68, 68, 0.4);
   color: #ef4444;
-  border-radius: 10px;
-  cursor: pointer;
 }
 
-.danger-btn:hover {
-  background: rgba(239, 68, 68, 0.1);
+.btn-danger:hover {
+  background: rgba(239, 68, 68, 0.25);
 }
 
 /* LOADER */
