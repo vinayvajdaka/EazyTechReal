@@ -135,9 +135,8 @@ const Sidebar = ({ open, setOpen }) => {
                 ["Batches", "/admin/academics/batches"],
                 ["notes","/admin/academics/notes"],
                 ["Quizzes","/admin/academics/quizzes"],
-                ["LeaderBoard","/admin/academics/leaderboard"],
-                ["Attendance","/admin/academics/attendance"],
-              
+               
+               
               ].map(([label, path]) => (
                 <NavLink
                   key={path}
@@ -153,20 +152,22 @@ const Sidebar = ({ open, setOpen }) => {
         </AnimatePresence>
 
         <NavLink
-          to="/admin/attendance"
+          to="/admin/academics/attendance"
           className="sidebar-link"
           onClick={handleCloseOnMobile}
         >
           Attendance
         </NavLink>
 
-        <NavLink
-          to="/admin/exams"
+ <NavLink
+          to="/admin/academics/leaderboard"
           className="sidebar-link"
           onClick={handleCloseOnMobile}
         >
-          Exams
+          LeaderBoard
         </NavLink>
+
+       
 
         <NavLink
           to="/admin/fees"
@@ -176,13 +177,7 @@ const Sidebar = ({ open, setOpen }) => {
           Fees
         </NavLink>
 
-        <NavLink
-          to="/admin/settings"
-          className="sidebar-link"
-          onClick={handleCloseOnMobile}
-        >
-          Settings
-        </NavLink>
+      
       </nav>
     </motion.aside>
   );
