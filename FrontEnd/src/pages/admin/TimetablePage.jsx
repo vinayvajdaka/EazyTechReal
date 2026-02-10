@@ -40,7 +40,7 @@ const Timetable = () => {
     return map;
   }, [teachers]);
 
-  /* ---------------- LOAD STANDARDS + TEACHERS ---------------- */
+  /* ---------------- LOAD INIT ---------------- */
   useEffect(() => {
     loadStandards();
     loadTeachers();
@@ -98,7 +98,7 @@ const Timetable = () => {
     setNoUsableBatch(activeBatches.length === 0);
   };
 
-  /* ---------------- FETCH TIMETABLE ---------------- */
+  /* ---------------- FETCH TIMETABLE (🔥 FIXED) ---------------- */
   useEffect(() => {
     if (!batchId) {
       setTimetable(null);
@@ -110,20 +110,28 @@ const Timetable = () => {
 
   const fetchTimetable = async () => {
     setLoading(true);
+    setNotFound(false);
 
-    const res = await getTimetableByBatch(batchId);
+    try {
+      const res = await getTimetableByBatch(batchId);
 
-    if (res.success) {
-      setTimetable(res.timetable);
-      setNotFound(false);
-    } else if (res.notFound) {
+      console.log("📦 Timetable response:", res);
+
+      if (res?.success && res.timetable) {
+        setTimetable(res.timetable);
+        setNotFound(false);
+      } else {
+        // 👇 VALID CASE: timetable not created yet
+        setTimetable(null);
+        setNotFound(true);
+      }
+    } catch (err) {
+      console.log("❌ Timetable fetch error:", err);
       setTimetable(null);
       setNotFound(true);
-    } else {
-      toast.error(res.message);
+    } finally {
+      setLoading(false);
     }
-
-    setLoading(false);
   };
 
   /* ---------------- DELETE ---------------- */
@@ -229,19 +237,6 @@ const Timetable = () => {
       y = doc.lastAutoTable.finalY + 10;
     });
 
-    const pageCount = doc.internal.getNumberOfPages();
-    for (let i = 1; i <= pageCount; i++) {
-      doc.setPage(i);
-      doc.setFontSize(9);
-      doc.setTextColor(107, 114, 128);
-      doc.text(
-        `Page ${i} of ${pageCount}`,
-        pageWidth / 2,
-        290,
-        { align: "center" }
-      );
-    }
-
     doc.save(
       `Timetable_${standardName}_${batchName}_${today}.pdf`
     );
@@ -257,10 +252,7 @@ const Timetable = () => {
         </div>
 
         {timetable && (
-          <button
-            className="secondary-btn"
-            onClick={handleDownloadPDF}
-          >
+          <button className="secondary-btn" onClick={handleDownloadPDF}>
             Download PDF
           </button>
         )}
@@ -296,18 +288,12 @@ const Timetable = () => {
         </select>
       </div>
 
-      {/* 👇 RESTORED BLOCK */}
+      {/* NO BATCH */}
       {standardId && noUsableBatch && (
         <div className="info-box">
-          <p>
-            No active batches found for this standard.
-            <br />
-            Please create and activate a batch first.
-          </p>
-
+          <p>No active batches found for this standard.</p>
           <button
             className="primary-btn"
-            style={{ marginTop: 12 }}
             onClick={() =>
               navigate("/admin/academics/batches/create", {
                 state: { standardId },
@@ -319,6 +305,24 @@ const Timetable = () => {
         </div>
       )}
 
+      {/* 🔥 BATCH EXISTS BUT NO TIMETABLE */}
+      {batchId && notFound && !noUsableBatch && (
+        <div className="info-box">
+          <p>No timetable created for this batch.</p>
+          <button
+            className="primary-btn"
+            onClick={() =>
+              navigate("/admin/academics/timetable/create", {
+                state: { standardId, batchId },
+              })
+            }
+          >
+            + Create Timetable
+          </button>
+        </div>
+      )}
+
+      {/* TIMETABLE */}
       {timetable && (
         <div className="streams-table timetable-container">
           <TimetableView
@@ -338,10 +342,7 @@ const Timetable = () => {
               Edit
             </button>
 
-            <button
-              className="danger-btn"
-              onClick={handleDelete}
-            >
+            <button className="danger-btn" onClick={handleDelete}>
               Delete
             </button>
           </div>

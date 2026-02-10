@@ -142,7 +142,7 @@ export default function ParentProfile() {
 
       {/* ================= CHILDREN ================= */}
       <View style={styles.sectionCard}>
-        <Text style={styles.sectionTitle}>Children</Text>
+        <Text style={styles.sectionTitle}>Childrens</Text>
 
         {children.length === 0 ? (
           <Text style={styles.muted}>No children linked</Text>

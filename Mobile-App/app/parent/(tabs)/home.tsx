@@ -5,9 +5,9 @@ import {
   ActivityIndicator,
   ScrollView,
 } from "react-native";
-import { useEffect, useState } from "react";
+import { useState, useCallback } from "react";
 import API from "../../../services/API";
-import { router } from "expo-router";
+import { router, useFocusEffect } from "expo-router";
 import { Pressable } from "react-native";
 
 /* ================= DAY MAP ================= */
@@ -25,10 +25,13 @@ export default function ParentHome() {
   const [loading, setLoading] = useState(true);
   const [todayLectures, setTodayLectures] = useState<any[]>([]);
 
-  useEffect(() => {
-    console.log("🟢 ParentHome mounted");
-    loadTodayLectures();
-  }, []);
+  /* ================= SCREEN FOCUS ================= */
+  useFocusEffect(
+    useCallback(() => {
+      console.log("🟢 ParentHome focused");
+      loadTodayLectures();
+    }, [])
+  );
 
   const loadTodayLectures = async () => {
     console.log("🟡 loadTodayLectures START");
@@ -46,6 +49,7 @@ export default function ParentHome() {
 
       if (!parent) {
         console.log("❌ Parent not found in response");
+        setTodayLectures([]);
         return;
       }
 
@@ -95,50 +99,63 @@ export default function ParentHome() {
           /* ================= TIMETABLE ================= */
           console.log("➡️ Fetching timetable for batch:", child.batch_id);
 
-          const ttRes = await API.get(
-            `/timetables/batch/${child.batch_id}`
-          );
+          try {
+            const ttRes = await API.get(
+              `/timetables/batch/${child.batch_id}`
+            );
 
-          console.log("📦 Timetable response:", ttRes.data);
+            console.log("📦 Timetable response:", ttRes.data);
 
-          const timetable = ttRes.data?.timetable;
+            const timetable = ttRes.data?.timetable;
 
-          if (!timetable?.days) {
-            console.log("⚠️ No days in timetable");
-            continue;
-          }
+            if (!timetable?.days) {
+              console.log("⚠️ Timetable exists but no days");
+              continue;
+            }
 
-          const today = timetable.days.find(
-            (d: any) => d.day === todayKey
-          );
+            const today = timetable.days.find(
+              (d: any) => d.day === todayKey
+            );
 
-          console.log("📅 Today timetable:", today);
+            console.log("📅 Today timetable:", today);
 
-          if (!today?.lectures?.length) {
-            console.log("ℹ️ No lectures today for child:", child._id);
-            continue;
-          }
+            if (!today?.lectures?.length) {
+              console.log("ℹ️ No lectures today for child:", child._id);
+              continue;
+            }
 
-          /* ================= COLLECT ================= */
-          today.lectures.forEach((lec: any) => {
-            console.log("📚 Lecture:", lec);
+            /* ================= COLLECT ================= */
+            today.lectures.forEach((lec: any) => {
+              console.log("📚 Lecture:", lec);
 
-            collected.push({
-              childName: `${child.first_name} ${child.last_name}`,
-              subject:
-                typeof lec.subject_id === "object"
-                  ? lec.subject_id.name
-                  : "—",
-              teacher:
-                lec.teacher_id && typeof lec.teacher_id === "object"
-                  ? `${lec.teacher_id.first_name} ${lec.teacher_id.last_name}`
-                  : "Not assigned",
-              start: lec.start_time,
-              end: lec.end_time,
+              collected.push({
+                childName: `${child.first_name} ${child.last_name}`,
+                subject:
+                  typeof lec.subject_id === "object"
+                    ? lec.subject_id.name
+                    : "—",
+                teacher:
+                  lec.teacher_id && typeof lec.teacher_id === "object"
+                    ? `${lec.teacher_id.first_name} ${lec.teacher_id.last_name}`
+                    : "Not assigned",
+                start: lec.start_time,
+                end: lec.end_time,
+              });
             });
-          });
+          } catch (ttErr) {
+            console.log(
+              "⚠️ No timetable created for batch:",
+              child.batch_id,
+              ttErr
+            );
+            continue;
+          }
         } catch (childErr) {
-          console.log("❌ Error while processing child:", childId, childErr);
+          console.log(
+            "❌ Error while processing child:",
+            childId,
+            childErr
+          );
         }
       }
 
