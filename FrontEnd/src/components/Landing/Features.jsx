@@ -4,28 +4,28 @@ import "./Features.css";
 
 const features = [
   {
-    title: "Student Management",
-    desc: "Manage student profiles, attendance, and academic records in one unified system."
+    title: "Dedicated Student Mobile App",
+    desc: "Students get a personal mobile app to check attendance, view assignments and notes, and stay updated with daily class activities."
   },
   {
-    title: "Teacher Dashboard",
-    desc: "Dedicated dashboards for teachers to manage classes, content, and assessments."
+    title: "Parent App for Transparency",
+    desc: "Parents can easily track their child’s attendance, fee status, and academic updates through a simple and secure mobile app."
   },
   {
-    title: "Attendance Tracking",
-    desc: "Automated attendance with real-time insights and performance correlation."
+    title: "Leaderboard & Motivation System",
+    desc: "A point-based leaderboard motivates students to stay regular, disciplined, and competitive in a healthy learning environment."
   },
   {
-    title: "Assignments & Notes",
-    desc: "Centralized sharing of notes, assignments, and learning materials."
+    title: "Digital Attendance Management",
+    desc: "Attendance is recorded digitally, helping students stay consistent while giving parents clear visibility."
   },
   {
-    title: "Performance Analytics",
-    desc: "Visual insights into student progress, strengths, and improvement areas."
+    title: "Assignments & Study Materials",
+    desc: "Notes and assignments are shared digitally so students never miss important lessons or revision material."
   },
   {
-    title: "Admin Control Panel",
-    desc: "Full administrative control over users, roles, classes, and system data."
+    title: "Strong Teaching with Personal Attention",
+    desc: "Experienced teachers focus on concept clarity and personal guidance to help every student improve confidently."
   }
 ];
 
@@ -81,11 +81,11 @@ const Features = () => {
           }}
           transition={{ duration: 0.6, ease: "easeOut" }}
         >
-          <h2>Designed for Modern Education</h2>
-          <p>
-            Everything you need to manage students, teachers, classes, and
-            administration — seamlessly.
-          </p>
+         <h2>More Than Just Tuition Classes</h2>
+<p>
+  Our tuition goes beyond classroom teaching by using a smart mobile app
+  that keeps students motivated and parents informed all in one place.
+</p>
         </motion.div>
 
         {/* Grid */}
