@@ -10,7 +10,6 @@ import autoTable from "jspdf-autotable";
 const StudentFeeDetails = () => {
   const { studentFeeId } = useParams();
   const navigate = useNavigate();
-
   const { getStudentFeeDetailsAdmin } = useContext(AppContext);
 
   const [data, setData] = useState(null);
@@ -22,14 +21,12 @@ const StudentFeeDetails = () => {
 
   const loadDetails = async () => {
     const res = await getStudentFeeDetailsAdmin(studentFeeId);
-
     if (res?.success) {
       setData(res.data);
     } else {
       toast.error("Failed to load student fee details");
       navigate(-1);
     }
-
     setLoading(false);
   };
 
@@ -41,7 +38,6 @@ const StudentFeeDetails = () => {
     const pageWidth = doc.internal.pageSize.getWidth();
     const today = new Date().toLocaleDateString();
 
-    /* HEADER */
     doc.setFillColor(15, 23, 42);
     doc.rect(0, 0, pageWidth, 28, "F");
 
@@ -54,50 +50,24 @@ const StudentFeeDetails = () => {
       align: "right",
     });
 
-    /* META */
     doc.setTextColor(55, 65, 81);
-    doc.setFontSize(10);
     doc.text(`Date: ${today}`, 14, 38);
     doc.text(`Student: ${data.student_name}`, 14, 44);
     doc.text(`Standard: ${data.standard}`, 14, 50);
 
-    /* TABLE */
     autoTable(doc, {
       startY: 60,
       head: [["Field", "Value"]],
       body: [
-        ["Total Fees", `INR ${data.total_amount}`],
-        ["Paid Amount", `INR ${data.paid_amount}`],
-        ["Pending Amount", `INR ${data.pending_amount}`],
+        ["Total Fees", `₹ ${data.total_amount}`],
+        ["Paid Amount", `₹ ${data.paid_amount}`],
+        ["Pending Amount", `₹ ${data.pending_amount}`],
         ["Status", data.status.toUpperCase()],
       ],
       theme: "grid",
-      headStyles: {
-        fillColor: [99, 102, 241],
-        textColor: 255,
-      },
-      styles: {
-        fontSize: 10,
-        cellPadding: 6,
-      },
-      columnStyles: {
-        0: { cellWidth: 60 },
-      },
+      headStyles: { fillColor: [99, 102, 241], textColor: 255 },
+      styles: { fontSize: 10, cellPadding: 6 },
     });
-
-    /* FOOTER */
-    const pageCount = doc.internal.getNumberOfPages();
-    for (let i = 1; i <= pageCount; i++) {
-      doc.setPage(i);
-      doc.setFontSize(9);
-      doc.setTextColor(107, 114, 128);
-      doc.text(
-        `Page ${i} of ${pageCount}`,
-        pageWidth / 2,
-        290,
-        { align: "center" }
-      );
-    }
 
     doc.save(`Student_Fees_${data.student_name}_${today}.pdf`);
   };
@@ -116,13 +86,13 @@ const StudentFeeDetails = () => {
         {/* HEADER */}
         <div className="profile-header">
           <button className="back-btn" onClick={() => navigate(-1)}>
-        ← Back
-      </button> 
+            ← Back
+          </button>
+
           <h1>{data.student_name}</h1>
           <span className="role">{data.standard}</span>
         </div>
 
-        {/* SECTION */}
         <h3 className="section-title">Fee Information</h3>
 
         {/* INFO GRID */}
@@ -150,14 +120,9 @@ const StudentFeeDetails = () => {
           </div>
         </div>
 
-        {/* ACTIONS */}
+        {/* ACTION */}
         <div className="profile-actions">
-         
-
-          <button
-            className="primary-btn"
-            onClick={handleDownloadPDF}
-          >
+          <button className="download-btn" onClick={handleDownloadPDF}>
             Download PDF
           </button>
         </div>
