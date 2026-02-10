@@ -99,7 +99,7 @@ const FeesStructureStudents = () => {
               {students.map((s) => (
                 <tr
                   key={s._id}
-                  className="clickable-row"
+                  className="click"
                   onClick={() =>
                     navigate(`/admin/fees/student/${s._id}`)
                   }
@@ -119,10 +119,10 @@ const FeesStructureStudents = () => {
 
                   <td>
                     <button
-                      className={`small-btn ${
+                      className={`${
                         s.status === "paid"
-                          ? "danger"
-                          : "success"
+                          ? "action-link danger"
+                          : "action-link success"
                       }`}
                       disabled={updatingId === s._id}
                       onClick={(e) =>

@@ -256,7 +256,7 @@ const Batches = () => {
                       </>
                     ) : (
                       <button
-                        className="success-btn"
+                        className="action-link success"
                         onClick={() => handleToggleStatus(batch)}
                       >
                         Activate

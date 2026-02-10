@@ -157,27 +157,19 @@ tbody tr:hover {
   color: #a5b4fc;
 }
 
-.action-link.edit:hover {
-  background: rgba(165, 180, 252, 0.12);
-}
 
 /* Danger */
 .action-link.danger {
   color: #ef4444;
 }
 
-.action-link.danger:hover {
-  background: rgba(239, 68, 68, 0.12);
-}
+
 
 /* Success */
 .action-link.success {
   color: #22c55e;
 }
 
-.action-link.success:hover {
-  background: rgba(34, 197, 94, 0.12);
-}
 
 /* ================= STATES ================= */
 .loading-text,

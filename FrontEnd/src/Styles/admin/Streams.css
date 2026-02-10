@@ -105,6 +105,11 @@ tbody tr:hover {
   align-items: center;
 }
 
+.success-btn{
+  color: green;
+  background-color: transparent;
+}
+
 /* RESPONSIVE */
 @media (max-width: 768px) {
   .streams-header {
