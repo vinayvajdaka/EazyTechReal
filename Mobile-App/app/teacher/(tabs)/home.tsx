@@ -4,16 +4,15 @@ import {
   StyleSheet,
   Pressable,
   ActivityIndicator,
-  AppState,
   ScrollView,
+  AppState,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useEffect, useState, useCallback } from "react";
-import { useFocusEffect } from "expo-router";
+import { useFocusEffect, router } from "expo-router";
 import API from "../../../services/API";
-import { router } from "expo-router";
 
-/* ================= DAY MAP ================= */
+/* 🗓 JS DAY → DB DAY */
 const DAY_KEYS = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
 
 export default function TeacherHome() {
@@ -21,77 +20,52 @@ export default function TeacherHome() {
   const [loading, setLoading] = useState(true);
   const [todayLectures, setTodayLectures] = useState<any[]>([]);
 
-  /* ================= LOAD HOME ================= */
   const loadHome = async () => {
     try {
-      console.log("🟢 TeacherHome: loadHome START");
       setLoading(true);
 
       /* 👤 PROFILE */
       const meRes = await API.get("/user/me");
       const teacher = meRes.data.user;
-
-      console.log("✅ Teacher ID:", teacher._id);
       setName(teacher.first_name ?? "Teacher");
 
       /* 📆 TODAY */
-      const todayIndex = new Date().getDay();
-      const todayKey = DAY_KEYS[todayIndex];
-
-      console.log("📆 Today key:", todayKey);
-
-      /* 📅 TIMETABLE (FLAT RESPONSE) */
-      const ttRes = await API.get(`/teacher/${teacher._id}/timetable`);
-
-      console.log(
-        "📦 Raw timetable API response:",
-        JSON.stringify(ttRes.data, null, 2)
+      const todayKey = DAY_KEYS[new Date().getDay()];
+      const ttRes = await API.get(
+        `/teacher/${teacher._id}/timetable`
       );
 
-      if (!ttRes.data?.success || !Array.isArray(ttRes.data.data)) {
-        console.log("❌ Timetable response invalid");
+      if (ttRes.data?.success && Array.isArray(ttRes.data.data)) {
+        setTodayLectures(
+          ttRes.data.data.filter(
+            (lec: any) => lec.day === todayKey
+          )
+        );
+      } else {
         setTodayLectures([]);
-        return;
       }
-
-      /* 🎯 FILTER TODAY */
-      const todayList = ttRes.data.data.filter(
-        (lec: any) => lec.day === todayKey
-      );
-
-      console.log("🎯 Today lectures:", todayList);
-
-      setTodayLectures(todayList);
     } catch (err) {
-      console.log("❌ TeacherHome error:", err);
+      console.log("Teacher home error:", err);
     } finally {
       setLoading(false);
-      console.log("🟢 TeacherHome: loadHome END");
     }
   };
 
-  /* ================= AUTO REFRESH ================= */
+  /* 🔄 AUTO REFRESH */
   useEffect(() => {
     loadHome();
-
     const sub = AppState.addEventListener("change", (state) => {
-      if (state === "active") {
-        console.log("🔄 App resumed → refreshing home");
-        loadHome();
-      }
+      if (state === "active") loadHome();
     });
-
     return () => sub.remove();
   }, []);
 
-  /* ================= SCREEN FOCUS ================= */
   useFocusEffect(
     useCallback(() => {
       loadHome();
     }, [])
   );
 
-  /* ================= LOADING ================= */
   if (loading) {
     return (
       <View style={styles.center}>
@@ -102,61 +76,90 @@ export default function TeacherHome() {
 
   return (
     <ScrollView style={styles.container}>
-      {/* HEADER */}
-      <Text style={styles.greeting}>Hello, {name} 👋</Text>
-      <Text style={styles.sub}>Welcome back to EazyTech</Text>
+      {/* 👋 HEADER */}
+      <View style={styles.header}>
+        <Text style={styles.title}>Welcome 👋</Text>
+        <Text style={styles.subTitle}>
+          {name}, here’s your day
+        </Text>
+      </View>
 
-      {/* TODAY LECTURES */}
-      <Text style={styles.sectionTitle}>Today’s Lectures</Text>
-
-      {todayLectures.length === 0 ? (
-        <View style={styles.emptyCard}>
-          <Text style={styles.muted}>No lectures today 🎉</Text>
+      {/* 📅 TODAY CARD */}
+      <View style={styles.card}>
+        <View style={styles.cardHeader}>
+          <Ionicons
+            name="calendar-outline"
+            size={20}
+            color="#a5b4fc"
+          />
+          <Text style={styles.cardTitle}>
+            Today’s Lectures
+          </Text>
         </View>
-      ) : (
-        todayLectures.map((lec, index) => (
-          <View key={index} style={styles.lectureCard}>
-            <Text style={styles.time}>
-              {lec.start_time} → {lec.end_time}
-            </Text>
 
-            <Text style={styles.subject}>{lec.subject}</Text>
+        {todayLectures.length === 0 ? (
+          <Text style={styles.muted}>
+            No lectures today 🎉
+          </Text>
+        ) : (
+          todayLectures.map((lec, i) => (
+            <View key={i} style={styles.lectureRow}>
+              <View>
+                <Text style={styles.subject}>
+                  {lec.subject}
+                </Text>
+                <Text style={styles.meta}>
+                  {lec.standard_name} • Batch{" "}
+                  {lec.batch_name}
+                </Text>
+              </View>
 
-            <Text style={styles.meta}>
-              {lec.standard_name} • Batch {lec.batch_name}
-            </Text>
-          </View>
-        ))
-      )}
+              <Text style={styles.time}>
+                {lec.start_time} - {lec.end_time}
+              </Text>
+            </View>
+          ))
+        )}
+      </View>
 
-      {/* QUICK ACTIONS */}
-      <Text style={styles.sectionTitle}>Quick Actions</Text>
-
-      <ActionCard
-        title="Academics"
-        icon="calendar-outline"
-        onPress={() => router.push("/teacher/academics")}
-      />
-      <ActionCard
-        title="Attendance"
-        icon="checkbox-outline"
+      {/* 🧠 ATTENDANCE CARD */}
+      <Pressable
+        style={styles.card}
         onPress={() => router.push("/teacher/attendance")}
-      />
+      >
+        <View style={styles.cardHeader}>
+          <Ionicons
+            name="checkbox-outline"
+            size={20}
+            color="#a5b4fc"
+          />
+          <Text style={styles.cardTitle}>
+            Attendance
+          </Text>
+        </View>
+
+        <Text style={styles.muted}>
+          Mark attendance for today’s classes
+        </Text>
+      </Pressable>
+
+      {/* 🔗 QUICK LINKS */}
+      <Pressable
+        style={styles.linkBtn}
+        onPress={() =>
+          router.push("/teacher/timetable")
+        }
+      >
+        <Text style={styles.linkText}>
+          View full timetable →
+        </Text>
+      </Pressable>
     </ScrollView>
   );
 }
 
-/* ================= COMPONENT ================= */
-function ActionCard({ title, icon, onPress }: any) {
-  return (
-    <Pressable style={styles.actionCard} onPress={onPress}>
-      <Ionicons name={icon} size={22} color="#6366f1" />
-      <Text style={styles.actionText}>{title}</Text>
-    </Pressable>
-  );
-}
-
 /* ================= STYLES ================= */
+
 const styles = StyleSheet.create({
   center: {
     flex: 1,
@@ -164,76 +167,88 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
   },
+
   container: {
     flex: 1,
     backgroundColor: "#000",
-    padding: 20,
-  },
-  greeting: {
-    marginTop: 60,
-    color: "#fff",
-    fontSize: 22,
-    fontWeight: "600",
-  },
-  sub: {
-    color: "#9ca3af",
-    fontSize: 13,
-    marginBottom: 24,
-  },
-  sectionTitle: {
-    color: "#fff",
-    fontSize: 16,
-    fontWeight: "600",
-    marginBottom: 12,
-  },
-  emptyCard: {
-    backgroundColor: "#020617",
     padding: 16,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: "#111",
+  },
+
+  header: {
+    marginTop: 50,
     marginBottom: 20,
   },
-  muted: {
+
+  title: {
+    color: "#fff",
+    fontSize: 22,
+    fontWeight: "700",
+  },
+
+  subTitle: {
     color: "#9ca3af",
     fontSize: 13,
+    marginTop: 4,
   },
-  lectureCard: {
+
+  card: {
     backgroundColor: "#020617",
+    borderRadius: 16,
     padding: 16,
-    borderRadius: 12,
-    marginBottom: 12,
     borderWidth: 1,
     borderColor: "#111",
+    marginBottom: 16,
   },
-  time: {
-    color: "#9ca3af",
-    fontSize: 12,
+
+  cardHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    marginBottom: 12,
   },
-  subject: {
+
+  cardTitle: {
     color: "#fff",
     fontSize: 16,
     fontWeight: "600",
-    marginTop: 4,
   },
-  meta: {
-    color: "#a5b4fc",
-    fontSize: 12,
-    marginTop: 2,
-  },
-  actionCard: {
+
+  lectureRow: {
     flexDirection: "row",
-    alignItems: "center",
-    backgroundColor: "#020617",
-    padding: 16,
-    borderRadius: 12,
-    marginBottom: 14,
-    borderWidth: 1,
-    borderColor: "#111",
+    justifyContent: "space-between",
+    paddingVertical: 10,
+    borderBottomWidth: 1,
+    borderBottomColor: "#111",
   },
-  actionText: {
+
+  subject: {
     color: "#fff",
-    fontSize: 15,
-    marginLeft: 14,
+    fontSize: 14,
+    fontWeight: "500",
+  },
+
+  meta: {
+    color: "#9ca3af",
+    fontSize: 12,
+  },
+
+  time: {
+    color: "#a5b4fc",
+    fontSize: 13,
+  },
+
+  muted: {
+    color: "#6b7280",
+    fontSize: 13,
+  },
+
+  linkBtn: {
+    alignSelf: "flex-end",
+  },
+
+  linkText: {
+    color: "#6366f1",
+    fontSize: 14,
+    fontWeight: "500",
   },
 });

@@ -189,13 +189,13 @@ const styles = StyleSheet.create({
   },
 
   profileCard: {
-    backgroundColor: "#020617",
+    backgroundColor: "black",
     borderRadius: 18,
     padding: 20,
     alignItems: "center",
     marginTop: 50,
     marginBottom: 20,
-    borderWidth: 1,
+    
     borderColor: "#111",
   },
   avatar: {
@@ -221,11 +221,11 @@ const styles = StyleSheet.create({
   },
 
   sectionCard: {
-    backgroundColor: "#020617",
+    backgroundColor: "black",
     borderRadius: 16,
     padding: 16,
     marginBottom: 16,
-    borderWidth: 1,
+    
     borderColor: "#111",
   },
 
@@ -259,7 +259,7 @@ const styles = StyleSheet.create({
     marginTop: 10,
     padding: 14,
     borderRadius: 12,
-    backgroundColor: "#020617",
+    backgroundColor: "black",
     flexDirection: "row",
     justifyContent: "center",
     gap: 8,
