@@ -131,7 +131,6 @@ const Sidebar = ({ open, setOpen }) => {
                 ["Streams", "/admin/academics/streams"],
                 ["Standards", "/admin/academics/standards"],
                 ["Subjects", "/admin/academics/subjects"],
-                ["Timetable", "/admin/academics/timetable"],
                 ["Batches", "/admin/academics/batches"],
                 ["notes","/admin/academics/notes"],
                 ["Quizzes","/admin/academics/quizzes"],
@@ -152,12 +151,21 @@ const Sidebar = ({ open, setOpen }) => {
         </AnimatePresence>
 
         <NavLink
+          to="/admin/academics/timetable"
+          className="sidebar-link"
+          onClick={handleCloseOnMobile}
+        >
+          TimeTable
+        </NavLink>
+
+        <NavLink
           to="/admin/academics/attendance"
           className="sidebar-link"
           onClick={handleCloseOnMobile}
         >
           Attendance
         </NavLink>
+        
 
  <NavLink
           to="/admin/academics/leaderboard"

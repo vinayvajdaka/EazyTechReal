@@ -192,9 +192,7 @@ export default function ParentTimetable() {
     <ScrollView style={styles.container}>
       {/* HEADER */}
       <View style={styles.header}>
-        <Pressable onPress={() => router.back()}>
-          <Ionicons name="arrow-back" size={22} color="#fff" />
-        </Pressable>
+        
 
         <Text style={styles.headerTitle}>Timetable</Text>
 

@@ -123,13 +123,12 @@ export const getStudentFeeDetailsAdmin = async (req, res) => {
     });
   }
 };
-
 export const updateFeesStructure = async (req, res) => {
   try {
     const { id } = req.params;
-    const { standard_id, total_amount, status } = req.body;
+    const { standard_id, total_amount, due_date, note } = req.body;
 
-    // 1️⃣ Check existing structure
+    /* 1️⃣ Find existing FeesStructure */
     const existing = await FeesStructure.findById(id);
 
     if (!existing) {
@@ -139,8 +138,10 @@ export const updateFeesStructure = async (req, res) => {
       });
     }
 
-    // 2️⃣ Prevent duplicate standard fee (important)
-    if (standard_id) {
+    const targetStandardId = existing.standard_id;
+
+    /* 2️⃣ Prevent duplicate standard */
+    if (standard_id && String(standard_id) !== String(targetStandardId)) {
       const duplicate = await FeesStructure.findOne({
         standard_id,
         _id: { $ne: id },
@@ -154,17 +155,52 @@ export const updateFeesStructure = async (req, res) => {
       }
     }
 
-    // 3️⃣ Update fields
+    /* 3️⃣ FIND ALL StudentFees FOR THIS STANDARD */
+    const studentFees = await StudentFees.find({
+      standard_id: targetStandardId,
+    });
+
+    const studentFeeIds = studentFees.map((sf) => sf._id);
+
+    /* 4️⃣ DELETE ALL FEE PAYMENTS 🔥 */
+    await FeePayment.deleteMany({
+      student_fee_id: { $in: studentFeeIds },
+    });
+
+    /* 5️⃣ DELETE ALL STUDENT FEES 🔥 */
+    await StudentFees.deleteMany({
+      standard_id: targetStandardId,
+    });
+
+    /* 6️⃣ UPDATE FeesStructure */
     if (standard_id) existing.standard_id = standard_id;
     if (total_amount !== undefined)
       existing.total_amount = total_amount;
-    if (status) existing.status = status;
+    if (due_date !== undefined) existing.due_date = due_date;
+    if (note !== undefined) existing.note = note;
 
     await existing.save();
 
+    /* 7️⃣ RE-CREATE StudentFees (LIKE CREATE) */
+    const students = await User.find({
+      role: "student",
+      standard_id: existing.standard_id,
+    });
+
+    for (const s of students) {
+      await StudentFees.create({
+        student_id: s._id,
+        standard_id: existing.standard_id,
+        total_amount: existing.total_amount,
+        paid_amount: 0,
+        status: "unpaid",
+      });
+    }
+
     res.json({
       success: true,
-      message: "Fees structure updated successfully",
+      message:
+        "Fees structure updated and all previous payments reset successfully",
       data: existing,
     });
   } catch (err) {

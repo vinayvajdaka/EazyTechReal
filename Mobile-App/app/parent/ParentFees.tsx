@@ -6,11 +6,18 @@ import {
   Pressable,
   ScrollView,
   Alert,
+  Platform,
 } from "react-native";
 import { useState, useCallback } from "react";
 import { useFocusEffect } from "expo-router";
 import API from "../../services/API";
 import RazorpayWebView from "./RazorPayWebview";
+import { Ionicons } from "@expo/vector-icons";
+/* ✅ ADDED FOR RECEIPT */
+import * as Print from "expo-print";
+import * as FileSystem from "expo-file-system/legacy";
+import * as Sharing from "expo-sharing";
+import { router } from "expo-router";
 
 export default function ParentFees() {
   const [loading, setLoading] = useState(true);
@@ -99,6 +106,154 @@ export default function ParentFees() {
     }
   };
 
+  /* ================= DOWNLOAD RECEIPT (✅ NEW) ================= */
+  const downloadReceipt = async () => {
+    if (!fee || fee.status !== "paid") return;
+
+    try {
+      const html = `
+        <html>
+          <head>
+            <style>
+              body {
+                font-family: Arial, sans-serif;
+                padding: 24px;
+                color: #111;
+              }
+              .header {
+                text-align: center;
+                border-bottom: 2px solid #6366f1;
+                padding-bottom: 10px;
+                margin-bottom: 20px;
+              }
+              .header h1 {
+                margin: 0;
+                font-size: 20px;
+              }
+              .header p {
+                margin: 4px 0 0;
+                font-size: 12px;
+                color: #555;
+              }
+              .section {
+                margin-bottom: 14px;
+              }
+              .label {
+                font-size: 12px;
+                color: #555;
+              }
+              .value {
+                font-size: 14px;
+                font-weight: bold;
+              }
+              table {
+                width: 100%;
+                border-collapse: collapse;
+                margin-top: 16px;
+              }
+              th, td {
+                border: 1px solid #ccc;
+                padding: 8px;
+                font-size: 12px;
+              }
+              th {
+                background: #f3f4f6;
+              }
+              .status {
+                display: inline-block;
+                padding: 4px 12px;
+                background: #dcfce7;
+                color: #166534;
+                border-radius: 999px;
+                font-size: 12px;
+                font-weight: bold;
+              }
+              .footer {
+                position: fixed;
+                bottom: 20px;
+                left: 0;
+                right: 0;
+                text-align: center;
+                font-size: 10px;
+                color: #777;
+              }
+            </style>
+          </head>
+          <body>
+            <div class="header">
+              <h1>Jacky Group Tuition Classes</h1>
+              <p>Fee Payment Receipt</p>
+            </div>
+
+            <div class="section">
+              <div class="label">Student Name</div>
+              <div class="value">${activeChild.first_name}</div>
+            </div>
+
+            <div class="section">
+              <div class="label">Standard</div>
+              <div class="value">${fee.standard_id?.name}</div>
+            </div>
+
+            <table>
+              <tr>
+                <th>Total Fees</th>
+                <th>Paid Amount</th>
+                <th>Status</th>
+              </tr>
+              <tr>
+                <td>₹ ${fee.total_amount}</td>
+                <td>₹ ${fee.paid_amount}</td>
+                <td><span class="status">PAID</span></td>
+              </tr>
+            </table>
+
+            <div class="footer">
+              Generated on ${new Date().toLocaleDateString()} • System Generated Receipt
+            </div>
+          </body>
+        </html>
+      `;
+
+      const { uri } = await Print.printToFileAsync({ html });
+
+      const fileName = `Fee_Receipt_${Date.now()}.pdf`;
+      const localUri = FileSystem.documentDirectory + fileName;
+
+      await FileSystem.copyAsync({ from: uri, to: localUri });
+
+      if (Platform.OS === "android") {
+        const permission =
+          await FileSystem.StorageAccessFramework.requestDirectoryPermissionsAsync();
+        if (!permission.granted) return;
+
+        const destUri =
+          await FileSystem.StorageAccessFramework.createFileAsync(
+            permission.directoryUri,
+            fileName,
+            "application/pdf"
+          );
+
+        const data = await FileSystem.readAsStringAsync(localUri, {
+          encoding: FileSystem.EncodingType.Base64,
+        });
+
+        await FileSystem.writeAsStringAsync(destUri, data, {
+          encoding: FileSystem.EncodingType.Base64,
+        });
+
+        Alert.alert("Downloaded", "Receipt saved to Downloads");
+        return;
+      }
+
+      if (await Sharing.isAvailableAsync()) {
+        await Sharing.shareAsync(localUri);
+      }
+    } catch (err) {
+      Alert.alert("Download failed", "Unable to generate receipt");
+    }
+  };
+
   /* ================= LOADING ================= */
   if (loading) {
     return (
@@ -112,6 +267,9 @@ export default function ParentFees() {
     <ScrollView style={styles.container}>
       {/* HEADER */}
       <View style={styles.header}>
+        <Pressable onPress={() => router.back()}>
+          <Ionicons name="arrow-back" size={22} color="#fff" />
+        </Pressable><Text>Back</Text>
         <Text style={styles.title}>Fees & Payments</Text>
         <Text style={styles.subtitle}>
           View and manage your child’s fees
@@ -158,6 +316,13 @@ export default function ParentFees() {
               {fee.status.toUpperCase()}
             </Text>
           </View>
+
+          {/* ✅ DOWNLOAD RECEIPT BUTTON */}
+          {fee.status === "paid" && (
+            <Pressable style={styles.payBtn} onPress={downloadReceipt}>
+              <Text style={styles.payText}>Download Receipt</Text>
+            </Pressable>
+          )}
 
           {fee.status !== "paid" && (
             <Pressable
