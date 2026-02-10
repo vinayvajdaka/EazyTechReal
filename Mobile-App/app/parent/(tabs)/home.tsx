@@ -82,6 +82,7 @@ export default function ParentHome() {
       setTodayLectures(collected);
     } catch (err) {
       console.log("❌ ParentHome error:", err);
+     router.push("/login")
     } finally {
       setLoading(false);
     }

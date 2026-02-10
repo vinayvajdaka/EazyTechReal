@@ -57,12 +57,16 @@ export default function LoginScreen() {
 
     const { token, role } = res.data;
 
+    
+
 //  Save token
 await SecureStore.setItemAsync("token", token);
 console.log(SecureStore.getItemAsync("token"))
 
 // Save role
 await SecureStore.setItemAsync("role", role);
+
+
 
 // Redirect based on role
 if (role === "student") {
