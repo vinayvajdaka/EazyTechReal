@@ -66,7 +66,7 @@ const Navbar = () => {
         </nav>
 
         {/* Admin */}
-        <Link to="/admin/login"className="nav-admin">Login</Link>
+       
 
         {/* Hamburger */}
         <div className="hamburger" onClick={() => setOpen(!open)}>
@@ -84,9 +84,7 @@ const Navbar = () => {
           <a href="#features" onClick={() => setOpen(false)}>Features</a>
           <a href="#about" onClick={() => setOpen(false)}>About</a>
           <a href="#contact" onClick={() => setOpen(false)}>Contact</a>
-          <Link to="/admin/login" className="mobile-admin" onClick={() => setOpen(false)}>
-            Login
-          </Link>
+         
         </div>
       )}
     </header>
