@@ -164,6 +164,9 @@ const UserDetails = () => {
         {/* ================= HEADER ================= */}
         <div className="details-header">
           <div>
+            <button className="back-btn" onClick={() => navigate(-1)}>
+        ← Back
+      </button>
             <h1>
               {user.first_name} {user.last_name}
             </h1>
@@ -297,12 +300,7 @@ const UserDetails = () => {
             </button>
           )}
 
-          <button
-            className="primary-btn"
-            onClick={() => navigate("/admin/users")}
-          >
-            Back
-          </button>
+          
         </div>
       </div>
     </div>

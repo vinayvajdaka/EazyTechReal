@@ -16,6 +16,7 @@
 
 /* ================= FILTERS ================= */
 .filters {
+  margin-top: 10px;
   display: flex;
   gap: 14px;
   flex-wrap: wrap;

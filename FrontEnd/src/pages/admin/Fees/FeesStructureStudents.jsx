@@ -68,6 +68,9 @@ const FeesStructureStudents = () => {
   return (
     <div className="fees-page">
       <div className="fees-header">
+        <button className="back-btn" onClick={() => navigate(-1)}>
+        ← Back
+      </button>
         <div>
           <h1>Students Fees</h1>
           <p>Paid / Unpaid / Partial status</p>

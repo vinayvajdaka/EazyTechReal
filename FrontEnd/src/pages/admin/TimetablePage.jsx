@@ -252,7 +252,7 @@ const Timetable = () => {
         </div>
 
         {timetable && (
-          <button className="secondary-btn" onClick={handleDownloadPDF}>
+          <button className="primary-btn" onClick={handleDownloadPDF}>
             Download PDF
           </button>
         )}

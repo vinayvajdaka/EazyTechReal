@@ -193,7 +193,7 @@ const AdminAttendance = () => {
 
         {standardFilter !== "all" && attendance.length > 0 && (
           <button
-            className="secondary-btn"
+            className="primary-btn"
             onClick={handleDownloadPDF}
           >
             Download PDF

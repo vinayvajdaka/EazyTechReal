@@ -1,1 +1,1 @@
-export const BACKEND_URL = "http://10.14.25.120:2000";
+export const BACKEND_URL = "http://10.14.25.59:2000";

@@ -122,10 +122,14 @@ const ReportDetails = () => {
 
   return (
     <div className="report-details-page">
+      <button className="back-btn" onClick={() => navigate(-1)}>
+        ← Back
+      </button>   
       <div className="report-header">
+         
         <h1>{report.title}</h1>
         <span className={`status ${report.status}`}>{report.status}</span>
-        <button className="btn-primary" onClick={handleDownloadPDF}>
+        <button className="primary-btn" onClick={handleDownloadPDF}>
           Download PDF
         </button>
       </div>
@@ -158,17 +162,15 @@ const ReportDetails = () => {
             <option value="resolved">Resolved</option>
           </select>
 
-          <button className="btn-primary" onClick={handleUpdate}>
+          <button className="primary-btn" onClick={handleUpdate}>
             Save Changes
           </button>
 
-          <button className="btn-danger" onClick={handleDelete}>
+          <button className="info-danger-btn" onClick={handleDelete}>
             Delete
           </button>
 
-          <button className="btn-secondary" onClick={() => navigate("/admin/inbox")}>
-            Back
-          </button>
+          
         </div>
       </div>
     </div>

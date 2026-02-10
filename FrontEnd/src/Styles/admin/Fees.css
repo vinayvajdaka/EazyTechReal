@@ -36,10 +36,16 @@ table {
 th, td {
   padding: 14px;
   text-align: left;
+  
+}
+
+.click {
+  cursor: pointer;
 }
 
 thead {
   background: rgba(255,255,255,0.05);
+  
 }
 
 tbody tr:hover {

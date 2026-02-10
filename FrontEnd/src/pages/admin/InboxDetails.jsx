@@ -167,15 +167,20 @@ const InboxDetails = () => {
   return (
     <div className="inbox-details-page">
       
+      
       <motion.div
         className="inbox-details-card"
         initial={{ opacity: 0, y: 30 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.35, ease: "easeOut" }}
       >
+        <button className="back-btn" onClick={() => navigate(-1)}>
+        ← Back
+      </button>
         
         {/* HEADER */}
         <div className="details-top">
+          
           <div className="sender-info">
             <h2>{item.name || "User Message"}</h2>
             <p className="muted">{item.email}</p>
@@ -185,7 +190,7 @@ const InboxDetails = () => {
             {item.status}
           </span>
           
-              <button className="info-primary-btn" onClick={handleDownloadPDF}>
+              <button className="download-btn" onClick={handleDownloadPDF}>
             Download PDF
           </button>
         </div>
@@ -208,12 +213,7 @@ const InboxDetails = () => {
             Delete
           </button>
 
-          <button
-            className="info-primary-btn"
-            onClick={() => navigate("/admin/inbox")}
-          >
-            Back
-          </button>
+          
         </div>
       </motion.div>
     </div>

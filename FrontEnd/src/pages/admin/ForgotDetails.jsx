@@ -140,7 +140,11 @@ const ForgotDetails = () => {
       <div className="inbox-details-card">
         {/* HEADER */}
         <div className="details-top">
+          
           <div>
+            <button className="back-btn" onClick={() => navigate(-1)}>
+        ← Back
+      </button>
             <h2>Forgot Password Request</h2>
             <p className="muted">User requested password reset</p>
           </div>
@@ -205,12 +209,7 @@ const ForgotDetails = () => {
             </button>
           )}
 
-          <button
-            className="primary-btn"
-            onClick={() => navigate("/admin/inbox")}
-          >
-            Back
-          </button>
+          
         </div>
       </div>
     </div>

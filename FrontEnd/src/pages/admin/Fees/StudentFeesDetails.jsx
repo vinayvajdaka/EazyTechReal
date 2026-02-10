@@ -115,6 +115,9 @@ const StudentFeeDetails = () => {
       <div className="profile-card">
         {/* HEADER */}
         <div className="profile-header">
+          <button className="back-btn" onClick={() => navigate(-1)}>
+        ← Back
+      </button> 
           <h1>{data.student_name}</h1>
           <span className="role">{data.standard}</span>
         </div>
@@ -149,15 +152,10 @@ const StudentFeeDetails = () => {
 
         {/* ACTIONS */}
         <div className="profile-actions">
-          <button
-            className="secondary-btn"
-            onClick={() => navigate(-1)}
-          >
-            Back
-          </button>
+         
 
           <button
-            className="secondary-btn"
+            className="primary-btn"
             onClick={handleDownloadPDF}
           >
             Download PDF

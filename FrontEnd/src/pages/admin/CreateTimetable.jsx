@@ -205,12 +205,16 @@ const CreateTimetable = () => {
   /* ---------------- UI ---------------- */
   return (
     <div className="create-user-page">
+      
       <motion.div
         className="create-user-card"
         initial={{ opacity: 0, y: 18 }}
         animate={{ opacity: 1, y: 0 }}
       >
         <div className="form-header">
+           <button className="back-btn" onClick={() => navigate(-1)}>
+        ← Back
+      </button>
           <h1>{editTimetable ? "Edit Timetable" : "Create Timetable"}</h1>
           <p>Define lectures day-wise for the batch</p>
         </div>

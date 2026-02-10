@@ -113,7 +113,7 @@ const Fees = () => {
         <div style={{ display: "flex", gap: 10 }}>
           {fees.length > 0 && (
             <button
-              className="secondary-btn"
+              className="primary-btn"
               onClick={handleDownloadPDF}
             >
               Download PDF
@@ -140,8 +140,8 @@ const Fees = () => {
         ) : (
           <table>
             <thead>
-              <tr>
-                <th>Standard</th>
+              <tr >
+                <th >Standard</th>
                 <th>Amount (₹)</th>
                 <th>Status</th>
                 <th style={{ width: 160 }}>Actions</th>
@@ -152,7 +152,7 @@ const Fees = () => {
               {fees.map((f) => (
                 <tr
                   key={f._id}
-                  className="clickable-row"
+                  className="click"
                   onClick={() =>
                     navigate(`/admin/fees/${f._id}/students`)
                   }

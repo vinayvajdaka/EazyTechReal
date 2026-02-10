@@ -52,6 +52,9 @@ const BatchStudents = () => {
   return (
     <div className="batch-students-page">
       <div className="batch-header">
+         <button className="back-btn" onClick={() => navigate(-1)}>
+        ← Back
+      </button>
         <h1>{batch.name}</h1>
         <p>{batch.standard_id?.name}</p>
 
